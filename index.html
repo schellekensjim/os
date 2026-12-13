@@ -6,7 +6,7 @@
 <body>
 <h1>Hoi! 👋</h1><p>Wat wil je doen? Tik op een app.</p>
 <div class="grid">
-<a class="app" href="lezer.html"><img src="lezer.png" alt=""><b>Lezer</b><span>10 verhalen</span></a>
+<a class="app" href="boeken.html"><img src="boeken.png" alt=""><b>Boeken</b><span>10 verhalen</span></a>
 <a class="app" href="camera.html"><img src="camera.png" alt=""><b>Camera</b><span>foto maken</span></a>
 <a class="app" href="fotos.html"><img src="fotos.png" alt=""><b>Foto's</b><span>jouw foto's</span></a>
 <a class="app" href="notities.html"><img src="notities.png" alt=""><b>Notities</b><span>schrijf op</span></a>
@@ -17,6 +17,10 @@
 <a class="app" href="muziek.html"><img src="muziek.png" alt=""><b>Muziek</b><span>liedje maken</span></a>
 <a class="app" href="instellingen.html"><img src="instellingen.png" alt=""><b>Instellingen</b><span>kleur</span></a>
 </div>
-<div class="dock"><a href="camera.html">Camera</a><a href="lezer.html">Lezen</a><a href="games.html">Spelen</a></div>
+<div class="dock"><a href="camera.html">Camera</a><a href="boeken.html">Boeken</a><a href="games.html">Spelen</a></div>
 <p style="text-align:center;margin-top:14px;opacity:.6;font-size:13px">Zet vast met Begeleide toegang (3x klikken)</p>
+<script>
+let c = localStorage.getItem('os_color');
+if(c){ let p = c.split('|'); document.body.style.background = 'linear-gradient(180deg,'+p[0]+','+p[1]+' 70%)'; }
+</script>
 </body></html>
