@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><title>Zaklamp</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#000;color:#fff;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;transition:background .3s}body.on{background:#fff;color:#000}.nav{padding:14px 16px;display:flex;justify-content:space-between}.nav a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:6px}.nav a img{width:24px;height:24px;border-radius:6px}.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}.bigBtn{width:150px;height:150px;border-radius:50%;border:0;font-size:60px;cursor:pointer;background:#2c2c2e;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.3)}body.on .bigBtn{background:#ffcc00;color:#000;box-shadow:0 0 80px #ffcc00}.slider{width:220px;accent-color:#ffcc00}</style>
+</head>
+<body>
+<div class="nav"><a href="index.html"><img src="home.png"> Home</a><h1>Zaklamp</h1><span style="width:60px"></span></div>
+<div class="center"><button class="bigBtn" id="lampBtn" onclick="toggle()">🔦</button><h2 id="lampText">Tik om aan te zetten</h2><p id="lampSub" style="opacity:.7">Je hele scherm wordt wit als lamp</p><input type="range" class="slider" min="30" max="100" value="100" oninput="setBright(this.value)"><span style="font-size:13px;opacity:.7">Helderheid</span></div>
+<script>
+let on=false;function toggle(){on=!on;document.body.classList.toggle('on',on);document.getElementById('lampText').textContent=on?'LAMP AAN! 💡':'Tik om aan te zetten';document.getElementById('lampBtn').textContent=on?'💡':'🔦';if(on){try{navigator.vibrate&&navigator.vibrate(50)}catch(e){}}}
+function setBright(v){document.body.style.opacity=v/100}
+</script></body></html>
