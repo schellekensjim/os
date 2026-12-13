@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><title>Freeform</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#fff;color:#000;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}.nav{background:#007aff;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}.nav a{color:#fff;text-decoration:none;font-size:17px;display:flex;align-items:center;gap:6px}.nav a img{width:24px;height:24px;border-radius:6px}.nav h1{font-size:22px;font-weight:700}.content{flex:1;padding:0;background:#fff;display:flex;flex-direction:column}canvas{flex:1;width:100%;min-height:420px;background:#fff;touch-action:none;display:block}.toolbar{padding:12px 14px;background:#f2f2f7;display:flex;gap:8px;flex-wrap:wrap;border-top:0.5px solid #d1d1d6}.toolbar button{border:0;border-radius:20px;padding:10px 14px;font-size:15px;cursor:pointer;color:#fff}.toolbar button.light{background:#e9e9ea;color:#000}</style>
+</head>
+<body>
+<div class="nav"><a href="index.html"><img src="home.png"> Home</a><h1>Freeform</h1><button onclick="clearC()" style="background:rgba(255,255,255,.25);padding:8px 12px">Wis</button></div>
+<div class="content"><canvas id="c"></canvas>
+<div class="toolbar">
+<button style="background:#000" onclick="setCol('#000')">Zwart</button>
+<button style="background:#007aff" onclick="setCol('#007aff')">Blauw</button>
+<button style="background:#ff3b30" onclick="setCol('#ff3b30')">Rood</button>
+<button style="background:#34c759" onclick="setCol('#34c759')">Groen</button>
+<button style="background:#ff9500" onclick="setCol('#ff9500')">Oranje</button>
+<button style="background:#af52de" onclick="setCol('#af52de')">Paars</button>
+<button class="light" onclick="setCol('#ffffff');setSz(20)">Gum</button>
+<button class="light" onclick="saveDraw()">Bewaar tekening</button>
+</div>
+</div>
+<script>
+let col='#007aff',sz=6,draw=false,lx=0,ly=0;let c=document.getElementById('c');let ctx=c.getContext('2d');
+function init(){c.width=c.offsetWidth;c.height=c.offsetHeight||420;ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height)}window.addEventListener('load',init);window.addEventListener('resize',init);
+function pos(e){let r=c.getBoundingClientRect();let t=e.touches?e.touches[0]:e;return{x:t.clientX-r.left,y:t.clientY-r.top}}
+function to(p){ctx.strokeStyle=col;ctx.lineWidth=sz;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(p.x,p.y);ctx.stroke();lx=p.x;ly=p.y}
+c.addEventListener('mousedown',e=>{draw=true;let p=pos(e);lx=p.x;ly=p.y});
+c.addEventListener('mousemove',e=>{if(draw)to(pos(e))});
+c.addEventListener('mouseup',()=>draw=false);
+c.addEventListener('touchstart',e=>{e.preventDefault();draw=true;let p=pos(e);lx=p.x;ly=p.y},{passive:false});
+c.addEventListener('touchmove',e=>{e.preventDefault();if(draw)to(pos(e))},{passive:false});
+c.addEventListener('touchend',()=>draw=false);
+function setCol(x){col=x;sz=6}function setSz(x){sz=x}function clearC(){ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height)}
+function saveDraw(){let d=c.toDataURL('image/png');let p=JSON.parse(localStorage.getItem('os_photos')||'[]');p.unshift({img:d,date:'Freeform • '+new Date().toLocaleString('nl-NL')});localStorage.setItem('os_photos',JSON.stringify(p));alert('Tekening opgeslagen in Foto\'s!')}
+</script></body></html>
