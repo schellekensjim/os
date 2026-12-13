@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Foto's</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:Arial,sans-serif;background:#f1f5f9;padding:16px}button{border:0;border-radius:14px;background:#111;color:#fff;padding:12px 14px;font-size:16px;cursor:pointer}button.light{background:#e2e8f0;color:#111}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.head a{background:#111;color:#fff;padding:10px 16px;border-radius:14px;text-decoration:none}.head img{width:28px;height:28px;vertical-align:middle}.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.item{background:#fff;border-radius:14px;padding:8px}.item img{width:100%;border-radius:10px}.item button{width:100%;margin-top:6px;padding:8px}#viewImg{width:100%;border-radius:14px}</style>
+</head>
+<body>
+<div class="head"><h2>Foto's</h2><a href="index.html"><img src="home.png"> Home</a></div>
+<div class="card"><div style="display:flex;gap:10px;flex-wrap:wrap"><a href="camera.html" style="background:#111;color:#fff;padding:12px 14px;border-radius:14px;text-decoration:none">Maak nieuwe foto</a><button class="light" onclick="clearAll()">Alle foto's wissen</button></div><p style="margin-top:10px;color:#444">Hier zie je alle foto's die je met Camera hebt gemaakt.</p></div>
+<div id="list"></div>
+<div class="card" id="viewer" style="display:none;text-align:center"><h3 id="vTitle">Foto</h3><img id="viewImg"><button class="light" style="margin-top:10px" onclick="closeViewer()">Sluit</button></div>
+<script>
+function getP(){try{return JSON.parse(localStorage.getItem('os_photos')||'[]')}catch(e){return[]}}
+function render(){let p=getP();let el=document.getElementById('list');if(!p.length){el.innerHTML='<div class="card"><p>Nog geen foto\'s. Maak er eentje met Camera!</p></div>';return}el.innerHTML='<div class="grid">'+p.map((ph,i)=>`<div class="item"><img src="${ph.img}" onclick="view(${i})"><small>${ph.date}</small><button class="light" onclick="view(${i})">Bekijk</button><button style="background:#ef4444" onclick="del(${i})">Wis</button></div>`).join('')+'</div>'}
+function view(i){let p=getP()[i];document.getElementById('viewImg').src=p.img;document.getElementById('vTitle').textContent='Foto van '+p.date;document.getElementById('viewer').style.display='block';document.getElementById('viewer').scrollIntoView()}
+function closeViewer(){document.getElementById('viewer').style.display='none'}
+function del(i){if(!confirm('Deze foto wissen?'))return;let p=getP();p.splice(i,1);localStorage.setItem('os_photos',JSON.stringify(p));render()}
+function clearAll(){if(!confirm('Alle foto\'s wissen?'))return;localStorage.removeItem('os_photos');render()}
+render();
+</script></body></html>
