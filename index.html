@@ -3,34 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Mijn OS</title>
+<title>OS</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:Arial,Helvetica,sans-serif;background:#0f172a;color:#fff;height:100vh;overflow:hidden}
 button{font-family:inherit;cursor:pointer;border:0;border-radius:14px}
 input,textarea{font-family:inherit}
-
-/* TOP BALK */
-#topbar{height:44px;background:rgba(0,0,0,.35);display:flex;justify-content:space-between;align-items:center;padding:0 14px;font-size:14px;position:fixed;top:0;left:0;right:0;z-index:100}
-#topbar b{font-size:16px}
-
-/* SCHERMEN */
-.screen{display:none;height:100vh;overflow:auto;padding:58px 16px 20px}
+.screen{display:none;height:100vh;overflow:auto;padding:20px 16px 30px}
 .screen.active{display:block}
-#home{background:linear-gradient(180deg,#4f46e5,#0f172a 70%)}
-#home h1{font-size:28px;margin:10px 4px 2px}
-#home p{opacity:.8;margin:0 4px 18px}
+#home{background:linear-gradient(180deg,#4f46e5,#0f172a 70%);padding-top:28px}
+#home h1{font-size:30px;margin:10px 4px 2px}
+#home p{opacity:.85;margin:0 4px 18px;font-size:16px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 @media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
-.app{background:rgba(255,255,255,.12);border-radius:22px;padding:16px 8px;text-align:center;cursor:pointer}
+.app{background:rgba(255,255,255,.13);border-radius:22px;padding:16px 8px;text-align:center;cursor:pointer}
 .app .ico{font-size:42px;display:block;margin-bottom:8px}
 .app b{font-size:15px;display:block;line-height:1.2}
-.app span{font-size:12px;opacity:.7}
+.app span{font-size:12px;opacity:.75}
 .dock{margin-top:18px;background:rgba(0,0,0,.3);border-radius:22px;padding:12px;display:flex;gap:10px;justify-content:space-around}
-.dock button{background:#fff;color:#000;padding:12px 10px;font-weight:bold;flex:1}
-
-/* APP VENSTER */
-.appPage{background:#f1f5f9;color:#111;min-height:calc(100vh - 58px);border-radius:24px 24px 0 0;padding:16px}
+.dock button{background:#fff;color:#000;padding:12px 10px;font-weight:bold;flex:1;font-size:16px}
+.appPage{background:#f1f5f9;color:#111;min-height:calc(100vh - 20px);border-radius:24px;padding:16px}
 .appHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .appHead h2{font-size:24px}
 .back{background:#111;color:#fff;padding:10px 16px;font-size:16px}
@@ -40,7 +32,7 @@ input,textarea{font-family:inherit}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
 .row button{background:#111;color:#fff;padding:12px 14px;font-size:16px}
 .row button.light{background:#e2e8f0;color:#111}
-.big{font-size:22px;padding:14px;width:100%;text-align:center}
+.big{font-size:20px;padding:14px;width:100%;text-align:center}
 input[type=text],textarea{width:100%;padding:14px;border-radius:14px;border:1px solid #ddd;font-size:16px}
 textarea{height:140px}
 #readerText{font-size:21px;line-height:1.7;white-space:pre-wrap;max-width:680px}
@@ -48,16 +40,21 @@ textarea{height:140px}
 .calcGrid button{padding:16px;font-size:20px;background:#e2e8f0;color:#111}
 .calcGrid button.op{background:#f59e0b;color:#fff}
 #calcOut{background:#111;color:#fff;font-size:30px;text-align:right;padding:16px;border-radius:14px;margin-bottom:10px;min-height:62px}
-#canvas{width:100%;height:320px;background:#fff;border-radius:16px;border:2px solid #ddd;touch-action:none}
+#canvasDraw{width:100%;height:320px;background:#fff;border-radius:16px;border:2px solid #ddd;touch-action:none}
 .note{background:#fef9c3;border-radius:14px;padding:12px;margin-bottom:10px}
 .note b{display:block;margin-bottom:4px}
 .gameBtn{font-size:28px;padding:14px;background:#fff;border-radius:14px;flex:1}
-.timerBig{font-size:64px;text-align:center;margin:16px 0;font-weight:bold}
+.timerBig{font-size:58px;text-align:center;margin:16px 0;font-weight:bold}
+#video{width:100%;border-radius:16px;background:#000;max-height:320px}
+#photoCanvas{display:none}
+.photoGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.photoGrid img{width:100%;border-radius:14px;display:block}
+.photoItem{background:#fff;border-radius:14px;padding:8px}
+.photoItem img{width:100%;border-radius:10px}
+.photoItem button{margin-top:6px;width:100%;padding:8px}
 </style>
 </head>
 <body>
-
-<div id="topbar"><b>📱 Mijn OS</b><span id="clock">--:--</span><span id="battery">🔋 100%</span></div>
 
 <!-- HOME -->
 <div id="home" class="screen active">
@@ -65,42 +62,60 @@ textarea{height:140px}
   <p>Wat wil je doen? Tik op een app.</p>
   <div class="grid">
     <div class="app" onclick="openApp('lezer')"><span class="ico">📖</span><b>Lezer</b><span>10 verhalen</span></div>
+    <div class="app" onclick="openApp('camera')"><span class="ico">📷</span><b>Camera</b><span>foto maken</span></div>
+    <div class="app" onclick="openApp('foto')"><span class="ico">🖼️</span><b>Foto's</b><span>jouw foto's</span></div>
     <div class="app" onclick="openApp('notities')"><span class="ico">📝</span><b>Notities</b><span>schrijf op</span></div>
     <div class="app" onclick="openApp('reken')"><span class="ico">🧮</span><b>Rekenmachine</b><span>rekenen</span></div>
     <div class="app" onclick="openApp('teken')"><span class="ico">🎨</span><b>Teken</b><span>tekenen</span></div>
     <div class="app" onclick="openApp('klok')"><span class="ico">⏰</span><b>Klok</b><span>timer + stopwatch</span></div>
     <div class="app" onclick="openApp('spel')"><span class="ico">🎮</span><b>Spelletjes</b><span>memory + raad</span></div>
     <div class="app" onclick="openApp('weer')"><span class="ico">🌦️</span><b>Weer</b><span>vandaag</span></div>
-    <div class="app" onclick="openApp('muziek')"><span class="ico">🎵</span><b>Muziek</b><span>rustige geluiden</span></div>
-    <div class="app" onclick="openApp('foto')"><span class="ico">🖼️</span><b>Foto's</b><span>mooie plekken</span></div>
-    <div class="app" onclick="openApp('instel')"><span class="ico">⚙️</span><b>Instellingen</b><span>kleur + letter</span></div>
+    <div class="app" onclick="openApp('muziek')"><span class="ico">🎵</span><b>Geluiden</b><span>liedje maken</span></div>
+    <div class="app" onclick="openApp('instel')"><span class="ico">⚙️</span><b>Instellingen</b><span>kleur</span></div>
   </div>
   <div class="dock">
+    <button onclick="openApp('camera')">📷 Camera</button>
     <button onclick="openApp('lezer')">📖 Lezen</button>
     <button onclick="openApp('spel')">🎮 Spelen</button>
-    <button onclick="openApp('notities')">📝 Schrijven</button>
   </div>
-  <p style="text-align:center;margin-top:14px;opacity:.6;font-size:13px">Tip: Zet vast met Begeleide toegang (3x klikken) • Alles werkt zonder internet</p>
+  <p style="text-align:center;margin-top:14px;opacity:.6;font-size:13px">Zet vast met Begeleide toegang (3x klikken) • Werkt zonder internet</p>
 </div>
+
+<!-- CAMERA -->
+<div id="camera" class="screen"><div class="appPage">
+  <div class="appHead"><h2>📷 Camera</h2><button class="back" onclick="goHome()">⌂ Home</button></div>
+  <div class="card">
+    <video id="video" autoplay playsinline muted></video>
+    <canvas id="photoCanvas"></canvas>
+    <p id="camInfo">Tik op Start camera om te beginnen. Je iPad vraagt dan of de camera mag worden gebruikt. Tik op OK.</p>
+    <div class="row">
+      <button onclick="startCamera()">▶ Start camera</button>
+      <button style="background:#22c55e" onclick="takePhoto()">📸 Maak foto!</button>
+      <button class="light" onclick="stopCamera()">⏹ Stop camera</button>
+    </div>
+    <div class="row">
+      <button class="light" onclick="switchCamera()">🔄 Andere camera</button>
+      <button class="light" onclick="openApp('foto')">🖼️ Ga naar Foto's</button>
+    </div>
+    <p style="font-size:13px;opacity:.7">Tip: Werkt de camera niet op je hele oude iPad in Safari? Gebruik dan de knop hieronder om een foto te kiezen uit je Foto-bibliotheek, die komt dan ook in Foto's in deze OS.</p>
+    <label style="display:block;background:#111;color:#fff;padding:14px;border-radius:14px;text-align:center;cursor:pointer;margin-top:10px">📁 Kies foto uit bibliotheek<input type="file" accept="image/*" capture="environment" style="display:none" onchange="uploadPhoto(this)"></label>
+  </div>
+  <div class="card"><h3>Laatste foto</h3><img id="lastPhoto" style="width:100%;border-radius:14px;display:none"><p id="noLast">Nog geen foto gemaakt.</p></div>
+</div></div>
+
+<!-- FOTO'S -->
+<div id="foto" class="screen"><div class="appPage">
+  <div class="appHead"><h2>🖼️ Foto's</h2><button class="back" onclick="goHome()">⌂ Home</button></div>
+  <div class="card"><div class="row"><button onclick="openApp('camera')">📷 Maak nieuwe foto</button><button class="light" onclick="clearPhotos()">🗑 Alle foto's wissen</button></div><p>Hier zie je alle foto's die je met de Camera-app in deze OS hebt gemaakt.</p></div>
+  <div id="myPhotos"></div>
+  <div class="card" id="photoViewer" style="display:none;text-align:center"><h3 id="viewTitle">Foto</h3><img id="viewImg" style="width:100%;border-radius:14px"><div class="row" style="justify-content:center"><button class="light" onclick="closeViewer()">✕ Sluit</button></div></div>
+</div></div>
 
 <!-- LEZER -->
 <div id="lezer" class="screen"><div class="appPage">
   <div class="appHead"><h2>📖 Lezer</h2><button class="back" onclick="goHome()">⌂ Home</button></div>
   <div id="bookList"></div>
-  <div class="card" id="readerCard" style="display:none">
-    <h3 id="bookTitle">Boek</h3>
-    <div id="readerText"></div>
-    <div class="row">
-      <button onclick="prevPage()">◀ Vorige</button>
-      <button onclick="nextPage()">Volgende ▶</button>
-      <button class="light" onclick="closeBook()">✕ Sluit boek</button>
-    </div>
-    <p id="pageInfo" style="opacity:.6"></p>
-    <div class="row">
-      <button class="light" onclick="changeSize(-2)">A- kleiner</button>
-      <button class="light" onclick="changeSize(2)">A+ groter</button>
-    </div>
-  </div>
+  <div class="card" id="readerCard" style="display:none"><h3 id="bookTitle">Boek</h3><div id="readerText"></div><div class="row"><button onclick="prevPage()">◀ Vorige</button><button onclick="nextPage()">Volgende ▶</button><button class="light" onclick="closeBook()">✕ Sluit boek</button></div><p id="pageInfo" style="opacity:.6"></p><div class="row"><button class="light" onclick="changeSize(-2)">A- kleiner</button><button class="light" onclick="changeSize(2)">A+ groter</button></div></div>
   <div class="card"><h3>✍️ Eigen tekst lezen</h3><textarea id="myText" placeholder="Plak hier je eigen verhaal..."></textarea><button class="big" style="background:#111;color:#fff;margin-top:10px" onclick="readMyText()">Lees mijn tekst →</button></div>
 </div></div>
 
@@ -121,21 +136,12 @@ textarea{height:140px}
     <button onclick="calcAdd('1')">1</button><button onclick="calcAdd('2')">2</button><button onclick="calcAdd('3')">3</button><button class="op" onclick="calcAdd('+')">+</button>
     <button onclick="calcAdd('0')">0</button><button onclick="calcAdd('.')">.</button><button onclick="calcBack()">⌫</button><button class="op" style="background:#22c55e" onclick="calcEq()">=</button>
   </div></div>
-  <div class="card"><h3>Snelle sommen</h3><div class="row"><button class="light" onclick="quickCalc('10% korting van 50')">10% van 50</button><button class="light" onclick="quickCalc('7 x 8')">7 x 8</button><button class="light" onclick="quickCalc('100 / 4')">100 : 4</button></div><p id="quickOut"></p></div>
 </div></div>
 
 <!-- TEKEN -->
 <div id="teken" class="screen"><div class="appPage">
   <div class="appHead"><h2>🎨 Teken</h2><button class="back" onclick="goHome()">⌂ Home</button></div>
-  <div class="card"><canvas id="canvas"></canvas><div class="row">
-    <button style="background:#000" onclick="setColor('#000')">Zwart</button>
-    <button style="background:#ef4444" onclick="setColor('#ef4444')">Rood</button>
-    <button style="background:#3b82f6" onclick="setColor('#3b82f6')">Blauw</button>
-    <button style="background:#22c55e" onclick="setColor('#22c55e')">Groen</button>
-    <button style="background:#f59e0b" onclick="setColor('#f59e0b')">Oranje</button>
-    <button class="light" onclick="clearCanvas()">🧹 Wis alles</button>
-    <button class="light" onclick="setColor('#ffffff');setSizeDraw(18)">🧽 Gum</button>
-  </div><p>Tik en sleep om te tekenen. Werkt ook met je vinger!</p></div>
+  <div class="card"><canvas id="canvasDraw"></canvas><div class="row"><button style="background:#000" onclick="setColor('#000')">Zwart</button><button style="background:#ef4444" onclick="setColor('#ef4444')">Rood</button><button style="background:#3b82f6" onclick="setColor('#3b82f6')">Blauw</button><button style="background:#22c55e" onclick="setColor('#22c55e')">Groen</button><button style="background:#f59e0b" onclick="setColor('#f59e0b')">Oranje</button><button class="light" onclick="clearCanvas()">🧹 Wis alles</button><button class="light" onclick="setColor('#ffffff');setSizeDraw(18)">🧽 Gum</button></div><p>Tik en sleep om te tekenen. Werkt met je vinger!</p></div>
 </div></div>
 
 <!-- KLOK -->
@@ -143,13 +149,13 @@ textarea{height:140px}
   <div class="appHead"><h2>⏰ Klok</h2><button class="back" onclick="goHome()">⌂ Home</button></div>
   <div class="card"><h3>Hoe laat is het?</h3><div class="timerBig" id="bigClock">--:--:--</div><p id="dateLine" style="text-align:center"></p></div>
   <div class="card"><h3>⏱️ Stopwatch</h3><div class="timerBig" id="stopwatch">0.0s</div><div class="row"><button onclick="startStopwatch()">▶ Start</button><button class="light" onclick="stopStopwatch()">⏸ Stop</button><button class="light" onclick="resetStopwatch()">↺ Reset</button></div></div>
-  <div class="card"><h3>⏳ Timer (5 minuten)</h3><div class="timerBig" id="timerOut">05:00</div><div class="row"><button onclick="startTimer(300)">▶ Start 5 min</button><button onclick="startTimer(60)">▶ Start 1 min</button><button class="light" onclick="stopTimer()">⏸ Stop</button></div></div>
+  <div class="card"><h3>⏳ Timer</h3><div class="timerBig" id="timerOut">05:00</div><div class="row"><button onclick="startTimer(300)">▶ Start 5 min</button><button onclick="startTimer(60)">▶ Start 1 min</button><button class="light" onclick="stopTimer()">⏸ Stop</button></div></div>
 </div></div>
 
 <!-- SPEL -->
 <div id="spel" class="screen"><div class="appPage">
   <div class="appHead"><h2>🎮 Spelletjes</h2><button class="back" onclick="goHome()">⌂ Home</button></div>
-  <div class="card"><h3>🔢 Raad het getal (1-20)</h3><p>Ik heb een getal in mijn hoofd. Raad maar!</p><input type="text" id="guessInput" placeholder="Typ een getal 1-20"><button class="big" style="background:#8b5cf6;color:#fff;margin-top:10px" onclick="checkGuess()">Raad!</button><p id="guessOut"></p><button class="light" onclick="newGame()" style="padding:10px 14px;margin-top:8px">↺ Nieuw spel</button></div>
+  <div class="card"><h3>🔢 Raad het getal (1-20)</h3><input type="text" id="guessInput" placeholder="Typ een getal 1-20"><button class="big" style="background:#8b5cf6;color:#fff;margin-top:10px" onclick="checkGuess()">Raad!</button><p id="guessOut"></p><button class="light" onclick="newGame()" style="padding:10px 14px;margin-top:8px">↺ Nieuw spel</button></div>
   <div class="card"><h3>🧠 Memory</h3><p id="memoryInfo">Tik 2 kaartjes. Zijn ze gelijk? Dan blijven ze open!</p><div id="memoryGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px"></div><button class="light" onclick="initMemory()" style="padding:10px 14px;margin-top:10px">↺ Opnieuw</button></div>
   <div class="card"><h3>✊✋✌️ Steen Papier Schaar</h3><div class="row"><button class="gameBtn" onclick="rps('✊')">✊</button><button class="gameBtn" onclick="rps('✋')">✋</button><button class="gameBtn" onclick="rps('✌️')">✌️</button></div><p id="rpsOut" style="font-size:18px"></p></div>
 </div></div>
@@ -157,33 +163,23 @@ textarea{height:140px}
 <!-- WEER -->
 <div id="weer" class="screen"><div class="appPage">
   <div class="appHead"><h2>🌦️ Weer</h2><button class="back" onclick="goHome()">⌂ Home</button></div>
-  <div class="card" style="text-align:center"><div style="font-size:70px" id="weatherIcon">🌦️</div><h3 id="weatherText" style="font-size:26px">Noordwijk vandaag</h3><p id="weatherDesc">Tik op een knop hieronder om het weer te kiezen. Deze OS heeft geen internet, dus jij bent de weerman!</p></div>
-  <div class="card"><h3>Kies het weer</h3><div class="row"><button class="light" onclick="setWeather('☀️','Zonnig!','Trek je zonnebril aan en ga naar buiten!')">☀️ Zonnig</button><button class="light" onclick="setWeather('🌧️','Regen','Paraplu mee! En lekker binnen lezen.')">🌧️ Regen</button><button class="light" onclick="setWeather('☁️','Bewolkt','Lekker weer om te gamen of te tekenen.')">☁️ Bewolkt</button><button class="light" onclick="setWeather('❄️','Koud!','Dikke trui aan! Misschien sneeuw?')">❄️ Koud</button></div></div>
-  <div class="card"><h3>🧥 Wat moet ik aan?</h3><p id="clothesTip">Kies eerst het weer hierboven!</p></div>
+  <div class="card" style="text-align:center"><div style="font-size:70px" id="weatherIcon">🌦️</div><h3 id="weatherText" style="font-size:26px">Noordwijk vandaag</h3><p id="weatherDesc">Tik op een knop hieronder om het weer te kiezen. Jij bent de weerman!</p></div>
+  <div class="card"><h3>Kies het weer</h3><div class="row"><button class="light" onclick="setWeather('☀️','Zonnig!','Trek je zonnebril aan en ga naar buiten!')">☀️ Zonnig</button><button class="light" onclick="setWeather('🌧️','Regen','Paraplu mee! En lekker binnen lezen.')">🌧️ Regen</button><button class="light" onclick="setWeather('☁️','Bewolkt','Lekker weer om te gamen of te tekenen.')">☁️ Bewolkt</button><button class="light" onclick="setWeather('❄️','Koud!','Dikke trui aan!')">❄️ Koud</button></div></div>
 </div></div>
 
-<!-- MUZIEK / GELUID -->
+<!-- GELUIDEN -->
 <div id="muziek" class="screen"><div class="appPage">
   <div class="appHead"><h2>🎵 Geluiden</h2><button class="back" onclick="goHome()">⌂ Home</button></div>
-  <div class="card"><h3>Rustige geluiden om bij te lezen</h3><p>Tik op een geluid om het te horen. Tik nog een keer om te stoppen.</p><div class="row"><button onclick="playTone(220)">🌊 Lage toon</button><button onclick="playTone(440)">🎹 Midden toon</button><button onclick="playTone(880)">✨ Hoge toon</button><button class="light" onclick="stopTone()">⏹ Stop geluid</button></div><p id="toneOut"></p></div>
-  <div class="card"><h3>🎼 Maak je eigen liedje</h3><p>Tik op de noten!</p><div class="row"><button onclick="playTone(262)">Do</button><button onclick="playTone(294)">Re</button><button onclick="playTone(330)">Mi</button><button onclick="playTone(349)">Fa</button><button onclick="playTone(392)">Sol</button><button onclick="playTone(440)">La</button><button onclick="playTone(494)">Si</button><button onclick="playTone(523)">Do!</button></div></div>
-  <div class="card"><h3>📖 Voorlees-modus</h3><p>Druk op play en je iPad leest de tekst voor die je hieronder typt!</p><textarea id="speakText">Hoi! Dit is jouw eigen OS. Wat goed dat je dit hebt gemaakt!</textarea><button class="big" style="background:#22c55e;color:#fff;margin-top:10px" onclick="speak()">🔊 Voorlezen</button></div>
-</div></div>
-
-<!-- FOTO -->
-<div id="foto" class="screen"><div class="appPage">
-  <div class="appHead"><h2>🖼️ Foto's</h2><button class="back" onclick="goHome()">⌂ Home</button></div>
-  <div class="card" style="text-align:center"><div style="font-size:100px" id="photoEmoji">🏖️</div><h3 id="photoTitle">Het strand</h3><p id="photoDesc">Noordwijk is de mooiste plek van Nederland!</p><div class="row" style="justify-content:center"><button onclick="prevPhoto()">◀ Vorige</button><button onclick="nextPhoto()">Volgende ▶</button></div></div>
-  <div class="card"><h3>Verander de foto</h3><div class="row"><button class="light" onclick="showPhoto(0)">🏖️ Strand</button><button class="light" onclick="showPhoto(1)">🌲 Bos</button><button class="light" onclick="showPhoto(2)">🏔️ Bergen</button><button class="light" onclick="showPhoto(3)">🌌 Sterren</button><button class="light" onclick="showPhoto(4)">🚀 Ruimte</button></div></div>
+  <div class="card"><h3>🎼 Maak je eigen liedje</h3><div class="row"><button onclick="playTone(262)">Do</button><button onclick="playTone(294)">Re</button><button onclick="playTone(330)">Mi</button><button onclick="playTone(349)">Fa</button><button onclick="playTone(392)">Sol</button><button onclick="playTone(440)">La</button><button onclick="playTone(494)">Si</button><button onclick="playTone(523)">Do!</button></div><p id="toneOut"></p><button class="light" onclick="stopTone()" style="padding:10px 14px">⏹ Stop geluid</button></div>
+  <div class="card"><h3>📖 Voorlezen</h3><textarea id="speakText">Hoi! Dit is jouw eigen OS. Wat goed dat je dit hebt gemaakt!</textarea><button class="big" style="background:#22c55e;color:#fff;margin-top:10px" onclick="speak()">🔊 Voorlezen</button></div>
 </div></div>
 
 <!-- INSTELLINGEN -->
 <div id="instel" class="screen"><div class="appPage">
   <div class="appHead"><h2>⚙️ Instellingen</h2><button class="back" onclick="goHome()">⌂ Home</button></div>
-  <div class="card"><h3>🎨 Kleur van je OS</h3><div class="row"><button style="background:#4f46e5" onclick="setOSColor('#4f46e5','#0f172a')">Paars / Blauw</button><button style="background:#059669" onclick="setOSColor('#059669','#022c22')">Groen</button><button style="background:#dc2626" onclick="setOSColor('#dc2626','#450a0a')">Rood</button><button style="background:#ea580c" onclick="setOSColor('#ea580c','#431407')">Oranje</button><button style="background:#111" onclick="setOSColor('#111','#000')">Zwart</button></div></div>
+  <div class="card"><h3>🎨 Kleur van je beginscherm</h3><div class="row"><button style="background:#4f46e5" onclick="setOSColor('#4f46e5','#0f172a')">Paars / Blauw</button><button style="background:#059669" onclick="setOSColor('#059669','#022c22')">Groen</button><button style="background:#dc2626" onclick="setOSColor('#dc2626','#450a0a')">Rood</button><button style="background:#ea580c" onclick="setOSColor('#ea580c','#431407')">Oranje</button><button style="background:#111" onclick="setOSColor('#111','#000')">Zwart</button></div></div>
   <div class="card"><h3>🔤 Lettergrootte</h3><div class="row"><button class="light" onclick="document.body.style.fontSize='14px'">Klein</button><button class="light" onclick="document.body.style.fontSize='16px'">Normaal</button><button class="light" onclick="document.body.style.fontSize='19px'">Groot</button></div></div>
-  <div class="card"><h3>ℹ️ Over deze OS</h3><p><b>Mijn OS v2.0</b><br>Gemaakt door jou, voor jouw oude iPad.<br>Werkt zonder internet. Alles staat in 1 bestand.<br><br>Apps: Lezer, Notities, Rekenmachine, Teken, Klok, Spelletjes, Weer, Geluiden, Foto's, Instellingen.</p></div>
-  <div class="card"><h3>🧹 Alles wissen</h3><p>Verwijdert je notities en je lees-voortgang.</p><button style="background:#ef4444;color:#fff;padding:12px 16px" onclick="clearAll()">Wis alles</button></div>
+  <div class="card"><h3>ℹ️ Over</h3><p><b>Jouw OS v3.0</b><br>Gemaakt door jou, voor jouw oude iPad.<br>Werkt zonder internet. Alles in 1 bestand.<br><br>Apps: Lezer, Camera, Foto's, Notities, Rekenmachine, Teken, Klok, Spelletjes, Weer, Geluiden, Instellingen.</p></div>
 </div></div>
 
 <script>
@@ -199,12 +195,43 @@ let books=[
 {t:"Mila en de School zonder Regels",tag:"Grappig",txt:`Op een maandagochtend kwam Mila op school en er was iets heel raars. De juf was er niet. Op het bord stond: VANDAAG GEEN REGELS! DOE MAAR WAT JE WIL! Binnen een half uur had de klas een glijbaan gebouwd van tafels. Er was een limonadefontein in de hoek. En de stoel van de juf was een troon geworden. Maar na een uur was er geen limonade meer. De glijbaan was kapot. En niemand wist wie er moest opruimen. "Misschien moeten we zelf regels maken?" zei Mila zacht. Dus maakte de klas zelf regels. Regel 1: iedereen mag één keer glijden, dan is de volgende. Regel 2: wie morst, maakt schoon. Regel 3: de troon is voor iedereen, om de beurt. Het werd de leukste dag van het jaar. Niet omdat er geen regels waren. Maar omdat ze zelf mochten bedenken welke regels eerlijk waren.`},
 {t:"De Nacht dat de Sterren Vielen",tag:"Fantasie",txt:`Luna kon niet slapen. Het was al na middernacht. Ze ging naar het raam en keek naar buiten. En toen gebeurde het. Eén ster liet los. Hij viel langzaam naar beneden, als een veertje. Toen nog één. En nog één. Binnen een minuut vielen er tientallen sterren uit de lucht, rechtstreeks haar tuin in. Luna rende naar buiten op blote voeten. In het gras lagen kleine, warme lichtjes. Ze trilden een beetje, alsof ze bang waren. Luna pakte een oud jampotje en legde alle sterretjes er voorzichtig in. Het potje begon te gloeien als een kleine maan. Die nacht sliep Luna met het potje naast haar bed. De volgende avond klom ze op het dak van de schuur en liet alle sterretjes weer los. Ze vlogen één voor één omhoog, tot ze weer gewoon sterren waren. Het kleinste sterretje knipperde nog drie keer. Dank je wel, dacht Luna.`}
 ];
-let curBook=0, pages=[], pIdx=0, fontSize=21, secret=12, audioCtx=null, osc=null, swInt=null, swTime=0, timerInt=null, timerLeft=0, drawColor='#000', drawSize=6, isDrawing=false, lastX=0, lastY=0, photos=[{e:'🏖️',t:'Het strand',d:'Noordwijk is de mooiste plek van Nederland!'},{e:'🌲',t:'Het bos',d:'Hier hoor je de vogels en ruik je de bomen.'},{e:'🏔️',t:'De bergen',d:'Heel hoog, heel koud, heel cool.'},{e:'🌌',t:'De sterren',d:'Kijk omhoog als het donker is!'}, {e:'🚀',t:'De ruimte',d:'Er zijn meer sterren dan zandkorrels op het strand.'}], photoIdx=0;
+let curBook=0, pages=[], pIdx=0, fontSize=21, secret=12, audioCtx=null, osc=null, swInt=null, swTime=0, timerInt=null, timerLeft=0, drawColor='#000', drawSize=6, isDrawing=false, lastX=0, lastY=0;
+let stream=null, facing='environment';
 
-function goHome(){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('home').classList.add('active');window.scrollTo(0,0)}
-function openApp(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);if(id=='lezer')renderBooks();if(id=='notities')renderNotes();if(id=='teken')initCanvas();if(id=='spel')initMemory()}
-function tickClock(){let d=new Date();let h=String(d.getHours()).padStart(2,'0'),m=String(d.getMinutes()).padStart(2,'0'),s=String(d.getSeconds()).padStart(2,'0');document.getElementById('clock').textContent=h+':'+m;let bc=document.getElementById('bigClock');if(bc)bc.textContent=h+':'+m+':'+s;let dl=document.getElementById('dateLine');if(dl)dl.textContent=d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+function goHome(){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('home').classList.add('active');window.scrollTo(0,0);stopCamera()}
+function openApp(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);if(id=='lezer')renderBooks();if(id=='notities')renderNotes();if(id=='teken')initCanvas();if(id=='spel')initMemory();if(id=='foto')renderPhotos();if(id!='camera')stopCamera()}
+function tickClock(){let d=new Date();let h=String(d.getHours()).padStart(2,'0'),m=String(d.getMinutes()).padStart(2,'0'),s=String(d.getSeconds()).padStart(2,'0');let bc=document.getElementById('bigClock');if(bc)bc.textContent=h+':'+m+':'+s;let dl=document.getElementById('dateLine');if(dl)dl.textContent=d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
 setInterval(tickClock,1000);tickClock();
+
+// CAMERA + FOTO'S
+function getPhotos(){try{return JSON.parse(localStorage.getItem('mijnOS_photos')||'[]')}catch(e){return[]}}
+function savePhoto(dataUrl){let p=getPhotos();p.unshift({img:dataUrl, date:new Date().toLocaleString('nl-NL')});localStorage.setItem('mijnOS_photos',JSON.stringify(p));renderPhotos()}
+function startCamera(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){document.getElementById('camInfo').textContent='Deze oude iPad / Safari kan de camera niet direct in een website openen. Gebruik de knop "Kies foto uit bibliotheek" hieronder, die werkt wel!';return}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false}).then(s=>{stream=s;document.getElementById('video').srcObject=s;document.getElementById('camInfo').textContent='Camera staat aan! Tik op Maak foto!'}).catch(e=>{document.getElementById('camInfo').textContent='Camera lukte niet ('+e.message+'). Gebruik de knop "Kies foto uit bibliotheek" hieronder, die werkt wel!'})
+}
+function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+function switchCamera(){facing=facing==='environment'?'user':'environment';stopCamera();startCamera()}
+function takePhoto(){
+  let v=document.getElementById('video');
+  if(!v.srcObject){alert('Start eerst de camera!');return}
+  let c=document.getElementById('photoCanvas');c.width=v.videoWidth||640;c.height=v.videoHeight||480;let ctx=c.getContext('2d');ctx.drawImage(v,0,0,c.width,c.height);
+  let data=c.toDataURL('image/jpeg',0.7);savePhoto(data);
+  document.getElementById('lastPhoto').src=data;document.getElementById('lastPhoto').style.display='block';document.getElementById('noLast').style.display='none';
+  alert('Foto opgeslagen! Kijk maar bij Foto\'s!')
+}
+function uploadPhoto(input){
+  let f=input.files[0];if(!f)return;let r=new FileReader();r.onload=e=>{savePhoto(e.target.result);document.getElementById('lastPhoto').src=e.target.result;document.getElementById('lastPhoto').style.display='block';document.getElementById('noLast').style.display='none';alert('Foto opgeslagen in Foto\'s!')};r.readAsDataURL(f)
+}
+function renderPhotos(){
+  let p=getPhotos();let el=document.getElementById('myPhotos');
+  if(!p.length){el.innerHTML='<div class="card"><p>Nog geen foto\'s. Maak er eentje met de Camera-app!</p><button class="big" style="background:#111;color:#fff;margin-top:10px" onclick="openApp(\'camera\')">📷 Naar Camera</button></div>';return}
+  el.innerHTML='<div class="photoGrid">'+p.map((ph,i)=>`<div class="photoItem"><img src="${ph.img}" onclick="viewPhoto(${i})"><small>${ph.date}</small><button class="light" onclick="viewPhoto(${i})">🔍 Bekijk</button><button onclick="delPhoto(${i})" style="background:#ef4444;color:#fff">🗑 Wis</button></div>`).join('')+'</div>'
+}
+function viewPhoto(i){let p=getPhotos()[i];document.getElementById('viewImg').src=p.img;document.getElementById('viewTitle').textContent='Foto van '+p.date;document.getElementById('photoViewer').style.display='block';document.getElementById('photoViewer').scrollIntoView()}
+function closeViewer(){document.getElementById('photoViewer').style.display='none'}
+function delPhoto(i){if(!confirm('Deze foto wissen?'))return;let p=getPhotos();p.splice(i,1);localStorage.setItem('mijnOS_photos',JSON.stringify(p));renderPhotos()}
+function clearPhotos(){if(!confirm('Alle foto\'s wissen?'))return;localStorage.removeItem('mijnOS_photos');renderPhotos()}
 
 // LEZER
 function chunk(txt){let w=txt.split(/\s+/),out=[],cur="";for(let word of w){if((cur+" "+word).length>900){out.push(cur);cur=word}else cur=cur?cur+" "+word:word}if(cur)out.push(cur);return out}
@@ -219,7 +246,7 @@ function readMyText(){let t=document.getElementById('myText').value.trim();if(!t
 
 // NOTITIES
 function saveNote(){let t=document.getElementById('noteTitle').value.trim()||'Zonder titel';let x=document.getElementById('noteText').value.trim();if(!x){alert('Schrijf eerst iets!');return}let notes=JSON.parse(localStorage.getItem('mijnOS_notes')||'[]');notes.unshift({t,x,d:new Date().toLocaleString('nl-NL')});localStorage.setItem('mijnOS_notes',JSON.stringify(notes));document.getElementById('noteTitle').value='';document.getElementById('noteText').value='';renderNotes()}
-function renderNotes(){let notes=JSON.parse(localStorage.getItem('mijnOS_notes')||'[]');document.getElementById('notesList').innerHTML=notes.length?notes.map((n,i)=>`<div class="note"><b>${n.t}</b><span style="font-size:12px;opacity:.6">${n.d}</span><p>${n.x}</p><button class="light" style="padding:8px 12px" onclick="delNote(${i})">🗑 Verwijder</button></div>`).join(''):'<div class="card"><p>Nog geen notities. Schrijf er hierboven eentje!</p></div>'}
+function renderNotes(){let notes=JSON.parse(localStorage.getItem('mijnOS_notes')||'[]');document.getElementById('notesList').innerHTML=notes.length?notes.map((n,i)=>`<div class="note"><b>${n.t}</b><span style="font-size:12px;opacity:.6">${n.d}</span><p>${n.x}</p><button class="light" style="padding:8px 12px" onclick="delNote(${i})">🗑 Verwijder</button></div>`).join(''):'<div class="card"><p>Nog geen notities.</p></div>'}
 function delNote(i){let notes=JSON.parse(localStorage.getItem('mijnOS_notes')||'[]');notes.splice(i,1);localStorage.setItem('mijnOS_notes',JSON.stringify(notes));renderNotes()}
 
 // REKEN
@@ -228,13 +255,12 @@ function calcAdd(c){calcStr+=c;document.getElementById('calcOut').textContent=ca
 function calcClear(){calcStr="";document.getElementById('calcOut').textContent='0'}
 function calcBack(){calcStr=calcStr.slice(0,-1);document.getElementById('calcOut').textContent=calcStr||'0'}
 function calcEq(){try{let r=eval(calcStr);document.getElementById('calcOut').textContent=r;calcStr=String(r)}catch(e){document.getElementById('calcOut').textContent='Foutje!'}}
-function quickCalc(q){document.getElementById('quickOut').textContent=q+' = '+eval(q.replace('x','*').replace(':','/'))}
 
 // TEKEN
-function initCanvas(){let c=document.getElementById('canvas');if(!c)return;let ctx=c.getContext('2d');c.width=c.offsetWidth;c.height=320;ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height)}
-function getPos(e){let c=document.getElementById('canvas');let r=c.getBoundingClientRect();let t=e.touches?e.touches[0]:e;return{x:t.clientX-r.left,y:t.clientY-r.top}}
+function initCanvas(){let c=document.getElementById('canvasDraw');if(!c)return;let ctx=c.getContext('2d');c.width=c.offsetWidth;c.height=320;ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height)}
+function getPos(e){let c=document.getElementById('canvasDraw');let r=c.getBoundingClientRect();let t=e.touches?e.touches[0]:e;return{x:t.clientX-r.left,y:t.clientY-r.top}}
 document.addEventListener('DOMContentLoaded',()=>{
-  let c=document.getElementById('canvas');
+  let c=document.getElementById('canvasDraw');
   c.addEventListener('mousedown',e=>{isDrawing=true;let p=getPos(e);lastX=p.x;lastY=p.y});
   c.addEventListener('mousemove',e=>{if(!isDrawing)return;drawTo(getPos(e))});
   c.addEventListener('mouseup',()=>isDrawing=false);
@@ -242,12 +268,12 @@ document.addEventListener('DOMContentLoaded',()=>{
   c.addEventListener('touchmove',e=>{e.preventDefault();if(!isDrawing)return;drawTo(getPos(e))},{passive:false});
   c.addEventListener('touchend',()=>isDrawing=false);
 });
-function drawTo(p){let c=document.getElementById('canvas');let ctx=c.getContext('2d');ctx.strokeStyle=drawColor;ctx.lineWidth=drawSize;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(lastX,lastY);ctx.lineTo(p.x,p.y);ctx.stroke();lastX=p.x;lastY=p.y}
+function drawTo(p){let c=document.getElementById('canvasDraw');let ctx=c.getContext('2d');ctx.strokeStyle=drawColor;ctx.lineWidth=drawSize;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(lastX,lastY);ctx.lineTo(p.x,p.y);ctx.stroke();lastX=p.x;lastY=p.y}
 function setColor(col){drawColor=col;drawSize=6}
 function setSizeDraw(s){drawSize=s}
-function clearCanvas(){let c=document.getElementById('canvas');let ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height)}
+function clearCanvas(){let c=document.getElementById('canvasDraw');let ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height)}
 
-// KLOK / TIMER
+// KLOK
 function startStopwatch(){if(swInt)return;swInt=setInterval(()=>{swTime+=0.1;document.getElementById('stopwatch').textContent=swTime.toFixed(1)+'s'},100)}
 function stopStopwatch(){clearInterval(swInt);swInt=null}
 function resetStopwatch(){stopStopwatch();swTime=0;document.getElementById('stopwatch').textContent='0.0s'}
@@ -258,23 +284,19 @@ function updateTimer(){let m=Math.floor(timerLeft/60),s=timerLeft%60;document.ge
 // SPELLEN
 function newGame(){secret=Math.floor(Math.random()*20)+1;document.getElementById('guessOut').textContent='Nieuw getal gekozen! Raad maar!'}
 newGame();
-function checkGuess(){let g=parseInt(document.getElementById('guessInput').value);if(isNaN(g)){document.getElementById('guessOut').textContent='Typ eerst een getal!';return}if(g===secret)document.getElementById('guessOut').textContent='🎉 JAAA! Het was '+secret+'! Je bent een held!';else if(g<secret)document.getElementById('guessOut').textContent='Te laag! Probeer hoger 👆';else document.getElementById('guessOut').textContent='Te hoog! Probeer lager 👇'}
+function checkGuess(){let g=parseInt(document.getElementById('guessInput').value);if(isNaN(g)){document.getElementById('guessOut').textContent='Typ eerst een getal!';return}if(g===secret)document.getElementById('guessOut').textContent='🎉 JAAA! Het was '+secret+'!';else if(g<secret)document.getElementById('guessOut').textContent='Te laag! Probeer hoger 👆';else document.getElementById('guessOut').textContent='Te hoog! Probeer lager 👇'}
 let memFirst=null, memLock=false, memPairs=0;
-function initMemory(){let em=['🍕','🍕','🚀','🚀','🐶','🐶','⚽','⚽','🍦','🍦','🦁','🦁','🌈','🌈','🎸','🎸'];em.sort(()=>Math.random()-0.5);memFirst=null;memPairs=0;document.getElementById('memoryInfo').textContent='Vind alle 8 paren!';document.getElementById('memoryGrid').innerHTML=em.map((e,i)=>`<button class="gameBtn" data-emoji="${e}" data-idx="${i}" onclick="flipCard(this)">❓</button>`).join('')}
+function initMemory(){let em=['🍕','🍕','🚀','🚀','🐶','🐶','⚽','⚽','🍦','🍦','🦁','🦁','🌈','🌈','🎸','🎸'];em.sort(()=>Math.random()-0.5);memFirst=null;memPairs=0;document.getElementById('memoryInfo').textContent='Vind alle 8 paren!';document.getElementById('memoryGrid').innerHTML=em.map((e,i)=>`<button class="gameBtn" data-emoji="${e}" onclick="flipCard(this)">❓</button>`).join('')}
 function flipCard(btn){if(memLock||btn.textContent!=='❓')return;btn.textContent=btn.dataset.emoji;if(!memFirst){memFirst=btn;return}if(memFirst.dataset.emoji===btn.dataset.emoji){memFirst=null;memPairs++;if(memPairs===8)document.getElementById('memoryInfo').textContent='🎉 GEWONNEN! Je bent een memory-kampioen!';}else{memLock=true;let f=memFirst;memFirst=null;setTimeout(()=>{f.textContent='❓';btn.textContent='❓';memLock=false},700)}}
 function rps(choice){let opts=['✊','✋','✌️'];let pc=opts[Math.floor(Math.random()*3)];let res='Gelijkspel!';if((choice==='✊'&&pc==='✌️')||(choice==='✋'&&pc==='✊')||(choice==='✌️'&&pc==='✋'))res='🎉 Jij wint!';if((pc==='✊'&&choice==='✌️')||(pc==='✋'&&choice==='✊')||(pc==='✌️'&&choice==='✋'))res='😢 Computer wint...';document.getElementById('rpsOut').textContent='Jij: '+choice+' vs Computer: '+pc+' — '+res}
 
-// WEER / FOTO / MUZIEK
-function setWeather(icon,txt,desc){document.getElementById('weatherIcon').textContent=icon;document.getElementById('weatherText').textContent='Noordwijk vandaag: '+txt;document.getElementById('weatherDesc').textContent=desc;document.getElementById('clothesTip').textContent=desc}
-function showPhoto(i){photoIdx=i;let p=photos[i];document.getElementById('photoEmoji').textContent=p.e;document.getElementById('photoTitle').textContent=p.t;document.getElementById('photoDesc').textContent=p.d}
-function nextPhoto(){showPhoto((photoIdx+1)%photos.length)}
-function prevPhoto(){showPhoto((photoIdx-1+photos.length)%photos.length)}
-function playTone(freq){try{stopTone();audioCtx=new (window.AudioContext||window.webkitAudioContext)();osc=audioCtx.createOscillator();osc.frequency.value=freq;osc.connect(audioCtx.destination);osc.start();document.getElementById('toneOut').textContent='Speelt toon '+freq+'... Tik op Stop om te stoppen.'}catch(e){document.getElementById('toneOut').textContent='Geluid werkt niet op deze oude iPad, maar de knopjes doen het wel!'}}
+// WEER / GELUID
+function setWeather(icon,txt,desc){document.getElementById('weatherIcon').textContent=icon;document.getElementById('weatherText').textContent='Noordwijk vandaag: '+txt;document.getElementById('weatherDesc').textContent=desc}
+function playTone(freq){try{stopTone();audioCtx=new (window.AudioContext||window.webkitAudioContext)();osc=audioCtx.createOscillator();osc.frequency.value=freq;osc.connect(audioCtx.destination);osc.start();document.getElementById('toneOut').textContent='Speelt toon... Tik op Stop om te stoppen.'}catch(e){document.getElementById('toneOut').textContent='Geluid werkt niet op deze oude iPad.'}}
 function stopTone(){try{if(osc)osc.stop()}catch(e){}document.getElementById('toneOut').textContent='Gestopt.'}
 function speak(){let t=document.getElementById('speakText').value;if('speechSynthesis' in window){let u=new SpeechSynthesisUtterance(t);u.lang='nl-NL';speechSynthesis.speak(u)}else{alert('Voorlezen werkt niet op deze iPad.')}}
 function setOSColor(c1,c2){document.getElementById('home').style.background='linear-gradient(180deg,'+c1+','+c2+' 70%)'}
-function clearAll(){if(confirm('Weet je het zeker? Alle notities worden gewist!')){localStorage.removeItem('mijnOS_notes');renderNotes();alert('Gewist!')}}
-renderBooks();initMemory();
+renderBooks();initMemory();renderPhotos();
 </script>
 </body>
 </html>
