@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="nl">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><title>Lezer</title>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><title>Boeken</title>
 <style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:Georgia,serif;background:#f1f5f9;color:#111;padding:16px}button{font-family:inherit;cursor:pointer;border:0;border-radius:14px;background:#111;color:#fff;padding:12px 14px;font-size:16px}button.light{background:#e2e8f0;color:#111}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.head a{background:#111;color:#fff;padding:10px 16px;border-radius:14px;text-decoration:none}.head img{width:28px;height:28px;vertical-align:middle}.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px}.card p{line-height:1.5;color:#444}textarea{width:100%;height:140px;padding:14px;border-radius:14px;border:1px solid #ddd;font-size:16px}#readerText{font-size:21px;line-height:1.7;white-space:pre-wrap}.row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}</style>
 </head>
 <body>
-<div class="head"><h2>Lezer</h2><a href="index.html"><img src="home.png"> Home</a></div>
+<div class="head"><h2>Boeken</h2><a href="index.html"><img src="home.png"> Home</a></div>
 <div id="bookList"></div>
 <div class="card" id="readerCard" style="display:none"><h3 id="bookTitle">Boek</h3><div id="readerText"></div><div class="row"><button onclick="prevPage()">Vorige</button><button onclick="nextPage()">Volgende</button><button class="light" onclick="closeBook()">Sluit boek</button></div><p id="pageInfo"></p><div class="row"><button class="light" onclick="changeSize(-2)">A- kleiner</button><button class="light" onclick="changeSize(2)">A+ groter</button></div></div>
 <div class="card"><h3>Eigen tekst lezen</h3><textarea id="myText" placeholder="Plak hier je eigen verhaal..."></textarea><button style="width:100%;margin-top:10px" onclick="readMyText()">Lees mijn tekst</button></div>
