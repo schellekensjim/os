@@ -7,7 +7,6 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif;background:#1c1c1e;color:#fff;height:100vh;height:100dvh;display:flex;overflow:hidden}
-/* LINKS - zoals op je screenshot */
 .left{width:42%;min-width:320px;max-width:480px;background:#1c1c1e;display:flex;flex-direction:column;border-right:0.5px solid #3a3a3c}
 .leftTop{display:flex;align-items:center;gap:10px;padding:10px 12px}
 .homeBtn{display:flex;align-items:center;gap:6px;background:#2c2c2e;padding:8px 12px;border-radius:20px;color:#fff;text-decoration:none;font-size:15px}
@@ -22,15 +21,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-se
 .contactRow.sel{background:#7a9fff;color:#fff}
 .contactRow.sel small{color:#fff !important}
 .avatar{width:44px;height:44px;border-radius:50%;flex-shrink:0;object-fit:cover;background:#48484a;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700}
-.avatar.big{width:44px;height:44px}
 .contactRow b{font-size:17px;display:block}
 .contactRow small{font-size:13px;color:#8e8e93}
-.contactRow .letter{background:#3a2a4a;color:#c9a6ff}
-/* RECHTS - olijfgroen zoals op je screenshot */
-.right{flex:1;background:linear-gradient(180deg,#7a8a00 0%,#6b7a00 50%,#5f6d00 100%);position:relative;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:18px 24px 40px}
-.wijzigBtn{position:absolute;top:14px;right:14px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;padding:8px 16px;border-radius:20px;font-size:15px;cursor:pointer}
-.bigPhoto{width:260px;height:260px;border-radius:50%;object-fit:cover;margin-top:44px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
-.bigLetter{width:260px;height:260px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:120px;font-weight:700;margin-top:44px}
+/* RECHTS - achtergrond gaat nu mee met je foto! */
+.right{flex:1;background:var(--bg,#6b7a00);background:linear-gradient(180deg,var(--bg1,#7a8a00) 0%,var(--bg,#6b7a00) 55%,var(--bg2,#5f6d00) 100%);position:relative;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:18px 24px 40px;transition:background 0.5s}
+.wijzigBtn{position:absolute;top:14px;right:14px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;padding:8px 16px;border-radius:20px;font-size:15px;cursor:pointer;z-index:5}
+.bigPhoto{width:260px;height:260px;border-radius:50%;object-fit:cover;margin-top:44px;box-shadow:0 8px 30px rgba(0,0,0,.25);cursor:pointer}
+.bigLetter{width:260px;height:260px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:120px;font-weight:700;margin-top:44px;cursor:pointer}
 .right h1{font-size:26px;margin:18px 0 14px;text-align:center;text-shadow:0 1px 4px rgba(0,0,0,.2)}
 .actions{display:flex;gap:12px;margin-bottom:22px}
 .actions button{width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:22px;cursor:pointer;box-shadow:inset 0 0 0 0.5px rgba(255,255,255,.25)}
@@ -38,16 +35,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-se
 .card{background:rgba(255,255,255,.12);border-radius:16px;padding:14px 16px;box-shadow:inset 0 0 0 0.5px rgba(255,255,255,.15)}
 .card label{font-size:14px;color:#fff;opacity:.9;display:block;margin-bottom:6px}
 .card .value{font-size:17px;line-height:1.4}
-.card input,.card textarea{width:100%;background:rgba(255,255,255,.15);border:0;border-radius:10px;color:#fff;padding:10px;font-size:16px;outline:none;margin-top:6px}
-.card input::placeholder,.card textarea::placeholder{color:rgba(255,255,255,.6)}
+.card textarea{width:100%;background:rgba(255,255,255,.15);border:0;border-radius:10px;color:#fff;padding:10px;font-size:16px;outline:none;margin-top:6px}
+.card textarea::placeholder{color:rgba(255,255,255,.6)}
 .card button{width:100%;border:0;background:transparent;color:#fff;font-size:16px;text-align:left;cursor:pointer;padding:2px 0}
-.card button.danger{color:#fff}
 .phoneRow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid rgba(255,255,255,.15)}
 .phoneRow:last-child{border:0}
 .phoneRow small{opacity:.7;font-size:13px}
-/* POPUP */
 .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50}
-.sheet{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,90vw);background:#2c2c2e;border-radius:20px;padding:20px;z-index:60;max-height:85vh;overflow:auto}
+.sheet{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,92vw);background:#2c2c2e;border-radius:20px;padding:20px;z-index:60;max-height:88vh;overflow:auto}
 .sheet.show,.overlay.show{display:block}
 .sheet h3{font-size:20px;margin-bottom:14px}
 .sheet input,.sheet select{width:100%;padding:12px;border-radius:12px;border:0;background:#3a3a3c;color:#fff;font-size:16px;margin-bottom:10px}
@@ -60,13 +55,20 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-se
 .colorPick{display:flex;gap:8px;margin-bottom:12px}
 .colorPick button{width:36px;height:36px;border-radius:50%;border:3px solid transparent;cursor:pointer}
 .colorPick button.sel{border-color:#fff}
+/* FOTO KIEZER */
+.photoLabel{font-size:14px;color:#aeaeb2;margin:6px 0 8px;display:block}
+.photoGrid{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.photoGrid img{width:64px;height:64px;border-radius:50%;object-fit:cover;cursor:pointer;border:3px solid transparent}
+.photoGrid img.sel{border-color:#007aff;transform:scale(1.05)}
+.photoGrid .noPhoto{width:64px;height:64px;border-radius:50%;background:#48484a;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;border:3px solid transparent}
+.photoGrid .noPhoto.sel{border-color:#007aff}
+.uploadBtn{display:block;width:100%;background:#3a3a3c;color:#fff;border:0;border-radius:12px;padding:11px;font-size:15px;cursor:pointer;margin-bottom:12px;text-align:center}
 @media(max-width:700px){ .left{width:100%;max-width:none} .right{display:none} .right.open{display:flex;position:fixed;inset:0;z-index:20} .backBtn{display:block !important} }
 .backBtn{display:none;position:absolute;top:14px;left:14px;border:0;background:rgba(0,0,0,.2);color:#fff;padding:8px 14px;border-radius:20px}
 </style>
 </head>
 <body>
 
-<!-- LINKS -->
 <div class="left">
   <div class="leftTop">
     <a class="homeBtn" href="index.html"><img src="home.png"> Home</a>
@@ -76,11 +78,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-se
   <div class="list" id="list"></div>
 </div>
 
-<!-- RECHTS -->
 <div class="right" id="right">
   <button class="backBtn" onclick="document.getElementById('right').classList.remove('open')">‹ Contacten</button>
   <button class="wijzigBtn" onclick="editCurrent()">Wijzig</button>
-  <div id="detail"></div>
+  <div id="detail" style="display:flex;flex-direction:column;align-items:center;width:100%"></div>
 </div>
 
 <div class="overlay" id="overlay" onclick="closeSheet()"></div>
@@ -90,9 +91,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-se
   <input id="fPhone" placeholder="Telefoon (mag leeg)">
   <input id="fMail" placeholder="E-mail (mag leeg)">
   <input id="fNote" placeholder="Notities (mag leeg)">
-  <label style="font-size:13px;color:#8e8e93;display:block;margin:4px 0 6px">Kleur letter:</label>
+
+  <span class="photoLabel">📸 Profielfoto - kies uit je Foto's:</span>
+  <div class="photoGrid" id="photoGrid"></div>
+  <label class="uploadBtn">📷 Kies een nieuwe foto van je iPad
+    <input type="file" id="photoUpload" accept="image/*" style="display:none" onchange="uploadPhoto(event)">
+  </label>
+
+  <span class="photoLabel">Kleur letter (als je geen foto kiest):</span>
   <div class="colorPick" id="colorPick"></div>
-  <input id="fPhoto" placeholder="Foto-link (mag leeg, anders letter)">
   <div class="row">
     <button class="cancel" onclick="closeSheet()">Annuleer</button>
     <button class="save" onclick="saveContact()">Bewaar</button>
@@ -103,45 +110,102 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-se
 <script>
 let pickColors=['#5e5ce6','#ff6482','#ff9f0a','#34c759','#007aff','#af52de','#ff3b30','#8e8e93'];
 let pickColor='#5e5ce6';
-let editingId=null, selectedId=null;
+let editingId=null, selectedId=null, chosenPhoto='';
+let dandelion='https://images.unsplash.com/photo-1509319117193-57bab727e2a1?w=600&auto=format&fit=crop';
 
 function defaultContacts(){
   return [
-    {id:'me', name:'Jim Schellekens', sub:'Mijn kaart', phone:'', mail:'', note:'', photo:'https://images.unsplash.com/photo-1509319117193-57bab727e2a1?w=600&auto=format&fit=crop', color:'#7a8a00', me:true},
-    {id:'school', name:'school', sub:'', phone:'', mail:'', note:'', photo:'', color:'#3a2a4a', letter:'S'},
+    {id:'me', name:'Jim Schellekens', sub:'Mijn kaart', phone:'', mail:'', note:'', photo:dandelion, color:'#7a8a00', me:true, bg:'#6b7a00'},
+    {id:'school', name:'school', sub:'', phone:'', mail:'', note:'', photo:'', color:'#3a2a4a', letter:'S', bg:'#3a2a4a'},
   ];
 }
 function getContacts(){ try{ let a=JSON.parse(localStorage.getItem('os_contacts')||'null'); if(!a){ a=defaultContacts(); localStorage.setItem('os_contacts',JSON.stringify(a)); } return a; }catch(e){ return defaultContacts(); } }
 function saveContacts(a){ localStorage.setItem('os_contacts',JSON.stringify(a)); }
+// Foto's uit de Foto's-app (camera.html / freeform slaan daar op)
+function getMyPhotos(){
+  try{ return JSON.parse(localStorage.getItem('os_photos')||'[]'); }catch(e){ return []; }
+}
 
 function renderList(){
   let q=(document.getElementById('search').value||'').toLowerCase();
   let list=getContacts().filter(c=>c.name.toLowerCase().includes(q));
   document.getElementById('list').innerHTML=list.map(c=>{
     let av = c.photo ? `<img class="avatar" src="${c.photo}">` : `<div class="avatar" style="background:${c.color}">${c.name.charAt(0).toUpperCase()}</div>`;
-    return `<div class="contactRow ${c.id===selectedId?'sel':''}" onclick="select('${c.id}')">
-      ${av}
-      <div><b>${c.name}</b>${c.sub?`<small>${c.sub}</small>`:c.phone?`<small>${c.phone}</small>`:''}</div>
-    </div>`;
+    return `<div class="contactRow ${c.id===selectedId?'sel':''}" onclick="select('${c.id}')">${av}<div><b>${c.name}</b>${c.sub?`<small>${c.sub}</small>`:c.phone?`<small>${c.phone}</small>`:''}</div></div>`;
   }).join('') || '<p style="color:#8e8e93;padding:12px">Geen contacten gevonden</p>';
 }
-function select(id){
-  selectedId=id; renderList(); renderDetail();
-  document.getElementById('right').classList.add('open');
+function select(id){ selectedId=id; renderList(); renderDetail(); document.getElementById('right').classList.add('open'); }
+
+// --- KLEUR UIT FOTO HALEN ---
+function colorFromPhoto(imgUrl, cb){
+  let img=new Image(); img.crossOrigin='anonymous';
+  img.onload=()=>{
+    try{
+      let cv=document.createElement('canvas'); cv.width=50; cv.height=50;
+      let cx=cv.getContext('2d'); cx.drawImage(img,0,0,50,50);
+      let d=cx.getImageData(0,0,50,50).data;
+      let r=0,g=0,b=0,n=0;
+      for(let i=0;i<d.length;i+=4){ if(d[i+3]<125) continue; r+=d[i]; g+=d[i+1]; b+=d[i+2]; n++; }
+      if(!n){ cb('#6b7a00'); return; }
+      r=Math.round(r/n); g=Math.round(g/n); b=Math.round(b/n);
+      // Iets donkerder + verzadigder, zodat witte tekst er goed op leest
+      r=Math.round(r*0.85); g=Math.round(g*0.85); b=Math.round(b*0.85);
+      cb(`rgb(${r},${g},${b})`);
+    }catch(e){ cb('#6b7a00'); }
+  };
+  img.onerror=()=>cb('#6b7a00');
+  img.src=imgUrl;
 }
+function lighten(rgb, amt){
+  let m=rgb.match(/\d+/g); if(!m) return rgb;
+  let r=Math.min(255,parseInt(m[0])+amt), g=Math.min(255,parseInt(m[1])+amt), b=Math.min(255,parseInt(m[2])+amt);
+  return `rgb(${r},${g},${b})`;
+}
+function darken(rgb, amt){
+  let m=rgb.match(/\d+/g); if(!m) return rgb;
+  let r=Math.max(0,parseInt(m[0])-amt), g=Math.max(0,parseInt(m[1])-amt), b=Math.max(0,parseInt(m[2])-amt);
+  return `rgb(${r},${g},${b})`;
+}
+function applyBg(c){
+  let right=document.getElementById('right');
+  if(c.photo){
+    // Als we de kleur al hebben opgeslagen, meteen gebruiken, anders uitrekenen
+    if(c.bg && c.bg!=='#6b7a00' && c.photo!==dandelion){
+      right.style.setProperty('--bg', c.bg);
+      right.style.setProperty('--bg1', lighten(c.bg,25));
+      right.style.setProperty('--bg2', darken(c.bg,25));
+    } else {
+      colorFromPhoto(c.photo, (col)=>{
+        right.style.setProperty('--bg', col);
+        right.style.setProperty('--bg1', lighten(col,25));
+        right.style.setProperty('--bg2', darken(col,25));
+        // Opslaan zodat hij het de volgende keer meteen weet
+        let a=getContacts(); let i=a.findIndex(x=>x.id===c.id);
+        if(i>=0 && a[i].bg!==col){ a[i].bg=col; saveContacts(a); }
+      });
+    }
+  } else {
+    let col=c.color||'#48484a';
+    right.style.setProperty('--bg', col);
+    right.style.setProperty('--bg1', col);
+    right.style.setProperty('--bg2', col);
+  }
+}
+
 function renderDetail(){
   let c=getContacts().find(x=>x.id===selectedId) || getContacts()[0];
   if(!c) return;
   selectedId=c.id;
-  let photo = c.photo ? `<img class="bigPhoto" src="${c.photo}">` : `<div class="bigLetter" style="background:${c.color}">${c.name.charAt(0).toUpperCase()}</div>`;
+  applyBg(c);
+  let photo = c.photo ? `<img class="bigPhoto" src="${c.photo}" onclick="editCurrent()" title="Tik om je foto te veranderen">` : `<div class="bigLetter" style="background:${c.color}" onclick="editCurrent()">${c.name.charAt(0).toUpperCase()}</div>`;
   document.getElementById('detail').innerHTML=`
     ${photo}
     <h1>${c.name}</h1>
     <div class="actions">
-      <button title="Bericht" onclick="alert('Bericht naar ${c.name} - in echte app opent Berichten')">💬</button>
-      <button title="Bel" onclick="${c.phone?`window.location.href='tel:${c.phone}'`:`alert('Geen nummer voor ${c.name}')`}">📞</button>
-      <button title="FaceTime" onclick="alert('FaceTime naar ${c.name}')">📹</button>
-      <button title="Mail" onclick="${c.mail?`window.location.href='mailto:${c.mail}'`:`alert('Geen e-mail voor ${c.name}')`}">✉️</button>
+      <button onclick="alert('Bericht naar ${c.name}')">💬</button>
+      <button onclick="${c.phone?`window.location.href='tel:${c.phone}'`:`alert('Geen nummer voor ${c.name}')`}">📞</button>
+      <button onclick="alert('FaceTime naar ${c.name}')">📹</button>
+      <button onclick="${c.mail?`window.location.href='mailto:${c.mail}'`:`alert('Geen e-mail voor ${c.name}')`}">✉️</button>
     </div>
     <div class="cards">
       ${c.phone?`<div class="card"><label>telefoon</label><div class="phoneRow"><span class="value">${c.phone}</span><small>mobiel ›</small></div></div>`:''}
@@ -150,44 +214,64 @@ function renderDetail(){
       <div class="card"><label>Notities</label><textarea rows="3" placeholder="Tik om een notitie toe te voegen..." onblur="saveNote(this.value)">${c.note||''}</textarea></div>
       <div class="card"><button onclick="shareContact()">Deel contact</button></div>
       <div class="card"><button onclick="alert('Toegevoegd als contactpersoon voor apparaatvrije tijd!')">Voeg toe als contactpersoon apparaatvrije tijd</button></div>
-      <div class="card"><button class="danger" onclick="blockContact()">Blokkeer contact</button></div>
+      <div class="card"><button onclick="blockContact()">Blokkeer contact</button></div>
     </div>
+    <p style="font-size:12px;color:rgba(255,255,255,.6);margin-top:14px">Tik op je foto om hem te veranderen</p>
   `;
 }
-function saveNote(v){
-  let a=getContacts(); let i=a.findIndex(x=>x.id===selectedId); if(i>=0){ a[i].note=v; saveContacts(a); }
-}
-function shareContact(){
-  let c=getContacts().find(x=>x.id===selectedId);
-  if(navigator.share) navigator.share({title:c.name,text:c.name+' - '+(c.phone||'')+' '+(c.mail||'')});
-  else alert(c.name+'\n'+(c.phone||'')+'\n'+(c.mail||''));
-}
+function saveNote(v){ let a=getContacts(); let i=a.findIndex(x=>x.id===selectedId); if(i>=0){ a[i].note=v; saveContacts(a); } }
+function shareContact(){ let c=getContacts().find(x=>x.id===selectedId); if(navigator.share) navigator.share({title:c.name,text:c.name+' - '+(c.phone||'')+' '+(c.mail||'')}); else alert(c.name+'\n'+(c.phone||'')+'\n'+(c.mail||'')); }
 function blockContact(){ if(confirm('Wil je dit contact blokkeren?')) alert('Geblokkeerd!'); }
 
-function renderColorPick(){
-  document.getElementById('colorPick').innerHTML=pickColors.map(col=>`<button style="background:${col}" class="${col===pickColor?'sel':''}" onclick="pickColor='${col}';renderColorPick()"></button>`).join('');
+function renderColorPick(){ document.getElementById('colorPick').innerHTML=pickColors.map(col=>`<button style="background:${col}" class="${col===pickColor?'sel':''}" onclick="pickColor='${col}';renderColorPick()"></button>`).join(''); }
+
+function renderPhotoGrid(){
+  let photos=getMyPhotos();
+  // Eerst: geen foto, dan paardenbloem, dan al je foto's uit Foto's
+  let html=`<div class="noPhoto ${!chosenPhoto?'sel':''}" onclick="chosenPhoto='';renderPhotoGrid()">🚫</div>`;
+  html+=`<img src="${dandelion}" class="${chosenPhoto===dandelion?'sel':''}" onclick="chosenPhoto='${dandelion}';renderPhotoGrid()" title="Paardenbloem">`;
+  photos.forEach((p,i)=>{
+    let src=p.img||p.url||p;
+    if(!src) return;
+    html+=`<img src="${src}" class="${chosenPhoto===src?'sel':''}" onclick="chosenPhoto='${src.replace(/'/g,"\\'")}';renderPhotoGrid()">`;
+  });
+  document.getElementById('photoGrid').innerHTML=html;
+  if(!photos.length){
+    document.getElementById('photoGrid').insertAdjacentHTML('beforeend','<p style="font-size:12px;color:#8e8e93;width:100%">Nog geen foto\'s in Foto\'s. Maak eerst een foto met Camera, dan staat hij hier!</p>');
+  }
 }
+function uploadPhoto(e){
+  let f=e.target.files[0]; if(!f) return;
+  let r=new FileReader();
+  r.onload=()=>{ chosenPhoto=r.result; renderPhotoGrid(); };
+  r.readAsDataURL(f);
+}
+
 function newContact(){
   editingId=null; document.getElementById('sheetTitle').textContent='Nieuw contact';
   document.getElementById('delBtn').style.display='none';
-  document.getElementById('fName').value=''; document.getElementById('fPhone').value=''; document.getElementById('fMail').value=''; document.getElementById('fNote').value=''; document.getElementById('fPhoto').value='';
-  pickColor=pickColors[0]; renderColorPick();
+  document.getElementById('fName').value=''; document.getElementById('fPhone').value=''; document.getElementById('fMail').value=''; document.getElementById('fNote').value='';
+  chosenPhoto=''; pickColor=pickColors[0]; renderColorPick(); renderPhotoGrid();
   document.getElementById('overlay').classList.add('show'); document.getElementById('sheet').classList.add('show');
 }
 function editCurrent(){
   let c=getContacts().find(x=>x.id===selectedId); if(!c) return;
   editingId=c.id; document.getElementById('sheetTitle').textContent='Wijzig contact';
   document.getElementById('delBtn').style.display='block';
-  document.getElementById('fName').value=c.name; document.getElementById('fPhone').value=c.phone||''; document.getElementById('fMail').value=c.mail||''; document.getElementById('fNote').value=c.note||''; document.getElementById('fPhoto').value=c.photo||'';
-  pickColor=c.color||pickColors[0]; renderColorPick();
+  document.getElementById('fName').value=c.name; document.getElementById('fPhone').value=c.phone||''; document.getElementById('fMail').value=c.mail||''; document.getElementById('fNote').value=c.note||'';
+  chosenPhoto=c.photo||''; pickColor=c.color||pickColors[0]; renderColorPick(); renderPhotoGrid();
   document.getElementById('overlay').classList.add('show'); document.getElementById('sheet').classList.add('show');
 }
 function closeSheet(){ document.getElementById('overlay').classList.remove('show'); document.getElementById('sheet').classList.remove('show'); }
 function saveContact(){
   let name=document.getElementById('fName').value.trim(); if(!name){ alert('Vul een naam in!'); return; }
   let a=getContacts();
-  let obj={id:editingId||('c'+Date.now()),name,phone:document.getElementById('fPhone').value.trim(),mail:document.getElementById('fMail').value.trim(),note:document.getElementById('fNote').value.trim(),photo:document.getElementById('fPhoto').value.trim(),color:pickColor,sub:editingId==='me'?'Mijn kaart':''};
+  let obj={id:editingId||('c'+Date.now()),name,phone:document.getElementById('fPhone').value.trim(),mail:document.getElementById('fMail').value.trim(),note:document.getElementById('fNote').value.trim(),photo:chosenPhoto,color:pickColor,sub:editingId==='me'?'Mijn kaart':''};
   if(editingId){ let i=a.findIndex(x=>x.id===editingId); a[i]={...a[i],...obj}; } else a.push(obj);
+  // Nieuwe foto? Dan nieuwe achtergrondkleur uitrekenen en opslaan
+  if(chosenPhoto){
+    colorFromPhoto(chosenPhoto,(col)=>{ let b=getContacts(); let j=b.findIndex(x=>x.id===obj.id); if(j>=0){ b[j].bg=col; saveContacts(b); } renderDetail(); });
+  }
   saveContacts(a); closeSheet(); selectedId=obj.id; renderList(); renderDetail();
 }
 function deleteContact(){
@@ -195,7 +279,6 @@ function deleteContact(){
   let a=getContacts().filter(x=>x.id!==editingId); saveContacts(a); closeSheet(); selectedId=a[0]?.id; renderList(); renderDetail();
 }
 
-// Start: Jim geselecteerd, net als op je screenshot
 selectedId='me'; renderList(); renderDetail();
 </script>
 </body>
