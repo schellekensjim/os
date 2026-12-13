@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Rekenmachine</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:Arial,sans-serif;background:#f1f5f9;padding:16px}button{border:0;border-radius:14px;cursor:pointer}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.head a{background:#111;color:#fff;padding:10px 16px;border-radius:14px;text-decoration:none}.head img{width:28px;height:28px;vertical-align:middle}.card{background:#fff;border-radius:18px;padding:16px}#out{background:#111;color:#fff;font-size:32px;text-align:right;padding:16px;border-radius:14px;margin-bottom:10px;min-height:64px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.grid button{padding:16px;font-size:20px;background:#e2e8f0}.grid button.op{background:#f59e0b;color:#fff}</style>
+</head>
+<body>
+<div class="head"><h2>Rekenmachine</h2><a href="index.html"><img src="home.png"> Home</a></div>
+<div class="card"><div id="out">0</div><div class="grid">
+<button onclick="clr()">C</button><button onclick="add('(')">(</button><button onclick="add(')')">)</button><button class="op" onclick="add('/')">÷</button>
+<button onclick="add('7')">7</button><button onclick="add('8')">8</button><button onclick="add('9')">9</button><button class="op" onclick="add('*')">×</button>
+<button onclick="add('4')">4</button><button onclick="add('5')">5</button><button onclick="add('6')">6</button><button class="op" onclick="add('-')">-</button>
+<button onclick="add('1')">1</button><button onclick="add('2')">2</button><button onclick="add('3')">3</button><button class="op" onclick="add('+')">+</button>
+<button onclick="add('0')">0</button><button onclick="add('.')">.</button><button onclick="back()">⌫</button><button class="op" style="background:#22c55e" onclick="eq()">=</button>
+</div></div>
+<script>let s="";function add(c){s+=c;document.getElementById('out').textContent=s||'0'}function clr(){s="";document.getElementById('out').textContent='0'}function back(){s=s.slice(0,-1);document.getElementById('out').textContent=s||'0'}function eq(){try{let r=eval(s);document.getElementById('out').textContent=r;s=String(r)}catch(e){document.getElementById('out').textContent='Foutje!'}} </script>
+</body></html>
