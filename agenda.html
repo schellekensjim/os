@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Agenda</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#fff;color:#000;min-height:100vh;display:flex;flex-direction:column}.nav{background:#ff3b30;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}.nav a{color:#fff;text-decoration:none;display:flex;align-items:center;gap:6px}.nav a img{width:24px;height:24px;border-radius:6px}.content{flex:1;padding:16px;background:#f2f2f7;overflow:auto}.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px}input{width:100%;padding:12px;border-radius:12px;border:1px solid #ddd;font-size:16px;margin-bottom:10px}button{border:0;border-radius:12px;background:#ff3b30;color:#fff;padding:12px 14px;font-size:16px;cursor:pointer}button.light{background:#e9e9ea;color:#000}.item{display:flex;gap:12px;padding:12px 0;border-bottom:0.5px solid #eee;align-items:flex-start}.item:last-child{border:0}.dateBox{width:54px;height:54px;background:#ff3b30;color:#fff;border-radius:12px;text-align:center;flex-shrink:0;padding-top:6px}.dateBox b{font-size:20px;display:block;line-height:1}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;margin-top:10px}.cal div{padding:10px 0;border-radius:10px;background:#f2f2f7}.cal div.today{background:#ff3b30;color:#fff;font-weight:700}</style>
+</head>
+<body>
+<div class="nav"><a href="index.html"><img src="home.png"> Home</a><h1>Agenda</h1><span style="width:60px"></span></div>
+<div class="content">
+<div class="card"><h3 id="todayTitle">Vandaag</h3><div class="cal" id="cal"></div></div>
+<div class="card"><h3>Nieuwe afspraak</h3><input id="aTitle" placeholder="Wat ga je doen? Bijv. Voetbal"><input id="aDate" type="date"><input id="aTime" type="time" value="15:00"><button style="width:100%" onclick="addItem()">Toevoegen</button></div>
+<div id="list"></div>
+</div>
+<script>
+function getA(){try{return JSON.parse(localStorage.getItem('os_agenda')||'[]')}catch(e){return[]}}
+function renderCal(){let d=new Date();let y=d.getFullYear(),m=d.getMonth();document.getElementById('todayTitle').textContent=d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'});let days=new Date(y,m+1,0).getDate();let html='';for(let i=1;i<=days;i++){html+=`<div class="${i===d.getDate()?'today':''}">${i}</div>`}document.getElementById('cal').innerHTML=html;document.getElementById('aDate').value=d.toISOString().slice(0,10)}
+function render(){let a=getA();a.sort((x,y)=>x.date.localeCompare(y.date));document.getElementById('list').innerHTML=a.length?a.map((x,i)=>`<div class="card"><div class="item"><div class="dateBox"><small>${x.date.slice(5,7)}/${x.date.slice(8,10)}</small><b>${x.time.slice(0,2)}</b></div><div style="flex:1"><b style="font-size:17px">${x.title}</b><br><small style="color:#8a8a8e">${x.date} om ${x.time}</small></div><button class="light" onclick="del(${i})">Wis</button></div></div>`).join(''):'<div class="card"><p>Nog geen afspraken. Voeg er hierboven eentje toe!</p></div>'}
+function addItem(){let t=document.getElementById('aTitle').value.trim();let d=document.getElementById('aDate').value;let tm=document.getElementById('aTime').value;if(!t||!d){alert('Vul wat en een datum in!');return}let a=getA();a.push({title:t,date:d,time:tm});localStorage.setItem('os_agenda',JSON.stringify(a));document.getElementById('aTitle').value='';render()}
+function del(i){let a=getA();a.splice(i,1);localStorage.setItem('os_agenda',JSON.stringify(a));render()}
+renderCal();render();
+</script></body></html>
