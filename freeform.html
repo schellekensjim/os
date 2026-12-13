@@ -26,11 +26,22 @@ body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#f
 canvas{max-width:100%;max-height:100%;display:block;touch-action:none;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.15);border-radius:8px}
 .zoomBar{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:8px;z-index:5}
 .zoomBar button{width:44px;height:44px;border-radius:50%;border:0;background:#fff;font-size:22px;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
-.zoomInfo{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.7);color:#fff;padding:6px 12px;border-radius:20px;font-size:13px}
+.zoomInfo{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.7);color:#fff;padding:6px 12px;border-radius:20px;font-size:13px;white-space:nowrap}
+/* ONDERAAN - NU MOET JE DEZE KLEUR DOEN */
+.currentColorBar{display:none;background:#fff;border-top:2px solid #007aff;padding:10px 12px;align-items:center;gap:12px}
+.currentColorBar.show{display:flex}
+.currentColorBar .bigDot{width:54px;height:54px;border-radius:50%;border:4px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3);flex-shrink:0;animation:pulse 1s infinite}
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1)}}
+.currentColorBar .txt{flex:1}
+.currentColorBar .txt b{font-size:17px;display:block}
+.currentColorBar .txt span{font-size:13px;color:#6c6c70}
+.currentColorBar button{border:0;border-radius:20px;padding:10px 14px;font-size:14px;cursor:pointer;background:#007aff;color:#fff}
+.currentColorBar button.light{background:#e9e9ea;color:#000}
 .toolbar{background:#f2f2f7;border-top:0.5px solid #d1d1d6;padding:10px 12px}
 .colors{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}
-.colors button{flex-shrink:0;width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:pointer}
+.colors button{flex-shrink:0;width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:pointer;position:relative}
 .colors button.sel{border-color:#000;transform:scale(1.15)}
+.colors button.done::after{content:'✓';position:absolute;top:-4px;right:-4px;background:#34c759;color:#fff;width:18px;height:18px;border-radius:50%;font-size:12px;line-height:18px;text-align:center}
 .tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .tools button{border:0;border-radius:20px;padding:9px 14px;font-size:14px;cursor:pointer;background:#fff}
 .tools button.active{background:#007aff;color:#fff}
@@ -38,6 +49,8 @@ canvas{max-width:100%;max-height:100%;display:block;touch-action:none;background
 .tools button.danger{background:#ff3b30;color:#fff}
 .sizeRow{display:flex;align-items:center;gap:10px;justify-content:center;margin-top:8px;font-size:13px;color:#6c6c70}
 .sizeRow input{width:140px;accent-color:#007aff}
+.progressBar{height:8px;background:#e9e9ea;border-radius:10px;overflow:hidden;margin-top:6px}
+.progressBar div{height:100%;background:#34c759;transition:width .3s}
 </style>
 </head>
 <body>
@@ -48,11 +61,11 @@ canvas{max-width:100%;max-height:100%;display:block;touch-action:none;background
 </div>
 
 <div class="choosepixel" id="pixelChoose">
-  <h3>⭐ Kleine tekeningen - 8x8 - makkelijk</h3>
+  <h3>⭐ Klein - 8x8 - makkelijk</h3>
   <div class="row" id="smallRow"></div>
-  <h3 style="margin-top:10px">🏰 Grote tekeningen - 16x16 & 32x32 - moeilijk</h3>
+  <h3 style="margin-top:10px">🏰 Groot - 16x16 & 32x32 - moeilijk</h3>
   <div class="row" id="bigRow"></div>
-  <p id="pixelName" style="font-size:13px;color:#6c6c70;margin-top:8px">Tik op een tekening om te beginnen. Tik op vakjes om te kleuren!</p>
+  <p id="pixelName" style="font-size:13px;color:#6c6c70;margin-top:8px">Kies een tekening!</p>
 </div>
 
 <div class="canvasWrap" id="wrap">
@@ -62,7 +75,18 @@ canvas{max-width:100%;max-height:100%;display:block;touch-action:none;background
     <button onclick="zoomOut()">−</button>
     <button onclick="zoomReset()" style="font-size:14px">100%</button>
   </div>
-  <div class="zoomInfo" id="zoomInfo">Zoom: 100%</div>
+  <div class="zoomInfo" id="zoomInfo">Teken met je vinger!</div>
+</div>
+
+<!-- DIT IS NIEUW: WELKE KLEUR MOET JE NU DOEN? -->
+<div class="currentColorBar" id="currentColorBar">
+  <div class="bigDot" id="bigDot" style="background:#ff3b30"></div>
+  <div class="txt">
+    <b id="currentColorName">Nu: Rood</b>
+    <span id="currentColorCount">0 van 5 vakjes gedaan</span>
+    <div class="progressBar"><div id="progressFill" style="width:0%"></div></div>
+  </div>
+  <button class="light" onclick="skipColor()">Volgende →</button>
 </div>
 
 <div class="toolbar">
@@ -71,7 +95,7 @@ canvas{max-width:100%;max-height:100%;display:block;touch-action:none;background
     <button id="toolPen" class="active" onclick="setTool('pen')">✏️ Pen</button>
     <button id="toolEraser" onclick="setTool('eraser')">🧽 Gum</button>
     <button onclick="undo()">↩ Undo</button>
-    <button onclick="fillAll()">🪣 Vul alles</button>
+    <button onclick="showAllToggle()" id="showAllBtn">👀 Toon plaatje</button>
     <button class="save" onclick="saveDraw()">💾 Bewaar in Foto's</button>
     <button class="danger" onclick="clearAll()">🧹 Alles weg</button>
   </div>
@@ -79,26 +103,24 @@ canvas{max-width:100%;max-height:100%;display:block;touch-action:none;background
 </div>
 
 <script>
-// ---------- KLEUREN ----------
-let colors=['#000000','#ff3b30','#ff9500','#ffcc00','#34c759','#007aff','#af52de','#ff6482','#8e8e93','#ffffff','#8b4513','#00c7be','#ffd700','#ff9f0a'];
+let colors=['#000000','#ff3b30','#ff9500','#ffcc00','#34c759','#007aff','#af52de','#ff6482','#8e8e93','#ffffff','#8b4513','#00c7be'];
+let colorNames={'#000000':'Zwart','#ff3b30':'Rood','#ff9500':'Oranje','#ffcc00':'Geel','#34c759':'Groen','#007aff':'Blauw','#af52de':'Paars','#ff6482':'Roze','#8e8e93':'Grijs','#ffffff':'Wit','#8b4513':'Bruin','#00c7be':'Turquoise','#ffd700':'Goud'};
 let col='#ff3b30', tool='pen', size=6, mode='draw', draw=false, lx=0, ly=0, history=[];
 let c=document.getElementById('c'), ctx=c.getContext('2d');
 
-// ---------- PIXEL ART TEKENINGEN ----------
-// Legenda: . = wit, K=zwart, R=rood, O=oranje, Y=geel, G=groen, B=blauw, P=roze, W=wit, S=bruin
-let legend={'.':'#ffffff','K':'#000000','R':'#ff3b30','O':'#ff9500','Y':'#ffcc00','G':'#34c759','B':'#007aff','P':'#ff6482','S':'#8b4513','L':'#00c7be','D':'#ffd700'};
+// Legenda: . = leeg, K=zwart, R=rood, O=oranje, Y=geel, G=groen, B=blauw, P=roze, S=bruin, L=turquoise, D=goud, W=wit
+let legend={'.':null,'K':'#000000','R':'#ff3b30','O':'#ff9500','Y':'#ffcc00','G':'#34c759','B':'#007aff','P':'#ff6482','S':'#8b4513','L':'#00c7be','D':'#ffd700','W':'#ffffff'};
 
 let pixelDrawings={
-  // KLEIN 8x8
   heart_small:{name:'Hartje',size:'klein • 8x8',type:'small',grid:[
-    '.XX..XX.',
-    'XXXX XXXX'.replaceAll(' ','X'),
-    'XXXXXXXX',
-    'XXXXXXXX',
-    '.XXXXXX.',
-    '..XXXX..',
-    '...XX...',
-    '...XX...']},
+    '.RR..RR.',
+    'RRRRRRRR',
+    'RRRRRRRR',
+    'RRRRRRRR',
+    '.RRRRRR.',
+    '..RRRR..',
+    '...RR...',
+    '...RR...']},
   star_small:{name:'Ster',size:'klein • 8x8',type:'small',grid:[
     '...Y....',
     '...Y....',
@@ -117,7 +139,6 @@ let pixelDrawings={
     '...G....',
     '...G....',
     '..GGG...']},
-  // GROOT 16x16
   dino_big:{name:'Dino',size:'groot • 16x16',type:'big',grid:[
     '................',
     '....GGGG........',
@@ -169,50 +190,30 @@ let pixelDrawings={
     '.SSSDDSSDDSSS...',
     '.SSSDDSSDDSSS...',
     '.SSSSSSSSSSSSS..']},
-  // HEEL GROOT 32x32 - echt moeilijk!
-  castle_big:{name:'Kasteel',size:'heel groot • 32x32',type:'big',grid:[
-    '................................',
-    '...RRRR...RRRR...RRRR...RRRR...',
-    '...R..R...R..R...R..R...R..R...',
-    '...R..R...R..R...R..R...R..R...',
-    '...RRRR...RRRR...RRRR...RRRR...',
-    '...SSSS...SSSS...SSSS...SSSS...',
-    '...SSSS...SSSS...SSSS...SSSS...',
-    '...SSSS...SSSS...SSSS...SSSS...',
-    '...SSSS...SSSS...SSSS...SSSS...',
-    '...SSSS...SSSS...SSSS...SSSS...',
-    '...SSSSSSSSSSSSSSSSSSSSSSSSSS...',
-    '...SSSSSSSSSSSSSSSSSSSSSSSSSS...',
-    '...SSSSSSSSSSSSSSSSSSSSSSSSSS...',
-    '...SSSSSSSSSSSSSSSSSSSSSSSSSS...',
-    '...SSSSSSSSSRRRRRSSSSSSSSSSSS...',
-    '...SSSSSSSSRWWWWWSSSSSSSSSSS...',
-    '...SSSSSSSRWWWWWSSSSSSSSSSS...',
-    '...SSSSSSSRWWWWWSSSSSSSSSSS...',
-    '...SSSSSSSRWWWWWSSSSSSSSSSS...',
-    '...SSSSSSSSWWWWSSSSSSSSSSSS...',
-    '...SSSSSSSSWWWWSSSSSSSSSSSS...',
-    '...SSSSSSSSWWWWSSSSSSSSSSSS...',
-    '...SSSSSSSSWWWWSSSSSSSSSSSS...',
-    '...SSSSSSSSWWWWSSSSSSSSSSSS...',
-    '...SSSSSSSSWWWWSSSSSSSSSSSS...',
-    '...SSSSSSSSWWWWSSSSSSSSSSSS...',
-    '...SSSSSSSSWWWWSSSSSSSSSSSS...',
-    '...SSSSSSSSWWWWSSSSSSSSSSSS...',
-    '...SSSSSSSSWWWWSSSSSSSSSSSS...',
-    '...SSSSSSSSSSSSSSSSSSSSSSSS...',
-    '...SSSSSSSSSSSSSSSSSSSSSSSS...',
-    '................................',
-    ]},
 };
 
 let curPixel='heart_small';
-let zoom=1, pixelSize=16, pixelGrid=[], pixelRows=0, pixelCols=0, pixelCellBase=28;
+let zoom=1, pixelCellBase=28, targetGrid=[], userGrid=[], pixelRows=0, pixelCols=0;
+let colorOrder=[], colorIndex=0, showAll=false;
 
 function renderPal(){
-  document.getElementById('pal').innerHTML=colors.map(co=>`<button style="background:${co}" onclick="pickColor('${co}',this)" class="${co===col?'sel':''}"></button>`).join('');
+  // In pixel mode: laat alleen kleuren zien die in deze tekening zitten, in volgorde!
+  let list = mode==='pixel' ? colorOrder : colors;
+  document.getElementById('pal').innerHTML=list.map((co,i)=>{
+    let done = mode==='pixel' && i < colorIndex;
+    let isCur = mode==='pixel' && i===colorIndex;
+    return `<button style="background:${co};${isCur?'border-color:#000;transform:scale(1.2);':''}" onclick="pickColor('${co}',${i})" class="${done?'done':''} ${isCur?'sel':''}"></button>`
+  }).join('');
 }
-function pickColor(co,el){col=co; if(tool==='eraser') setTool('pen'); document.querySelectorAll('#pal button').forEach(b=>b.classList.remove('sel')); el.classList.add('sel');}
+function pickColor(co,i){
+  // In pixel mode mag je alleen de huidige kleur kiezen!
+  if(mode==='pixel'){
+    if(i!==colorIndex){ alert('Nee! Nu moet je eerst '+colorNames[colorOrder[colorIndex]]+' doen!'); return; }
+    col=co; return;
+  }
+  col=co;
+  document.querySelectorAll('#pal button').forEach(b=>b.classList.remove('sel'));
+}
 function renderPixelButtons(){
   let small=Object.keys(pixelDrawings).filter(k=>pixelDrawings[k].type==='small');
   let big=Object.keys(pixelDrawings).filter(k=>pixelDrawings[k].type==='big');
@@ -226,8 +227,8 @@ function setMode(m){
   document.getElementById('pixelChoose').classList.toggle('show',m==='pixel');
   document.getElementById('zoomBar').style.display=m==='pixel'?'flex':'none';
   document.getElementById('sizeRow').style.display=m==='draw'?'flex':'none';
-  document.getElementById('zoomInfo').textContent=m==='pixel'?'Zoom: '+Math.round(zoom*100)+'% - Tik op vakjes om te kleuren':'Teken met je vinger!';
-  if(m==='pixel'){ loadPixel(curPixel); } else { initFree(); }
+  document.getElementById('currentColorBar').classList.toggle('show',m==='pixel');
+  if(m==='pixel'){ loadPixel(curPixel); } else { document.getElementById('zoomInfo').textContent='Teken met je vinger!'; initFree(); renderPal(); }
 }
 function setTool(t){
   tool=t;
@@ -235,47 +236,105 @@ function setTool(t){
   document.getElementById('toolEraser').classList.toggle('active',t==='eraser');
 }
 function setSize(v){size=parseInt(v);document.getElementById('sizeLabel').textContent=v;}
-
 function initFree(){
   let w=c.parentElement.clientWidth-24, h=c.parentElement.clientHeight-24;
   c.width=Math.min(800,w); c.height=Math.min(500,h);
-  ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
-  history=[];
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height); history=[];
 }
 function saveState(){ try{ history.push(ctx.getImageData(0,0,c.width,c.height)); if(history.length>20) history.shift(); }catch(e){} }
-function undo(){ if(!history.length) return; ctx.putImageData(history.pop(),0,0); }
-function fillAll(){ saveState(); ctx.fillStyle=col; ctx.fillRect(0,0,c.width,c.height); if(mode==='pixel') drawPixelGrid(); }
+function undo(){ if(!history.length) return; ctx.putImageData(history.pop(),0,0); if(mode==='pixel') rebuildUserFromCanvas(); }
+function rebuildUserFromCanvas(){ /* simpel: we houden userGrid bij in paintPixel, undo doet alleen canvas */ }
+function showAllToggle(){ showAll=!showAll; document.getElementById('showAllBtn').textContent=showAll?'🙈 Verberg plaatje':'👀 Toon plaatje'; drawPixelGrid(); }
 
-// ---------- PIXEL LOGICA ----------
+// ---------- PIXEL LOGICA - NU MET KLEUR-VOOR-KLEUR ----------
 function loadPixel(k){
-  curPixel=k; renderPixelButtons();
+  curPixel=k; renderPixelButtons(); showAll=false;
+  document.getElementById('showAllBtn').textContent='👀 Toon plaatje';
   let d=pixelDrawings[k];
   pixelRows=d.grid.length; pixelCols=d.grid[0].length;
-  // start grid: als er een patroon is, laat dat als lichte omlijning zien
-  pixelGrid=d.grid.map(row=>row.split('').map(ch=>ch==='.'?null:legend[ch]||'#ffffff'));
-  zoom=1; updateZoomLabel();
-  drawPixelGrid();
-  document.getElementById('pixelName').textContent='Nu: '+d.name+' - '+d.size+' - Gebruik ＋ en − om in en uit te zoomen!';
+  targetGrid=d.grid.map(row=>row.split('').map(ch=>legend[ch]));
+  userGrid=d.grid.map(row=>row.split('').map(()=>null)); // nog niks ingekleurd
+  // Kleurvolgorde: in volgorde dat ze in de tekening voorkomen, zonder dubbele
+  colorOrder=[]; targetGrid.flat().forEach(col=>{
+    if(col && !colorOrder.includes(col)) colorOrder.push(col);
+  });
+  colorIndex=0; col=colorOrder[0];
+  zoom=1; updateCurrentColorBar(); renderPal(); drawPixelGrid();
+  document.getElementById('pixelName').textContent='Nu: '+d.name+' - '+d.size+' - Begin met '+colorNames[colorOrder[0]]+'!';
 }
+function getCurrentColor(){ return colorOrder[colorIndex]; }
+function countForColor(color){
+  let total=0, done=0;
+  for(let y=0;y<pixelRows;y++) for(let x=0;x<pixelCols;x++){
+    if(targetGrid[y][x]===color){ total++; if(userGrid[y][x]===color) done++; }
+  }
+  return {total,done};
+}
+function updateCurrentColorBar(){
+  if(colorIndex>=colorOrder.length){
+    document.getElementById('currentColorName').textContent='🎉 KLAAR! Hele tekening af!';
+    document.getElementById('currentColorCount').textContent='Alles ingekleurd! Super goed!';
+    document.getElementById('progressFill').style.width='100%';
+    document.getElementById('bigDot').style.background='#34c759';
+    return;
+  }
+  let cur=getCurrentColor();
+  let cnt=countForColor(cur);
+  document.getElementById('bigDot').style.background=cur;
+  document.getElementById('currentColorName').textContent='Nu moet je: '+(colorNames[cur]||cur);
+  document.getElementById('currentColorCount').textContent=cnt.done+' van '+cnt.total+' vakjes gedaan • Kleur '+(colorIndex+1)+' van '+colorOrder.length;
+  document.getElementById('progressFill').style.width=Math.round((cnt.done/cnt.total)*100)+'%';
+  document.getElementById('zoomInfo').textContent='Zoek de knipperende vakjes - dat is '+colorNames[cur]+'!';
+}
+function nextColor(){
+  colorIndex++;
+  if(colorIndex<colorOrder.length){
+    col=colorOrder[colorIndex];
+    alert('Goed gedaan! 🎉 Nu gaan we naar de volgende kleur: '+colorNames[col]);
+  } else {
+    alert('🎉🎉🎉 HELE TEKENING KLAAR! Je bent een Pixel Master!');
+  }
+  updateCurrentColorBar(); renderPal(); drawPixelGrid();
+}
+function skipColor(){ if(confirm('Deze kleur overslaan en naar de volgende?')) nextColor(); }
+
 function drawPixelGrid(){
   let cell=Math.round(pixelCellBase*zoom);
   c.width=pixelCols*cell+2; c.height=pixelRows*cell+2;
   ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
+  let cur = colorIndex<colorOrder.length ? getCurrentColor() : null;
+  let t=Math.floor(Date.now()/500)%2; // knipper effect
   for(let y=0;y<pixelRows;y++){
     for(let x=0;x<pixelCols;x++){
-      let color=pixelGrid[y][x]||'#ffffff';
-      ctx.fillStyle=color;
-      ctx.fillRect(x*cell+1,y*cell+1,cell-1,cell-1);
-      // rasterlijntjes
-      ctx.strokeStyle='#e5e5e5'; ctx.lineWidth=1;
-      ctx.strokeRect(x*cell+0.5,y*cell+0.5,cell,cell);
+      let target=targetGrid[y][x];
+      let done=userGrid[y][x];
+      if(showAll && target){ // Toon plaatje modus: laat alles zien
+        ctx.fillStyle=target; ctx.fillRect(x*cell+1,y*cell+1,cell-1,cell-1);
+      } else if(done){
+        ctx.fillStyle=done; ctx.fillRect(x*cell+1,y*cell+1,cell-1,cell-1);
+      } else if(target===cur){
+        // DIT VAKJE MOET NU! Laat hem knipperen / oplichten
+        ctx.fillStyle=t===0 ? cur : '#ffffff';
+        ctx.fillRect(x*cell+1,y*cell+1,cell-1,cell-1);
+        // dikke rand zodat je hem goed ziet
+        ctx.strokeStyle=cur; ctx.lineWidth=3; ctx.strokeRect(x*cell+1.5,y*cell+1.5,cell-3,cell-3);
+      } else if(target){
+        // Andere kleuren die later komen: heel licht grijs, zodat je weet dat er nog wat komt
+        ctx.fillStyle='#f2f2f7'; ctx.fillRect(x*cell+1,y*cell+1,cell-1,cell-1);
+        ctx.fillStyle='#d1d1d6'; ctx.font=(cell*0.5)+'px Arial'; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText('•',x*cell+cell/2,y*cell+cell/2);
+      } else {
+        ctx.fillStyle='#ffffff'; ctx.fillRect(x*cell+1,y*cell+1,cell-1,cell-1);
+      }
+      ctx.strokeStyle='#e5e5e5'; ctx.lineWidth=1; ctx.strokeRect(x*cell+0.5,y*cell+0.5,cell,cell);
     }
   }
+  // knipper animatie: elke 500ms opnieuw tekenen
+  if(mode==='pixel' && !showAll) setTimeout(()=>{ if(mode==='pixel') drawPixelGrid(); },500);
 }
-function zoomIn(){ if(zoom>=3) return; zoom=Math.min(3,zoom+0.25); updateZoomLabel(); drawPixelGrid(); }
-function zoomOut(){ if(zoom<=0.5) return; zoom=Math.max(0.5,zoom-0.25); updateZoomLabel(); drawPixelGrid(); }
-function zoomReset(){ zoom=1; updateZoomLabel(); drawPixelGrid(); }
-function updateZoomLabel(){ document.getElementById('zoomInfo').textContent='Zoom: '+Math.round(zoom*100)+'% - Tik op vakjes!'; }
+function zoomIn(){ if(zoom>=3) return; zoom=Math.min(3,zoom+0.25); drawPixelGrid(); }
+function zoomOut(){ if(zoom<=0.5) return; zoom=Math.max(0.5,zoom-0.25); drawPixelGrid(); }
+function zoomReset(){ zoom=1; drawPixelGrid(); }
 
 function pixelPos(e){
   let r=c.getBoundingClientRect();
@@ -287,23 +346,31 @@ function pixelPos(e){
 }
 function paintPixel(p){
   if(p.x<0||p.y<0||p.x>=pixelCols||p.y>=pixelRows) return;
+  if(colorIndex>=colorOrder.length){ alert('Klaar! Kies een nieuwe tekening!'); return; }
+  let target=targetGrid[p.y][p.x];
+  let cur=getCurrentColor();
+  if(target!==cur){
+    if(!target) alert('Dit vakje hoeft niet ingekleurd te worden!');
+    else alert('Nee! Nu moet je eerst '+colorNames[cur]+' doen! Dit vakje is '+colorNames[target]+', die komt later.');
+    return;
+  }
+  if(userGrid[p.y][p.x]===cur) return; // al gedaan
   saveState();
-  pixelGrid[p.y][p.x]=tool==='eraser'?'#ffffff':col;
+  userGrid[p.y][p.x]=cur;
   drawPixelGrid();
-  // history voor pixel moet grid onthouden, simpel: we gebruiken canvas history al
+  let cnt=countForColor(cur);
+  updateCurrentColorBar();
+  if(cnt.done===cnt.total){
+    setTimeout(()=>{ nextColor(); },400);
+  }
 }
 
-// ---------- TEKENEN LOGICA ----------
-function pos(e){
-  let r=c.getBoundingClientRect();
-  let t=e.touches?e.touches[0]:e;
-  return {x:t.clientX-r.left, y:t.clientY-r.top};
-}
+// ---------- TEKENEN ----------
+function pos(e){ let r=c.getBoundingClientRect(); let t=e.touches?e.touches[0]:e; return {x:t.clientX-r.left, y:t.clientY-r.top}; }
 function to(p){
   let useCol=tool==='eraser'?'#ffffff':col;
   ctx.strokeStyle=useCol; ctx.lineWidth=size; ctx.lineCap='round'; ctx.lineJoin='round';
-  ctx.beginPath(); ctx.moveTo(lx,ly); ctx.lineTo(p.x,p.y); ctx.stroke();
-  lx=p.x; ly=p.y;
+  ctx.beginPath(); ctx.moveTo(lx,ly); ctx.lineTo(p.x,p.y); ctx.stroke(); lx=p.x; ly=p.y;
 }
 c.addEventListener('mousedown',e=>{
   if(mode==='pixel'){ paintPixel(pixelPos(e)); return; }
