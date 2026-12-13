@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Instellingen</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:Arial,sans-serif;background:#f1f5f9;padding:16px}button{border:0;border-radius:14px;background:#111;color:#fff;padding:12px 14px;font-size:16px;cursor:pointer}button.light{background:#e2e8f0;color:#111}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.head a{background:#111;color:#fff;padding:10px 16px;border-radius:14px;text-decoration:none}.head img{width:28px;height:28px;vertical-align:middle}.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px}.row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.preview{height:80px;border-radius:14px;background:linear-gradient(90deg,#4f46e5,#0f172a);margin-top:10px}</style>
+</head>
+<body>
+<div class="head"><h2>Instellingen</h2><a href="index.html"><img src="home.png"> Home</a></div>
+<div class="card"><h3>Kleur van beginscherm</h3><p>Kies een kleur. Open daarna index.html om hem te zien.</p><div class="row"><button style="background:#4f46e5" onclick="setC('#4f46e5','#0f172a')">Paars / Blauw</button><button style="background:#059669" onclick="setC('#059669','#022c22')">Groen</button><button style="background:#dc2626" onclick="setC('#dc2626','#450a0a')">Rood</button><button style="background:#ea580c" onclick="setC('#ea580c','#431407')">Oranje</button><button style="background:#111" onclick="setC('#111','#000')">Zwart</button></div><div class="preview" id="prev"></div></div>
+<div class="card"><h3>Lettergrootte</h3><div class="row"><button class="light" onclick="document.body.style.fontSize='14px'">Klein</button><button class="light" onclick="document.body.style.fontSize='16px'">Normaal</button><button class="light" onclick="document.body.style.fontSize='19px'">Groot</button></div></div>
+<div class="card"><h3>Over</h3><p><b>Jouw OS v4.0 - losse bestanden</b><br>Apps: Lezer, Camera, Foto's, Notities, Rekenmachine, Teken, Klok, Spelletjes, Muziek, Instellingen.<br>Geen Weer-app meer, zoals je vroeg.<br>Alle plaatjes komen uit jouw repository: lezer.png, camera.png, enz.</p></div>
+<div class="card"><h3>Alles wissen</h3><button style="background:#ef4444" onclick="clearAll()">Wis notities + foto's</button></div>
+<script>
+function setC(a,b){localStorage.setItem('os_color',a+'|'+b);document.getElementById('prev').style.background='linear-gradient(90deg,'+a+','+b+')';alert('Kleur opgeslagen! Open nu index.html. Let op: index.html moet die kleur nog lezen - dat staat hieronder bij de tip.')}
+function clearAll(){if(confirm('Weet je het zeker?')){localStorage.removeItem('os_notes');localStorage.removeItem('os_photos');alert('Gewist!')}}
+</script></body></html>
