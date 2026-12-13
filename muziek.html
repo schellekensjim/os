@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Muziek</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:Arial,sans-serif;background:#f1f5f9;padding:16px}button{border:0;border-radius:14px;background:#111;color:#fff;padding:12px 14px;font-size:16px;cursor:pointer}button.light{background:#e2e8f0;color:#111}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.head a{background:#111;color:#fff;padding:10px 16px;border-radius:14px;text-decoration:none}.head img{width:28px;height:28px;vertical-align:middle}.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px}.row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}textarea{width:100%;height:120px;padding:14px;border-radius:14px;border:1px solid #ddd;font-size:16px}</style>
+</head>
+<body>
+<div class="head"><h2>Muziek</h2><a href="index.html"><img src="home.png"> Home</a></div>
+<div class="card"><h3>Maak je eigen liedje</h3><p>Tik op de noten!</p><div class="row"><button onclick="tone(262)">Do</button><button onclick="tone(294)">Re</button><button onclick="tone(330)">Mi</button><button onclick="tone(349)">Fa</button><button onclick="tone(392)">Sol</button><button onclick="tone(440)">La</button><button onclick="tone(494)">Si</button><button onclick="tone(523)">Do!</button></div><p id="tOut"></p><button class="light" onclick="stopTone()">Stop geluid</button></div>
+<div class="card"><h3>Voorlezen</h3><textarea id="speakText">Hoi! Dit is jouw eigen OS. Wat goed dat je dit hebt gemaakt!</textarea><button style="width:100%;background:#22c55e;margin-top:10px" onclick="speak()">Voorlezen</button></div>
+<script>
+let ctx=null,osc=null;function tone(f){try{stopTone();ctx=new (window.AudioContext||window.webkitAudioContext)();osc=ctx.createOscillator();osc.frequency.value=f;osc.connect(ctx.destination);osc.start();document.getElementById('tOut').textContent='Speelt toon...'}catch(e){document.getElementById('tOut').textContent='Geluid werkt niet op deze oude iPad.'}}
+function stopTone(){try{if(osc)osc.stop()}catch(e){}document.getElementById('tOut').textContent='Gestopt.'}
+function speak(){let t=document.getElementById('speakText').value;if('speechSynthesis' in window){let u=new SpeechSynthesisUtterance(t);u.lang='nl-NL';speechSynthesis.speak(u)}else{alert('Voorlezen werkt niet op deze iPad.')}}
+</script></body></html>
