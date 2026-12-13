@@ -1,140 +1,39 @@
 <!DOCTYPE html>
 <html lang="nl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Camera</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#000;color:#fff;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-.head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px}
-.head a{background:rgba(255,255,255,.2);color:#fff;padding:10px 16px;border-radius:20px;text-decoration:none;font-size:16px;display:flex;align-items:center;gap:6px}
-.head a img{width:22px;height:22px}
-.head h2{font-size:20px}
-/* CAMERA BEELD - vult bijna heel scherm */
-.view{flex:1;position:relative;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:0 12px;border-radius:20px}
-video{width:100%;height:100%;object-fit:cover;display:block}
-#camMsg{position:absolute;text-align:center;padding:20px;font-size:17px;line-height:1.5}
-#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
-/* KNOPPEN ONDERAAN - zoals echte Camera app */
-.controls{padding:18px 16px 26px;display:flex;align-items:center;justify-content:space-between}
-.controls .side{width:70px;text-align:center}
-.controls .side a{color:#fff;text-decoration:none;font-size:13px}
-.controls .side img{width:44px;height:44px;border-radius:10px;object-fit:cover;display:block;margin:0 auto 4px;background:#333}
-#shutter{
-  width:76px;height:76px;border-radius:50%;
-  background:#fff;border:6px solid rgba(255,255,255,.5);
-  cursor:pointer;flex-shrink:0;
-}
-#shutter:active{transform:scale(.92)}
-#switchBtn{
-  width:52px;height:52px;border-radius:50%;
-  background:rgba(255,255,255,.2);color:#fff;border:0;font-size:22px;cursor:pointer;
-}
-#lastThumb{width:100%;border-radius:10px;display:none}
-#photoCanvas{display:none}
-</style>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><title>Camera</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#000;color:#fff;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}.head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px}.head a{background:rgba(255,255,255,.2);color:#fff;padding:10px 16px;border-radius:20px;text-decoration:none;display:flex;align-items:center;gap:6px}.head a img{width:22px;height:22px}.mode{display:flex;justify-content:center;gap:10px;padding:6px}.mode button{border:0;border-radius:20px;padding:8px 16px;font-size:15px;cursor:pointer;background:rgba(255,255,255,.2);color:#fff}.mode button.active{background:#fff;color:#000}.view{flex:1;position:relative;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:0 12px;border-radius:20px}video{width:100%;height:100%;object-fit:cover}#camMsg{position:absolute;text-align:center;padding:20px}#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.recDot{display:none;position:absolute;top:12px;left:12px;background:#ff3b30;color:#fff;padding:6px 10px;border-radius:12px;font-size:13px}.recDot.on{display:block}.controls{padding:18px 16px 26px;display:flex;align-items:center;justify-content:space-between}.side{width:70px;text-align:center}.side a{color:#fff;text-decoration:none;font-size:13px}.side img{width:44px;height:44px;border-radius:10px;object-fit:cover;display:block;margin:0 auto 4px;background:#333}#shutter{width:76px;height:76px;border-radius:50%;background:#fff;border:6px solid rgba(255,255,255,.5);cursor:pointer}#shutter.rec{background:#ff3b30;border-color:#fff}#switchBtn{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;border:0;font-size:22px}canvas{display:none}</style>
 </head>
 <body>
-
-<div class="head">
-  <a href="index.html"><img src="home.png"> Home</a>
-  <h2>Camera</h2>
-  <button id="switchBtn" onclick="switchCam()">⇄</button>
-</div>
-
-<div class="view">
-  <video id="video" autoplay playsinline muted></video>
-  <canvas id="photoCanvas"></canvas>
-  <div id="camMsg">Camera starten...</div>
-  <div id="flash"></div>
-</div>
-
-<div class="controls">
-  <div class="side">
-    <a href="fotos.html">
-      <img id="lastThumb" src="">
-      <span id="lastThumbText">Foto's</span>
-    </a>
-  </div>
-  <button id="shutter" onclick="takePhoto()" aria-label="Maak foto"></button>
-  <div class="side">
-    <span style="font-size:13px;opacity:.7">Foto</span>
-  </div>
-</div>
-
+<div class="head"><a href="index.html"><img src="home.png"> Home</a><h2>Camera</h2><button id="switchBtn" onclick="switchCam()">⇄</button></div>
+<div class="mode"><button id="btnPhoto" class="active" onclick="setMode('photo')">Foto</button><button id="btnVideo" onclick="setMode('video')">Video</button></div>
+<div class="view"><video id="video" autoplay playsinline muted></video><canvas id="pc"></canvas><div id="camMsg">Camera starten...</div><div id="flash"></div><div class="recDot" id="recDot">● REC <span id="recTime">00:00</span></div></div>
+<div class="controls"><div class="side"><a href="fotos.html"><img id="lastThumb" src=""><span id="lastText">Foto's</span></a></div><button id="shutter" onclick="shutterPress()"></button><div class="side"><span style="font-size:13px;opacity:.7" id="modeLabel">Foto</span></div></div>
 <script>
-let stream=null, facing='environment';
-
+let stream=null,facing='environment',mode='photo',recorder=null,chunks=[],recStart=0,recTimer=null;
 function startCam(){
-  document.getElementById('camMsg').textContent = 'Camera starten... Tik op Sta toe als je iPad het vraagt.';
-  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-    document.getElementById('camMsg').textContent = 'Deze iPad kan de camera niet direct in een website openen. Open camera.html in Safari.';
-    return;
-  }
-  navigator.mediaDevices.getUserMedia({video:{facingMode:facing}, audio:false})
-  .then(s=>{
-    stream=s;
-    let v=document.getElementById('video');
-    v.srcObject=s;
-    document.getElementById('camMsg').style.display='none';
-  })
-  .catch(e=>{
-    document.getElementById('camMsg').textContent = 'Camera lukte niet. Tik op Sta toe als je iPad het vraagt, en herlaad dan de pagina. ('+e.name+')';
-  });
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){document.getElementById('camMsg').textContent='Safari kan camera niet direct openen.';return}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:true}).then(s=>{stream=s;document.getElementById('video').srcObject=s;document.getElementById('camMsg').style.display='none'}).catch(e=>{document.getElementById('camMsg').textContent='Tik op Sta toe en herlaad. ('+e.name+')'})
 }
-
-function stopCam(){ if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } }
-
-function switchCam(){
-  facing = facing==='environment' ? 'user' : 'environment';
-  stopCam();
-  document.getElementById('camMsg').style.display='block';
-  startCam();
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+function switchCam(){facing=facing==='environment'?'user':'environment';stopCam();document.getElementById('camMsg').style.display='block';startCam()}
+function setMode(m){mode=m;document.getElementById('btnPhoto').classList.toggle('active',m==='photo');document.getElementById('btnVideo').classList.toggle('active',m==='video');document.getElementById('modeLabel').textContent=m==='photo'?'Foto':'Video';let s=document.getElementById('shutter');s.classList.remove('rec');if(recorder&&recorder.state==='recording')stopVideo()}
+function shutterPress(){if(mode==='photo')takePhoto();else{if(recorder&&recorder.state==='recording')stopVideo();else startVideo()}}
+function savePhoto(d,isVideo){
+  let p=JSON.parse(localStorage.getItem('os_photos')||'[]');p.unshift({img:d,date:new Date().toLocaleString('nl-NL'),isVideo:!!isVideo});localStorage.setItem('os_photos',JSON.stringify(p));updateThumb();
 }
-
-function savePhoto(d){
-  let p=JSON.parse(localStorage.getItem('os_photos')||'[]');
-  p.unshift({img:d, date:new Date().toLocaleString('nl-NL')});
-  localStorage.setItem('os_photos',JSON.stringify(p));
-  updateThumb();
+function updateThumb(){let p=JSON.parse(localStorage.getItem('os_photos')||'[]');if(p.length){let t=document.getElementById('lastThumb');if(p[0].isVideo){t.src='';t.style.display='none'}else{t.src=p[0].img;t.style.display='block'}document.getElementById('lastText').textContent=p.length+' items'}}
+function takePhoto(){let v=document.getElementById('video');if(!v.srcObject){alert('Camera start nog...');return}let f=document.getElementById('flash');f.style.opacity='1';setTimeout(()=>f.style.opacity='0',150);let c=document.getElementById('pc');c.width=v.videoWidth||640;c.height=v.videoHeight||480;let ctx=c.getContext('2d');ctx.drawImage(v,0,0,c.width,c.height);savePhoto(c.toDataURL('image/jpeg',0.8),false)}
+function startVideo(){
+  if(!stream){alert('Camera start nog...');return}
+  if(!window.MediaRecorder){alert('Video opnemen werkt niet op deze oude iPad.');return}
+  chunks=[];try{recorder=new MediaRecorder(stream,{mimeType:'video/mp4'})}catch(e){recorder=new MediaRecorder(stream)}
+  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  recorder.onstop=()=>{
+    let blob=new Blob(chunks,{type:'video/mp4'});let r=new FileReader();r.onload=()=>{savePhoto(r.result,true);alert('Video opgeslagen in Foto\'s!')};r.readAsDataURL(blob);
+  };
+  recorder.start();document.getElementById('shutter').classList.add('rec');document.getElementById('recDot').classList.add('on');recStart=Date.now();recTimer=setInterval(()=>{let s=Math.floor((Date.now()-recStart)/1000);document.getElementById('recTime').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},500);
 }
-
-function updateThumb(){
-  let p=JSON.parse(localStorage.getItem('os_photos')||'[]');
-  if(p.length){
-    let t=document.getElementById('lastThumb');
-    t.src=p[0].img;
-    t.style.display='block';
-    document.getElementById('lastThumbText').textContent = p.length + ' foto\'s';
-  }
-}
-
-function takePhoto(){
-  let v=document.getElementById('video');
-  if(!v.srcObject){ alert('Camera is nog aan het starten... even wachten!'); return; }
-  // flits effect zoals echte camera
-  let f=document.getElementById('flash');
-  f.style.opacity='1';
-  setTimeout(()=>{ f.style.opacity='0'; },150);
-
-  let c=document.getElementById('photoCanvas');
-  c.width=v.videoWidth||640;
-  c.height=v.videoHeight||480;
-  let ctx=c.getContext('2d');
-  ctx.drawImage(v,0,0,c.width,c.height);
-  let d=c.toDataURL('image/jpeg',0.8);
-  savePhoto(d);
-}
-
-// ZODRA JE camera.html OPENT, GAAT DE CAMERA METEEN AAN
-window.addEventListener('load', ()=>{
-  updateThumb();
-  startCam();
-});
-
-// als je weggaat, camera uit
-window.addEventListener('pagehide', stopCam);
-</script>
-</body>
-</html>
+function stopVideo(){if(!recorder)return;recorder.stop();document.getElementById('shutter').classList.remove('rec');document.getElementById('recDot').classList.remove('on');clearInterval(recTimer)}
+window.addEventListener('load',()=>{updateThumb();startCam()});
+window.addEventListener('pagehide',stopCam);
+</script></body></html>
