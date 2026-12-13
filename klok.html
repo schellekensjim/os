@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Klok</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:Arial,sans-serif;background:#f1f5f9;padding:16px}button{border:0;border-radius:14px;background:#111;color:#fff;padding:12px 14px;font-size:16px;cursor:pointer}button.light{background:#e2e8f0;color:#111}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.head a{background:#111;color:#fff;padding:10px 16px;border-radius:14px;text-decoration:none}.head img{width:28px;height:28px;vertical-align:middle}.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;text-align:center}.big{font-size:58px;font-weight:bold;margin:16px 0}.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="head"><h2>Klok</h2><a href="index.html"><img src="home.png"> Home</a></div>
+<div class="card"><h3>Hoe laat is het?</h3><div class="big" id="clock">--:--:--</div><p id="dateLine"></p></div>
+<div class="card"><h3>Stopwatch</h3><div class="big" id="sw">0.0s</div><div class="row"><button onclick="startSW()">Start</button><button class="light" onclick="stopSW()">Stop</button><button class="light" onclick="resetSW()">Reset</button></div></div>
+<div class="card"><h3>Timer</h3><div class="big" id="timer">05:00</div><div class="row"><button onclick="startT(300)">Start 5 min</button><button onclick="startT(60)">Start 1 min</button><button class="light" onclick="stopT()">Stop</button></div></div>
+<script>
+function tick(){let d=new Date();document.getElementById('clock').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0');document.getElementById('dateLine').textContent=d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'})}setInterval(tick,1000);tick();
+let swInt=null,swTime=0;function startSW(){if(swInt)return;swInt=setInterval(()=>{swTime+=0.1;document.getElementById('sw').textContent=swTime.toFixed(1)+'s'},100)}function stopSW(){clearInterval(swInt);swInt=null}function resetSW(){stopSW();swTime=0;document.getElementById('sw').textContent='0.0s'}
+let tInt=null,tLeft=0;function startT(s){stopT();tLeft=s;upd();tInt=setInterval(()=>{tLeft--;upd();if(tLeft<=0){stopT();alert('Tijd is om!')}},1000)}function stopT(){clearInterval(tInt);tInt=null}function upd(){document.getElementById('timer').textContent=String(Math.floor(tLeft/60)).padStart(2,'0')+':'+String(tLeft%60).padStart(2,'0')}
+</script></body></html>
