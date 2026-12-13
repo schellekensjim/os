@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Notities</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:Arial,sans-serif;background:#f1f5f9;padding:16px}button{border:0;border-radius:14px;background:#111;color:#fff;padding:12px 14px;font-size:16px;cursor:pointer}button.light{background:#e2e8f0;color:#111}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.head a{background:#111;color:#fff;padding:10px 16px;border-radius:14px;text-decoration:none}.head img{width:28px;height:28px;vertical-align:middle}.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px}input,textarea{width:100%;padding:14px;border-radius:14px;border:1px solid #ddd;font-size:16px}textarea{height:140px;margin-top:10px}.note{background:#fef9c3;border-radius:14px;padding:12px;margin-bottom:10px}.note b{display:block}</style>
+</head>
+<body>
+<div class="head"><h2>Notities</h2><a href="index.html"><img src="home.png"> Home</a></div>
+<div class="card"><input id="noteTitle" placeholder="Titel..."><textarea id="noteText" placeholder="Schrijf hier..."></textarea><button style="width:100%;background:#f59e0b;margin-top:10px" onclick="saveNote()">Opslaan</button></div>
+<div id="notesList"></div>
+<script>
+function saveNote(){let t=document.getElementById('noteTitle').value.trim()||'Zonder titel';let x=document.getElementById('noteText').value.trim();if(!x){alert('Schrijf eerst iets!');return}let n=JSON.parse(localStorage.getItem('os_notes')||'[]');n.unshift({t,x,d:new Date().toLocaleString('nl-NL')});localStorage.setItem('os_notes',JSON.stringify(n));document.getElementById('noteTitle').value='';document.getElementById('noteText').value='';renderNotes()}
+function renderNotes(){let n=JSON.parse(localStorage.getItem('os_notes')||'[]');document.getElementById('notesList').innerHTML=n.length?n.map((x,i)=>`<div class="note"><b>${x.t}</b><small>${x.d}</small><p>${x.x}</p><button class="light" onclick="delNote(${i})">Verwijder</button></div>`).join(''):'<div class="card"><p>Nog geen notities.</p></div>'}
+function delNote(i){let n=JSON.parse(localStorage.getItem('os_notes')||'[]');n.splice(i,1);localStorage.setItem('os_notes',JSON.stringify(n));renderNotes()}
+renderNotes();
+</script></body></html>
