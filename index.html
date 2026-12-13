@@ -1,25 +1,239 @@
 <!DOCTYPE html>
 <html lang="nl">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><title>Home</title>
-<style>*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}html,body{height:100%}body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Arial,sans-serif;background:linear-gradient(160deg,#7dd3fc 0%,#818cf8 35%,#c084fc 65%,#f472b6 100%);color:#fff;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow:hidden}a{text-decoration:none;color:#fff}.apps{flex:1;padding:34px 22px 10px;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:min-content;gap:26px 10px;align-content:start}.app{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center}.app .icon{width:68px;height:68px;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.25);overflow:hidden}.app .icon img{width:100%;height:100%;object-fit:cover;display:block}.app b{font-size:13px;font-weight:500;text-shadow:0 1px 4px rgba(0,0,0,.45)}.dock-wrap{padding:0 14px 18px}.dock{background:rgba(255,255,255,.28);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:28px;padding:12px 16px;display:flex;justify-content:center;gap:22px}.dock .app{gap:0}.dock .app .icon{width:64px;height:64px;border-radius:15px}.dock .app b{display:none}@media(min-width:700px){.apps{padding:44px 44px 10px;gap:34px 16px}.app .icon{width:84px;height:84px;border-radius:20px}.app b{font-size:14px}.dock{gap:36px;padding:14px 22px}.dock .app .icon{width:78px;height:78px;border-radius:18px}.dock-wrap{padding:0 28px 24px}}</style>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Home</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Arial,sans-serif;
+  background:linear-gradient(160deg,#7dd3fc 0%,#818cf8 35%,#c084fc 65%,#f472b6 100%);
+  background-size:cover;background-position:center;
+  color:#fff;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow:hidden;
+}
+a{text-decoration:none;color:#fff}
+/* BOVENBALKJE MET WIJZIG */
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 0}
+.topbar button{border:0;border-radius:20px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer;background:rgba(0,0,0,.25);color:#fff;backdrop-filter:blur(10px)}
+.topbar button.active{background:#fff;color:#000}
+.apps{flex:1;padding:20px 22px 10px;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:min-content;gap:26px 10px;align-content:start}
+.app{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;cursor:grab}
+.app.dragging{opacity:.4}
+.app .icon{width:68px;height:68px;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.25);overflow:hidden;position:relative}
+.app .icon img{width:100%;height:100%;object-fit:cover;display:block}
+.app b{font-size:13px;font-weight:500;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.app .minus{display:none;width:22px;height:22px;border-radius:50%;background:#ff3b30;color:#fff;font-size:16px;line-height:22px;position:absolute;top:-6px;left:-6px;z-index:2}
+body.editing .app .minus{display:block}
+body.editing .app{animation:wiggle .3s infinite alternate}
+@keyframes wiggle{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}
+/* DOCK */
+.dock-wrap{padding:0 14px 18px}
+.dock{background:rgba(255,255,255,.28);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:28px;padding:12px 16px;display:flex;justify-content:center;gap:22px}
+.dock .app{gap:0;animation:none!important}
+.dock .app .icon{width:64px;height:64px;border-radius:15px}
+.dock .app b{display:none}
+/* PANEEL ACHTERGROND */
+.panel{display:none;position:fixed;left:12px;right:12px;bottom:110px;background:#fff;color:#000;border-radius:22px;padding:16px;z-index:50;max-height:55vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.panel h3{font-size:19px;margin-bottom:4px}
+.panel p{color:#6c6c70;font-size:14px;margin-bottom:10px}
+.panel .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.panel .grid img{width:100%;height:90px;object-fit:cover;border-radius:12px;cursor:pointer;border:3px solid transparent}
+.panel .grid img.selected{border-color:#007aff}
+.panel button{border:0;border-radius:12px;background:#007aff;color:#fff;padding:12px 14px;font-size:15px;cursor:pointer;width:100%;margin-top:10px}
+.panel button.light{background:#e9e9ea;color:#000}
+.panel label{display:block;background:#007aff;color:#fff;padding:12px;border-radius:12px;text-align:center;cursor:pointer;margin-top:10px}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40}
+@media(min-width:700px){.apps{padding:26px 44px 10px;gap:34px 16px}.app .icon{width:84px;height:84px;border-radius:20px}.app b{font-size:14px}.dock{gap:36px;padding:14px 22px}.dock .app .icon{width:78px;height:78px;border-radius:18px}.dock-wrap{padding:0 28px 24px}}
+</style>
 </head>
 <body>
-<div class="apps">
-<a class="app" href="boeken.html"><span class="icon"><img src="boeken.png"></span><b>Boeken</b></a>
-<a class="app" href="camera.html"><span class="icon"><img src="camera.png"></span><b>Camera</b></a>
-<a class="app" href="fotos.html"><span class="icon"><img src="fotos.png"></span><b>Foto's</b></a>
-<a class="app" href="notities.html"><span class="icon"><img src="notities.png"></span><b>Notities</b></a>
-<a class="app" href="rekenmachine.html"><span class="icon"><img src="rekenmachine.png"></span><b>Rekenmachine</b></a>
-<a class="app" href="freeform.html"><span class="icon"><img src="freeform.png"></span><b>Freeform</b></a>
-<a class="app" href="klok.html"><span class="icon"><img src="klok.png"></span><b>Klok</b></a>
-<a class="app" href="games.html"><span class="icon"><img src="games.png"></span><b>Games</b></a>
-<a class="app" href="muziek.html"><span class="icon"><img src="muziek.png"></span><b>Muziek</b></a>
-<a class="app" href="instellingen.html"><span class="icon"><img src="instellingen.png"></span><b>Instellingen</b></a>
+
+<div class="topbar">
+  <button onclick="openPanel()">🖼️ Achtergrond</button>
+  <button id="editBtn" onclick="toggleEdit()">Wijzig</button>
 </div>
-<div class="dock-wrap"><div class="dock">
-<a class="app" href="boeken.html"><span class="icon"><img src="boeken.png"></span><b>Boeken</b></a>
-<a class="app" href="camera.html"><span class="icon"><img src="camera.png"></span><b>Camera</b></a>
-<a class="app" href="games.html"><span class="icon"><img src="games.png"></span><b>Games</b></a>
-</div></div>
-<script>let c=localStorage.getItem('os_color');if(c){let p=c.split('|');document.body.style.background='linear-gradient(160deg,'+p[0]+' 0%, '+p[1]+' 100%)'}</script>
-</body></html>
+
+<div class="apps" id="appsGrid"></div>
+
+<div class="dock-wrap"><div class="dock" id="dock"></div></div>
+
+<div class="overlay" id="overlay" onclick="closePanel()"></div>
+<div class="panel" id="panel">
+  <h3>Achtergrond kiezen</h3>
+  <p>Kies een foto uit Foto's, of upload een nieuwe foto.</p>
+  <div class="grid" id="bgGrid"></div>
+  <label>＋ Upload nieuwe achtergrond foto<input type="file" accept="image/*" style="display:none" onchange="uploadBg(this)"></label>
+  <button class="light" onclick="clearBg()">Standaard achtergrond (paars)</button>
+  <button onclick="closePanel()">Gereed</button>
+</div>
+
+<script>
+let allApps=[
+{id:'boeken',name:'Boeken',href:'boeken.html',img:'boeken.png'},
+{id:'camera',name:'Camera',href:'camera.html',img:'camera.png'},
+{id:'fotos',name:"Foto's",href:'fotos.html',img:'fotos.png'},
+{id:'notities',name:'Notities',href:'notities.html',img:'notities.png'},
+{id:'rekenmachine',name:'Rekenmachine',href:'rekenmachine.html',img:'rekenmachine.png'},
+{id:'freeform',name:'Freeform',href:'freeform.html',img:'freeform.png'},
+{id:'klok',name:'Klok',href:'klok.html',img:'klok.png'},
+{id:'games',name:'Games',href:'games.html',img:'games.png'},
+{id:'muziek',name:'Muziek',href:'muziek.html',img:'muziek.png'},
+{id:'instellingen',name:'Instellingen',href:'instellingen.html',img:'instellingen.png'},
+];
+let dockIds = JSON.parse(localStorage.getItem('os_dock')||'["boeken","camera","games"]');
+let order = JSON.parse(localStorage.getItem('os_app_order')||'null') || allApps.map(a=>a.id);
+let editing=false, dragId=null;
+
+function getApp(id){return allApps.find(a=>a.id===id)}
+function render(){
+  let grid=document.getElementById('appsGrid');
+  // apps die NIET in dock staan
+  let main = order.filter(id=>!dockIds.includes(id));
+  grid.innerHTML = main.map(id=>{
+    let a=getApp(id);
+    return `<div class="app" draggable="${editing}" data-id="${id}" onclick="appClick(event,'${id}')">
+      <span class="icon"><span class="minus" onclick="toDock(event,'${id}')">−</span><img src="${a.img}"></span><b>${a.name}</b></div>`;
+  }).join('');
+  let dock=document.getElementById('dock');
+  dock.innerHTML = dockIds.map(id=>{
+    let a=getApp(id);
+    return `<div class="app" draggable="${editing}" data-id="${id}" onclick="appClick(event,'${id}')">
+      <span class="icon"><span class="minus" onclick="fromDock(event,'${id}')">−</span><img src="${a.img}"></span><b>${a.name}</b></div>`;
+  }).join('');
+  // drag events
+  document.querySelectorAll('.app').forEach(el=>{
+    el.addEventListener('dragstart',e=>{dragId=el.dataset.id;el.classList.add('dragging')});
+    el.addEventListener('dragend',e=>{el.classList.remove('dragging');saveOrder()});
+    el.addEventListener('dragover',e=>{e.preventDefault()});
+    el.addEventListener('drop',e=>{
+      e.preventDefault();
+      let targetId=el.dataset.id;
+      if(!dragId||dragId===targetId)return;
+      // verwissel in order + dock
+      let allOrder=[...dockIds, ...order.filter(x=>!dockIds.includes(x))];
+      // simpel: verwissel posities in de gecombineerde lijst
+      let i1=allOrder.indexOf(dragId), i2=allOrder.indexOf(targetId);
+      [allOrder[i1],allOrder[i2]]=[allOrder[i2],allOrder[i1]];
+      // eerste 3 blijven dock? Nee - dock blijft zoals hij was, alleen volgorde in dock/main verandert mee
+      // We bewaren gewoon de nieuwe volgorde: dock = eerste 3 van allOrder als je sleept? Dat is verwarrend.
+      // Daarom: als je sleept, verwisselen we alleen binnen dezelfde groep (dock <-> dock, of main <-> main)
+      // Dus undo de swap hierboven en doe groep-swap:
+      // -> we doen het hieronder opnieuw goed:
+      render(); // opnieuw renderen, drag wordt hieronder via groep afgehandeld
+    });
+  });
+  // Echte sleep-logica: alleen binnen zelfde container
+  setupDrag(document.getElementById('appsGrid'), false);
+  setupDrag(document.getElementById('dock'), true);
+  applyBg();
+}
+function setupDrag(container, isDock){
+  let dragged=null;
+  container.querySelectorAll('.app').forEach(el=>{
+    el.addEventListener('dragstart',()=>{dragged=el; setTimeout(()=>el.style.opacity='0.4')});
+    el.addEventListener('dragend',()=>{el.style.opacity='1'; saveOrder()});
+    el.addEventListener('dragover',e=>{e.preventDefault(); if(!dragged||dragged===el)return; let r=el.getBoundingClientRect(); let after=(e.clientX - r.left) > r.width/2; container.insertBefore(dragged, after?el.nextSibling:el)});
+  });
+  container.addEventListener('drop',e=>{
+    e.preventDefault();
+    let ids=[...container.querySelectorAll('.app')].map(x=>x.dataset.id);
+    if(isDock){ dockIds=ids; localStorage.setItem('os_dock',JSON.stringify(dockIds)); }
+    else{
+      // main volgorde = dock + main
+      order=[...dockIds, ...ids];
+      localStorage.setItem('os_app_order',JSON.stringify(order));
+    }
+    render();
+  });
+}
+function saveOrder(){
+  let mainIds=[...document.querySelectorAll('#appsGrid .app')].map(x=>x.dataset.id);
+  let dockIdsNew=[...document.querySelectorAll('#dock .app')].map(x=>x.dataset.id);
+  dockIds=dockIdsNew;
+  order=[...dockIdsNew, ...mainIds];
+  localStorage.setItem('os_dock',JSON.stringify(dockIds));
+  localStorage.setItem('os_app_order',JSON.stringify(order));
+}
+function appClick(e,id){
+  if(editing){ e.preventDefault(); return; }
+  window.location.href=getApp(id).href;
+}
+function toggleEdit(){
+  editing=!editing;
+  document.body.classList.toggle('editing',editing);
+  document.getElementById('editBtn').textContent=editing?'Gereed':'Wijzig';
+  document.getElementById('editBtn').classList.toggle('active',editing);
+  if(editing){ alert('Sleep de apps om ze te verplaatsen.\nTik op − om een app naar de dock / uit de dock te halen.\nTik op Gereed als je klaar bent.'); }
+  render();
+}
+function toDock(e,id){
+  e.stopPropagation();
+  if(dockIds.length>=4){ alert('Dock is vol! Haal eerst een app uit de dock.'); return; }
+  dockIds.push(id);
+  localStorage.setItem('os_dock',JSON.stringify(dockIds));
+  render();
+}
+function fromDock(e,id){
+  e.stopPropagation();
+  dockIds=dockIds.filter(x=>x!==id);
+  localStorage.setItem('os_dock',JSON.stringify(dockIds));
+  // zet hem vooraan in main
+  order=[...dockIds, id, ...order.filter(x=>x!==id && !dockIds.includes(x))];
+  localStorage.setItem('os_app_order',JSON.stringify(order));
+  render();
+}
+// ACHTERGROND
+function applyBg(){
+  let bg=localStorage.getItem('os_wallpaper');
+  let c=localStorage.getItem('os_color');
+  if(bg){
+    document.body.style.backgroundImage=`url(${bg})`;
+    document.body.style.backgroundColor='';
+  } else if(c){
+    let p=c.split('|');
+    document.body.style.backgroundImage='';
+    document.body.style.background=`linear-gradient(160deg,${p[0]} 0%, ${p[1]} 100%)`;
+  } else {
+    document.body.style.backgroundImage='';
+    document.body.style.background='linear-gradient(160deg,#7dd3fc 0%,#818cf8 35%,#c084fc 65%,#f472b6 100%)';
+  }
+}
+function openPanel(){
+  let photos=JSON.parse(localStorage.getItem('os_photos')||'[]');
+  let grid=document.getElementById('bgGrid');
+  let cur=localStorage.getItem('os_wallpaper')||'';
+  if(!photos.length){
+    grid.innerHTML='<p style="grid-column:1/-1;color:#6c6c70">Nog geen foto\'s in Foto\'s. Maak eerst een foto met Camera, of upload hieronder een nieuwe foto.</p>';
+  } else {
+    grid.innerHTML=photos.map((p,i)=>`<img src="${p.img}" onclick="setBg('${i}')" class="${p.img===cur?'selected':''}">`).join('');
+  }
+  document.getElementById('panel').style.display='block';
+  document.getElementById('overlay').style.display='block';
+}
+function closePanel(){document.getElementById('panel').style.display='none';document.getElementById('overlay').style.display='none'}
+function setBg(i){
+  let photos=JSON.parse(localStorage.getItem('os_photos')||'[]');
+  localStorage.setItem('os_wallpaper',photos[i].img);
+  applyBg();
+  openPanel();
+}
+function uploadBg(inp){
+  let f=inp.files[0];if(!f)return;
+  let r=new FileReader();
+  r.onload=e=>{
+    localStorage.setItem('os_wallpaper',e.target.result);
+    // zet hem ook in Foto's zodat je hem later weer kan kiezen
+    let photos=JSON.parse(localStorage.getItem('os_photos')||'[]');
+    photos.unshift({img:e.target.result,date:'Achtergrond • '+new Date().toLocaleString('nl-NL')});
+    localStorage.setItem('os_photos',JSON.stringify(photos));
+    applyBg(); openPanel();
+  };
+  r.readAsDataURL(f);
+}
+function clearBg(){localStorage.removeItem('os_wallpaper');applyBg();closePanel();}
+render();
+</script>
+</body>
+</html>
