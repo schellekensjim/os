@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Spelletjes</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:Arial,sans-serif;background:#f1f5f9;padding:16px}button{border:0;border-radius:14px;background:#111;color:#fff;padding:12px 14px;font-size:16px;cursor:pointer}button.light{background:#e2e8f0;color:#111}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.head a{background:#111;color:#fff;padding:10px 16px;border-radius:14px;text-decoration:none}.head img{width:28px;height:28px;vertical-align:middle}.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px}.card p{color:#444;line-height:1.5}input{width:100%;padding:14px;border-radius:14px;border:1px solid #ddd;font-size:16px;margin:10px 0}.row{display:flex;gap:10px}.gameBtn{font-size:28px;padding:14px;background:#fff;border-radius:14px;flex:1;color:#111}</style>
+</head>
+<body>
+<div class="head"><h2>Spelletjes</h2><a href="index.html"><img src="home.png"> Home</a></div>
+<div class="card"><h3>Raad het getal (1-20)</h3><input id="guess" placeholder="Typ een getal 1-20"><button style="width:100%;background:#8b5cf6" onclick="check()">Raad!</button><p id="gOut"></p><button class="light" style="margin-top:8px" onclick="newG()">Nieuw spel</button></div>
+<div class="card"><h3>Memory</h3><p id="mInfo">Vind alle 8 paren!</p><div id="mGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px"></div><button class="light" style="margin-top:10px" onclick="initM()">Opnieuw</button></div>
+<div class="card"><h3>Steen Papier Schaar</h3><div class="row"><button class="gameBtn" onclick="rps('✊')">✊</button><button class="gameBtn" onclick="rps('✋')">✋</button><button class="gameBtn" onclick="rps('✌️')">✌️</button></div><p id="rOut"></p></div>
+<script>
+let secret=12;function newG(){secret=Math.floor(Math.random()*20)+1;document.getElementById('gOut').textContent='Nieuw getal gekozen!'}newG();
+function check(){let g=parseInt(document.getElementById('guess').value);if(isNaN(g)){document.getElementById('gOut').textContent='Typ eerst een getal!';return}if(g===secret)document.getElementById('gOut').textContent='JAAA! Het was '+secret+'!';else if(g<secret)document.getElementById('gOut').textContent='Te laag! Probeer hoger';else document.getElementById('gOut').textContent='Te hoog! Probeer lager'}
+let first=null,lock=false,pairs=0;function initM(){let em=['🍕','🍕','🚀','🚀','🐶','🐶','⚽','⚽','🍦','🍦','🦁','🦁','🌈','🌈','🎸','🎸'];em.sort(()=>Math.random()-0.5);first=null;pairs=0;document.getElementById('mInfo').textContent='Vind alle 8 paren!';document.getElementById('mGrid').innerHTML=em.map(e=>`<button class="gameBtn" data-e="${e}" onclick="flip(this)">❓</button>`).join('')}
+function flip(b){if(lock||b.textContent!=='❓')return;b.textContent=b.dataset.e;if(!first){first=b;return}if(first.dataset.e===b.dataset.e){first=null;pairs++;if(pairs===8)document.getElementById('mInfo').textContent='GEWONNEN! Je bent een kampioen!'}else{lock=true;let f=first;first=null;setTimeout(()=>{f.textContent='❓';b.textContent='❓';lock=false},700)}}
+function rps(c){let o=['✊','✋','✌️'];let pc=o[Math.floor(Math.random()*3)];let r='Gelijkspel!';if((c==='✊'&&pc==='✌️')||(c==='✋'&&pc==='✊')||(c==='✌️'&&pc==='✋'))r='Jij wint!';if((pc==='✊'&&c==='✌️')||(pc==='✋'&&c==='✊')||(pc==='✌️'&&c==='✋'))r='Computer wint...';document.getElementById('rOut').textContent='Jij: '+c+' vs Computer: '+pc+' - '+r}
+initM();
+</script></body></html>
