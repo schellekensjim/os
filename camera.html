@@ -1,18 +1,140 @@
 <!DOCTYPE html>
 <html lang="nl">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Camera</title>
-<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:Arial,sans-serif;background:#f1f5f9;padding:16px}button{border:0;border-radius:14px;background:#111;color:#fff;padding:12px 14px;font-size:16px;cursor:pointer}button.light{background:#e2e8f0;color:#111}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.head a{background:#111;color:#fff;padding:10px 16px;border-radius:14px;text-decoration:none}.head img{width:28px;height:28px;vertical-align:middle}.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px}.card p{line-height:1.5;color:#444}video{width:100%;border-radius:16px;background:#000;max-height:320px}canvas{display:none}.row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}#lastPhoto{width:100%;border-radius:14px;display:none}</style>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Camera</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#000;color:#fff;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px}
+.head a{background:rgba(255,255,255,.2);color:#fff;padding:10px 16px;border-radius:20px;text-decoration:none;font-size:16px;display:flex;align-items:center;gap:6px}
+.head a img{width:22px;height:22px}
+.head h2{font-size:20px}
+/* CAMERA BEELD - vult bijna heel scherm */
+.view{flex:1;position:relative;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:0 12px;border-radius:20px}
+video{width:100%;height:100%;object-fit:cover;display:block}
+#camMsg{position:absolute;text-align:center;padding:20px;font-size:17px;line-height:1.5}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+/* KNOPPEN ONDERAAN - zoals echte Camera app */
+.controls{padding:18px 16px 26px;display:flex;align-items:center;justify-content:space-between}
+.controls .side{width:70px;text-align:center}
+.controls .side a{color:#fff;text-decoration:none;font-size:13px}
+.controls .side img{width:44px;height:44px;border-radius:10px;object-fit:cover;display:block;margin:0 auto 4px;background:#333}
+#shutter{
+  width:76px;height:76px;border-radius:50%;
+  background:#fff;border:6px solid rgba(255,255,255,.5);
+  cursor:pointer;flex-shrink:0;
+}
+#shutter:active{transform:scale(.92)}
+#switchBtn{
+  width:52px;height:52px;border-radius:50%;
+  background:rgba(255,255,255,.2);color:#fff;border:0;font-size:22px;cursor:pointer;
+}
+#lastThumb{width:100%;border-radius:10px;display:none}
+#photoCanvas{display:none}
+</style>
 </head>
 <body>
-<div class="head"><h2>Camera</h2><a href="index.html"><img src="home.png"> Home</a></div>
-<div class="card"><video id="video" autoplay playsinline muted></video><canvas id="pc"></canvas><p id="info">Tik op Start camera. Je iPad vraagt dan of de camera mag. Tik op OK.</p><div class="row"><button onclick="startCam()">Start camera</button><button style="background:#22c55e" onclick="takePhoto()">Maak foto!</button><button class="light" onclick="stopCam()">Stop camera</button></div><div class="row"><button class="light" onclick="switchCam()">Andere camera</button><a href="fotos.html" style="background:#111;color:#fff;padding:12px 14px;border-radius:14px;text-decoration:none">Ga naar Foto's</a></div><p style="font-size:13px">Werkt de camera niet in Safari op je oude iPad? Gebruik dan de knop hieronder:</p><label style="display:block;background:#111;color:#fff;padding:14px;border-radius:14px;text-align:center;cursor:pointer;margin-top:10px">Kies foto uit bibliotheek<input type="file" accept="image/*" capture="environment" style="display:none" onchange="uploadPhoto(this)"></label></div>
-<div class="card"><h3>Laatste foto</h3><img id="lastPhoto"><p id="noLast">Nog geen foto gemaakt.</p></div>
+
+<div class="head">
+  <a href="index.html"><img src="home.png"> Home</a>
+  <h2>Camera</h2>
+  <button id="switchBtn" onclick="switchCam()">⇄</button>
+</div>
+
+<div class="view">
+  <video id="video" autoplay playsinline muted></video>
+  <canvas id="photoCanvas"></canvas>
+  <div id="camMsg">Camera starten...</div>
+  <div id="flash"></div>
+</div>
+
+<div class="controls">
+  <div class="side">
+    <a href="fotos.html">
+      <img id="lastThumb" src="">
+      <span id="lastThumbText">Foto's</span>
+    </a>
+  </div>
+  <button id="shutter" onclick="takePhoto()" aria-label="Maak foto"></button>
+  <div class="side">
+    <span style="font-size:13px;opacity:.7">Foto</span>
+  </div>
+</div>
+
 <script>
-let stream=null,facing='environment';
-function startCam(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){document.getElementById('info').textContent='Deze Safari kan de camera niet direct openen. Gebruik "Kies foto uit bibliotheek".';return}navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false}).then(s=>{stream=s;document.getElementById('video').srcObject=s;document.getElementById('info').textContent='Camera staat aan! Tik op Maak foto!'}).catch(e=>{document.getElementById('info').textContent='Camera lukte niet. Gebruik "Kies foto uit bibliotheek".'})}
-function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
-function switchCam(){facing=facing==='environment'?'user':'environment';stopCam();startCam()}
-function savePhoto(d){let p=JSON.parse(localStorage.getItem('os_photos')||'[]');p.unshift({img:d,date:new Date().toLocaleString('nl-NL')});localStorage.setItem('os_photos',JSON.stringify(p))}
-function takePhoto(){let v=document.getElementById('video');if(!v.srcObject){alert('Start eerst de camera!');return}let c=document.getElementById('pc');c.width=v.videoWidth||640;c.height=v.videoHeight||480;let ctx=c.getContext('2d');ctx.drawImage(v,0,0,c.width,c.height);let d=c.toDataURL('image/jpeg',0.7);savePhoto(d);document.getElementById('lastPhoto').src=d;document.getElementById('lastPhoto').style.display='block';document.getElementById('noLast').style.display='none';alert('Foto opgeslagen! Kijk bij Fotos!')}
-function uploadPhoto(inp){let f=inp.files[0];if(!f)return;let r=new FileReader();r.onload=e=>{savePhoto(e.target.result);document.getElementById('lastPhoto').src=e.target.result;document.getElementById('lastPhoto').style.display='block';document.getElementById('noLast').style.display='none';alert('Foto opgeslagen in Fotos!')};r.readAsDataURL(f)}
-</script></body></html>
+let stream=null, facing='environment';
+
+function startCam(){
+  document.getElementById('camMsg').textContent = 'Camera starten... Tik op Sta toe als je iPad het vraagt.';
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    document.getElementById('camMsg').textContent = 'Deze iPad kan de camera niet direct in een website openen. Open camera.html in Safari.';
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({video:{facingMode:facing}, audio:false})
+  .then(s=>{
+    stream=s;
+    let v=document.getElementById('video');
+    v.srcObject=s;
+    document.getElementById('camMsg').style.display='none';
+  })
+  .catch(e=>{
+    document.getElementById('camMsg').textContent = 'Camera lukte niet. Tik op Sta toe als je iPad het vraagt, en herlaad dan de pagina. ('+e.name+')';
+  });
+}
+
+function stopCam(){ if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } }
+
+function switchCam(){
+  facing = facing==='environment' ? 'user' : 'environment';
+  stopCam();
+  document.getElementById('camMsg').style.display='block';
+  startCam();
+}
+
+function savePhoto(d){
+  let p=JSON.parse(localStorage.getItem('os_photos')||'[]');
+  p.unshift({img:d, date:new Date().toLocaleString('nl-NL')});
+  localStorage.setItem('os_photos',JSON.stringify(p));
+  updateThumb();
+}
+
+function updateThumb(){
+  let p=JSON.parse(localStorage.getItem('os_photos')||'[]');
+  if(p.length){
+    let t=document.getElementById('lastThumb');
+    t.src=p[0].img;
+    t.style.display='block';
+    document.getElementById('lastThumbText').textContent = p.length + ' foto\'s';
+  }
+}
+
+function takePhoto(){
+  let v=document.getElementById('video');
+  if(!v.srcObject){ alert('Camera is nog aan het starten... even wachten!'); return; }
+  // flits effect zoals echte camera
+  let f=document.getElementById('flash');
+  f.style.opacity='1';
+  setTimeout(()=>{ f.style.opacity='0'; },150);
+
+  let c=document.getElementById('photoCanvas');
+  c.width=v.videoWidth||640;
+  c.height=v.videoHeight||480;
+  let ctx=c.getContext('2d');
+  ctx.drawImage(v,0,0,c.width,c.height);
+  let d=c.toDataURL('image/jpeg',0.8);
+  savePhoto(d);
+}
+
+// ZODRA JE camera.html OPENT, GAAT DE CAMERA METEEN AAN
+window.addEventListener('load', ()=>{
+  updateThumb();
+  startCam();
+});
+
+// als je weggaat, camera uit
+window.addEventListener('pagehide', stopCam);
+</script>
+</body>
+</html>
