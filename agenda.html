@@ -46,7 +46,20 @@ a{color:#fff;text-decoration:none}
 .dayEvent small{display:block;opacity:0.8;font-size:13px}
 .empty{text-align:center;color:#8e8e93;padding:60px 20px;font-size:17px;line-height:1.5}
 .empty b{color:#fff;font-size:20px}
-/* --- HET POPUP DINGETJE - zoals op je screenshot --- */
+/* JAAR VIEW - zoals op je screenshot */
+.yearGrid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:8px;padding:10px 18px 20px}
+.yearMonth{padding:8px 10px;cursor:pointer;border-radius:14px}
+.yearMonth:hover{background:#2c2c2e}
+.yearMonth h3{color:#ff453a;font-size:19px;font-weight:500;margin:6px 0 10px}
+.yearMonth .wd{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;color:#8e8e93;font-size:13px;margin-bottom:6px}
+.yearMonth .days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.yearMonth .d{padding:5px 0;font-size:14px;border-radius:50%;aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+.yearMonth .d.other{color:#48484a}
+.yearMonth .d.today{background:#ff3b30;color:#fff;font-weight:700}
+.yearMonth .d.hasEvent{font-weight:700;text-decoration:underline;text-decoration-color:#ff9f0a;text-underline-offset:4px}
+@media(max-width:800px){ .yearGrid{grid-template-columns:repeat(2,1fr);grid-template-rows:auto} }
+@media(max-width:450px){ .yearGrid{grid-template-columns:1fr} }
+/* POPUP */
 .popOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:70}
 .popOverlay.show{display:block}
 .pop{position:fixed;z-index:71;width:min(400px,88vw);background:#2e2e30;border-radius:22px;padding:14px 14px 14px 22px;box-shadow:0 20px 60px rgba(0,0,0,.6);display:none}
@@ -63,7 +76,6 @@ a{color:#fff;text-decoration:none}
 .popBtns .edit{background:#3a3a3c;color:#fff}
 .popBtns .del{background:#ff3b30;color:#fff}
 .popBtns .close{background:#48484a;color:#fff}
-/* NIEUWE AFSPRAAK SHEET */
 .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50}
 .sheet{display:none;position:fixed;left:12px;right:12px;bottom:12px;background:#2c2c2e;border-radius:20px;padding:16px;z-index:60;max-height:85vh;overflow:auto}
 .sheet.show,.overlay.show{display:block}
@@ -81,37 +93,31 @@ a{color:#fff;text-decoration:none}
 </style>
 </head>
 <body>
-
 <div class="topbar">
   <a class="homeBtn" href="index.html"><img src="home.png"> Home</a>
   <button class="plusBtn" onclick="openSheet()">＋</button>
   <div class="viewSwitch">
     <button id="vDag" onclick="setView('dag')">Dag</button>
     <button id="vWeek" onclick="setView('week')">Week</button>
-    <button id="vMaand" class="active" onclick="setView('maand')">Maand</button>
-    <button id="vJaar" onclick="setView('jaar')">Jaar</button>
+    <button id="vMaand" onclick="setView('maand')">Maand</button>
+    <button id="vJaar" class="active" onclick="setView('jaar')">Jaar</button>
   </div>
   <button class="searchBtn" onclick="doSearch()">🔍</button>
 </div>
-
 <div class="titleRow">
-  <h1 id="monthTitle"><span>December</span> 2026</h1>
+  <h1 id="monthTitle"><span>2026</span></h1>
   <div class="navBtns">
-    <button onclick="changeMonth(-1)">‹</button>
+    <button onclick="changeYear(-1)">‹</button>
     <button onclick="goToday()">Vandaag</button>
-    <button onclick="changeMonth(1)">›</button>
+    <button onclick="changeYear(1)">›</button>
   </div>
 </div>
-
 <div class="weekDays" id="weekDays"><div>ma</div><div>di</div><div>wo</div><div>do</div><div>vr</div><div>za</div><div>zo</div></div>
 <div class="cal" id="cal"></div>
 <div class="dayView" id="dayView"></div>
 <div class="dayDetail" id="dayDetail"></div>
-
-<!-- HET POPUP DINGETJE -->
 <div class="popOverlay" id="popOverlay" onclick="closePop()"></div>
 <div class="pop" id="pop"></div>
-
 <div class="overlay" id="overlay" onclick="closeSheet()"></div>
 <div class="sheet" id="sheet">
   <h3 id="sheetTitle">Nieuwe afspraak</h3>
@@ -119,48 +125,42 @@ a{color:#fff;text-decoration:none}
   <input id="fDate" type="date">
   <div class="row">
     <input id="fTime" type="time" value="15:00">
-    <select id="fColor">
-      <option value="green">🟢 Groen</option>
-      <option value="blue">🔵 Blauw</option>
-      <option value="purple">🟣 Paars</option>
-      <option value="orange">🟠 Oranje</option>
-      <option value="red">🔴 Rood</option>
-    </select>
+    <select id="fColor"><option value="green">🟢 Groen</option><option value="blue">🔵 Blauw</option><option value="purple">🟣 Paars</option><option value="orange">🟠 Oranje</option><option value="red">🔴 Rood</option></select>
   </div>
   <label>Herhalen?</label>
-  <select id="fRepeat">
-    <option value="no">Niet herhalen</option>
-    <option value="year">Elk jaar herhaald</option>
-    <option value="month">Elke maand herhaald</option>
-    <option value="week">Elke week herhaald</option>
-  </select>
+  <select id="fRepeat"><option value="no">Niet herhalen</option><option value="year">Elk jaar herhaald</option><option value="month">Elke maand herhaald</option><option value="week">Elke week herhaald</option></select>
   <input id="fNote" placeholder="Notitie (mag leeg)">
-  <div class="row">
-    <button class="cancel" onclick="closeSheet()">Annuleer</button>
-    <button class="save" onclick="saveEvent()">Bewaar</button>
-  </div>
+  <div class="row"><button class="cancel" onclick="closeSheet()">Annuleer</button><button class="save" onclick="saveEvent()">Bewaar</button></div>
   <button class="del" id="delBtn" style="display:none" onclick="deleteEvent()">🗑 Verwijder deze afspraak</button>
 </div>
-
 <script>
-let view='maand';
+let view='jaar';
 let curYear=2026, curMonth=11;
-let selectedDate=null, editingId=null, popEventId=null;
+let selectedDate=null, editingId=null;
 let monthNames=['Januari','Februari','Maart','April','Mei','Juni','Juli','Augustus','September','Oktober','November','December'];
 let colorHex={green:'#4cd964',blue:'#5ac8fa',purple:'#d67dfa',orange:'#ff9f0a',red:'#ff6961'};
 let colorName={green:'Groen',blue:'Blauw',purple:'Paars',orange:'Oranje',red:'Rood'};
-
-// GEEN STANDAARD DINGEN MEER - alleen wat jij zelf toevoegt!
 function getEvents(){ try{return JSON.parse(localStorage.getItem('os_agenda')||'[]')}catch(e){return[]} }
 function saveEvents(a){ localStorage.setItem('os_agenda',JSON.stringify(a)); }
-function allEvents(){ return getEvents(); }
-function eventsOn(dateStr){ return allEvents().filter(e=>e.date===dateStr).sort((a,b)=>(a.time||'').localeCompare(b.time||'')); }
-
+function eventsOn(dateStr){ return getEvents().filter(e=>e.date===dateStr).sort((a,b)=>(a.time||'').localeCompare(b.time||'')); }
 function setView(v){ view=v; ['dag','week','maand','jaar'].forEach(x=>document.getElementById('v'+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle('active',x===v)); render(); }
-function goToday(){ let d=new Date(); curYear=d.getFullYear(); curMonth=d.getMonth(); selectedDate=d.toISOString().slice(0,10); render(); }
+function goToday(){ let d=new Date(); curYear=d.getFullYear(); curMonth=d.getMonth(); selectedDate=d.toISOString().slice(0,10); if(view==='jaar'){} render(); }
 function changeMonth(d){ curMonth+=d; if(curMonth<0){curMonth=11;curYear--} if(curMonth>11){curMonth=0;curYear++} render(); }
-function render(){ document.getElementById('monthTitle').innerHTML='<span>'+monthNames[curMonth]+'</span> '+curYear; if(view==='maand') renderMonth(); else if(view==='dag') renderDay(); else if(view==='week') renderWeek(); else renderYear(); }
-
+function changeYear(d){ curYear+=d; render(); }
+function render(){
+  if(view==='jaar'){
+    document.getElementById('monthTitle').innerHTML='<span>'+curYear+'</span>';
+    document.getElementById('weekDays').style.display='none';
+    document.getElementById('cal').style.display='none';
+    document.getElementById('dayView').classList.remove('show');
+    renderYear();
+  } else {
+    document.getElementById('monthTitle').innerHTML='<span>'+monthNames[curMonth]+'</span> '+curYear;
+    if(view==='maand') renderMonth();
+    else if(view==='dag') renderDay();
+    else renderWeek();
+  }
+}
 function renderMonth(){
   document.getElementById('cal').style.display='grid';
   document.getElementById('dayView').classList.remove('show');
@@ -181,116 +181,82 @@ function renderMonth(){
     let label=dayNum;
     if(dayNum===1 && !isOther) label='1 '+monthNames[curMonth].slice(0,3).toLowerCase();
     if(dayNum===1 && isOther){ let mName=monthNames[parseInt(dateStr.split('-')[1])-1]; label='1 '+mName.slice(0,3).toLowerCase(); }
-    html+=`<div class="day ${isOther?'other':''} ${isToday?'today':''}" onclick="clickDay('${dateStr}')">
-      <div class="dayNum">${label}</div>
-      ${evs.slice(0,3).map(e=>`<div class="event ${e.color}" onclick="openPop(event,'${e.id}')">${e.title}${e.time?'<span class="time">'+e.time+'</span>':''}</div>`).join('')}
-      ${evs.length>3?`<div style="font-size:11px;color:#8e8e93;margin-top:2px">+ ${evs.length-3} meer</div>`:''}
-    </div>`;
+    html+=`<div class="day ${isOther?'other':''} ${isToday?'today':''}" onclick="clickDay('${dateStr}')"><div class="dayNum">${label}</div>${evs.slice(0,3).map(e=>`<div class="event ${e.color}" onclick="openPop(event,'${e.id}')">${e.title}${e.time?'<span class="time">'+e.time+'</span>':''}</div>`).join('')}${evs.length>3?`<div style="font-size:11px;color:#8e8e93;margin-top:2px">+ ${evs.length-3} meer</div>`:''}</div>`;
   }
   document.getElementById('cal').innerHTML=html;
   document.getElementById('dayDetail').classList.remove('show');
 }
-
-// --- HET POPUP DINGETJE ---
+// --- JAAR VIEW ZOALS OP JE SCREENSHOT ---
+function renderYear(){
+  let dv=document.getElementById('dayView'); dv.classList.add('show'); dv.style.padding='0'; dv.style.overflow='hidden';
+  let today=new Date(); let todayStr=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+  let html=`<div class="yearGrid">`;
+  for(let m=0;m<12;m++){
+    let first=new Date(curYear,m,1);
+    let startOffset=(first.getDay()+6)%7;
+    let daysInMonth=new Date(curYear,m+1,0).getDate();
+    let prevDays=new Date(curYear,m,0).getDate();
+    html+=`<div class="yearMonth" onclick="curMonth=${m};setView('maand')"><h3>${monthNames[m]}</h3><div class="wd"><span>M</span><span>D</span><span>W</span><span>D</span><span>V</span><span>Z</span><span>Z</span></div><div class="days">`;
+    // 6 rijen x 7 = 42 vakjes, net als Apple, grijze dagen erbij
+    for(let i=0;i<42;i++){
+      let dayNum, dateStr, isOther=false;
+      if(i<startOffset){ dayNum=prevDays-startOffset+1+i; let pm=m-1, py=curYear; if(pm<0){pm=11;py--} dateStr=py+'-'+String(pm+1).padStart(2,'0')+'-'+String(dayNum).padStart(2,'0'); isOther=true; }
+      else if(i<startOffset+daysInMonth){ dayNum=i-startOffset+1; dateStr=curYear+'-'+String(m+1).padStart(2,'0')+'-'+String(dayNum).padStart(2,'0'); }
+      else { dayNum=i-(startOffset+daysInMonth)+1; let nm=m+1, ny=curYear; if(nm>11){nm=0;ny++} dateStr=ny+'-'+String(nm+1).padStart(2,'0')+'-'+String(dayNum).padStart(2,'0'); isOther=true; }
+      let isToday=dateStr===todayStr;
+      let has=eventsOn(dateStr).length>0 && !isOther;
+      html+=`<div class="d ${isOther?'other':''} ${isToday?'today':''} ${has?'hasEvent':''}" onclick="event.stopPropagation();curMonth=${m};selectedDate='${dateStr}';setView('maand')">${dayNum}</div>`;
+    }
+    html+=`</div></div>`;
+  }
+  html+=`</div>`;
+  dv.innerHTML=html;
+}
 function openPop(e,id){
   e.stopPropagation();
   let ev=getEvents().find(x=>x.id===id); if(!ev) return;
-  popEventId=id;
   let d=new Date(ev.date+'T12:00:00');
   let dateLabel=d.toLocaleDateString('nl-NL',{day:'numeric',month:'short',year:'numeric'});
   let repeatLabel = ev.repeat==='year' ? 'elk jaar herhaald' : ev.repeat==='month' ? 'elke maand herhaald' : ev.repeat==='week' ? 'elke week herhaald' : '';
   let pop=document.getElementById('pop');
   pop.style.setProperty('--bar', colorHex[ev.color]||'#d67dfa');
-  pop.innerHTML=`
-    <div class="popBox"><h3>${ev.title}</h3></div>
-    <div class="popBox">
-      <p>${dateLabel}</p>
-      ${ev.time?`<p>${ev.time} uur</p>`:''}
-      ${repeatLabel?`<p class="dim">${repeatLabel}</p>`:''}
-      ${ev.note?`<p style="margin-top:6px">${ev.note}</p>`:''}
-    </div>
-    <div class="popBox"><div class="row"><span style="display:flex;align-items:center;gap:10px"><span class="dot" style="background:${colorHex[ev.color]||'#d67dfa'}"></span> ${colorName[ev.color]||'Mijn agenda'}</span><span style="color:#8e8e93">⋀⋁</span></div></div>
-    <div class="popBtns">
-      <button class="close" onclick="closePop()">Sluit</button>
-      <button class="edit" onclick="closePop();editEvent('${ev.id}')">Wijzig</button>
-      <button class="del" onclick="closePop();deleteEventById('${ev.id}')">Verwijder</button>
-    </div>
-  `;
-  // Zet hem naast waar je klikte, zoals op je screenshot
+  pop.innerHTML=`<div class="popBox"><h3>${ev.title}</h3></div><div class="popBox"><p>${dateLabel}</p>${ev.time?`<p>${ev.time} uur</p>`:''}${repeatLabel?`<p class="dim">${repeatLabel}</p>`:''}${ev.note?`<p style="margin-top:6px">${ev.note}</p>`:''}</div><div class="popBox"><div class="row"><span style="display:flex;align-items:center;gap:10px"><span class="dot" style="background:${colorHex[ev.color]||'#d67dfa'}"></span> ${colorName[ev.color]||'Mijn agenda'}</span><span style="color:#8e8e93">⋀⋁</span></div></div><div class="popBtns"><button class="close" onclick="closePop()">Sluit</button><button class="edit" onclick="closePop();editEvent('${ev.id}')">Wijzig</button><button class="del" onclick="closePop();deleteEventById('${ev.id}')">Verwijder</button></div>`;
   let x=e.clientX+20, y=e.clientY-20;
   if(x+400>window.innerWidth) x=window.innerWidth-420;
   if(y+260>window.innerHeight) y=window.innerHeight-280;
   if(x<10) x=10; if(y<10) y=10;
   pop.style.left=x+'px'; pop.style.top=y+'px';
-  pop.classList.add('show');
-  document.getElementById('popOverlay').classList.add('show');
+  pop.classList.add('show'); document.getElementById('popOverlay').classList.add('show');
 }
 function closePop(){ document.getElementById('pop').classList.remove('show'); document.getElementById('popOverlay').classList.remove('show'); }
-
 function clickDay(dateStr){
-  selectedDate=dateStr;
-  let evs=eventsOn(dateStr);
-  let d=new Date(dateStr+'T12:00:00');
-  let label=d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'});
+  selectedDate=dateStr; let evs=eventsOn(dateStr); let d=new Date(dateStr+'T12:00:00'); let label=d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'});
   let html=`<h4 style="font-size:16px;margin-bottom:8px">${label}</h4>`;
   if(!evs.length) html+=`<p style="color:#8e8e93;font-size:14px">Geen afspraken. Tik op ＋ om er eentje toe te voegen! De agenda is nu helemaal leeg.</p>`;
   else html+=evs.map(e=>`<div style="padding:8px 0;border-bottom:0.5px solid #3a3a3c;display:flex;justify-content:space-between;cursor:pointer" onclick="openPop(event,'${e.id}')"><span><b>${e.title}</b><br><small style="color:#aeaeb2">${e.time||'Hele dag'}</small></span><span>›</span></div>`).join('');
   html+=`<button onclick="openSheet('${dateStr}')" style="width:100%;margin-top:8px;border:0;background:#007aff;color:#fff;padding:10px;border-radius:12px">＋ Afspraak op ${label}</button>`;
   let dd=document.getElementById('dayDetail'); dd.innerHTML=html; dd.classList.add('show');
 }
-
 function renderDay(){
-  document.getElementById('cal').style.display='none';
-  document.getElementById('weekDays').style.display='none';
-  let dv=document.getElementById('dayView'); dv.classList.add('show');
+  document.getElementById('cal').style.display='none'; document.getElementById('weekDays').style.display='none';
+  let dv=document.getElementById('dayView'); dv.classList.add('show'); dv.style.padding='0 16px 20px'; dv.style.overflow='auto';
   let dateStr=selectedDate || (curYear+'-'+String(curMonth+1).padStart(2,'0')+'-01');
-  let d=new Date(dateStr+'T12:00:00');
-  let evs=eventsOn(dateStr);
+  let d=new Date(dateStr+'T12:00:00'); let evs=eventsOn(dateStr);
   let html=`<h2>${d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'})}</h2>`;
   if(!evs.length) html+=`<div class="empty"><b>Niks vandaag!</b><br>Tik op ＋ om een afspraak toe te voegen.</div>`;
-  for(let h=8;h<=20;h++){
-    let hevs=evs.filter(e=>parseInt(e.time||'0')===h);
-    html+=`<div class="hourRow"><div class="h">${h}:00</div><div class="events">${hevs.map(e=>`<div class="dayEvent ${e.color}" onclick="openPop(event,'${e.id}')">${e.title}<small>${e.time||'Hele dag'}</small></div>`).join('')}</div></div>`;
-  }
-  let allDay=evs.filter(e=>!e.time);
-  if(allDay.length) html=`<h2>${d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'})}</h2>`+allDay.map(e=>`<div class="dayEvent ${e.color}" onclick="openPop(event,'${e.id}')">${e.title}<small>Hele dag</small></div>`).join('')+html.split('</h2>')[1];
+  for(let h=8;h<=20;h++){ let hevs=evs.filter(e=>parseInt(e.time||'0')===h); html+=`<div class="hourRow"><div class="h">${h}:00</div><div class="events">${hevs.map(e=>`<div class="dayEvent ${e.color}" onclick="openPop(event,'${e.id}')">${e.title}<small>${e.time||'Hele dag'}</small></div>`).join('')}</div></div>`; }
   dv.innerHTML=html;
 }
 function renderWeek(){
-  document.getElementById('cal').style.display='none';
-  document.getElementById('weekDays').style.display='grid';
-  let dv=document.getElementById('dayView'); dv.classList.add('show');
-  let start=new Date(curYear,curMonth,1);
-  start.setDate(start.getDate()-((start.getDay()+6)%7));
+  document.getElementById('cal').style.display='none'; document.getElementById('weekDays').style.display='grid';
+  let dv=document.getElementById('dayView'); dv.classList.add('show'); dv.style.padding='0 16px 20px'; dv.style.overflow='auto';
+  let start=new Date(curYear,curMonth,1); start.setDate(start.getDate()-((start.getDay()+6)%7));
   let html=`<h2>Week van ${start.toLocaleDateString('nl-NL',{day:'numeric',month:'long'})}</h2>`;
-  for(let i=0;i<7;i++){
-    let d=new Date(start); d.setDate(start.getDate()+i);
-    let ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-    let evs=eventsOn(ds);
-    html+=`<div style="padding:10px 0;border-bottom:0.5px solid #3a3a3c"><b>${d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric'})}</b><br>${evs.length?evs.map(e=>`<div class="dayEvent ${e.color}" style="margin-top:6px" onclick="openPop(event,'${e.id}')">${e.title}<small>${e.time||'Hele dag'}</small></div>`).join(''):'<span style="color:#8e8e93;font-size:14px">Niks</span>'}</div>`;
-  }
+  for(let i=0;i<7;i++){ let d=new Date(start); d.setDate(start.getDate()+i); let ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); let evs=eventsOn(ds); html+=`<div style="padding:10px 0;border-bottom:0.5px solid #3a3a3c"><b>${d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric'})}</b><br>${evs.length?evs.map(e=>`<div class="dayEvent ${e.color}" style="margin-top:6px" onclick="openPop(event,'${e.id}')">${e.title}<small>${e.time||'Hele dag'}</small></div>`).join(''):'<span style="color:#8e8e93;font-size:14px">Niks</span>'}</div>`; }
   dv.innerHTML=html;
 }
-function renderYear(){
-  document.getElementById('cal').style.display='none';
-  document.getElementById('weekDays').style.display='none';
-  let dv=document.getElementById('dayView'); dv.classList.add('show');
-  let html=`<h2>${curYear}</h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">`;
-  for(let m=0;m<12;m++){
-    let cnt=0;
-    for(let dd=1;dd<=new Date(curYear,m+1,0).getDate();dd++){
-      let ds=curYear+'-'+String(m+1).padStart(2,'0')+'-'+String(dd).padStart(2,'0');
-      cnt+=eventsOn(ds).length;
-    }
-    html+=`<div onclick="curMonth=${m};setView('maand')" style="background:#2c2c2e;padding:14px;border-radius:14px;cursor:pointer"><b>${monthNames[m]}</b><br><small style="color:#aeaeb2">${cnt} afspraken</small></div>`;
-  }
-  html+=`</div>`; dv.innerHTML=html;
-}
-
 function openSheet(dateStr){
-  editingId=null;
-  document.getElementById('sheetTitle').textContent='Nieuwe afspraak';
-  document.getElementById('delBtn').style.display='none';
+  editingId=null; document.getElementById('sheetTitle').textContent='Nieuwe afspraak'; document.getElementById('delBtn').style.display='none';
   document.getElementById('fTitle').value=''; document.getElementById('fNote').value='';
   document.getElementById('fDate').value=dateStr || (curYear+'-'+String(curMonth+1).padStart(2,'0')+'-'+String(new Date().getDate()).padStart(2,'0'));
   document.getElementById('fTime').value='15:00'; document.getElementById('fRepeat').value='no';
@@ -298,8 +264,7 @@ function openSheet(dateStr){
 }
 function closeSheet(){ document.getElementById('overlay').classList.remove('show'); document.getElementById('sheet').classList.remove('show'); }
 function editEvent(id){
-  let ev=getEvents().find(e=>e.id===id); if(!ev) return;
-  editingId=id;
+  let ev=getEvents().find(e=>e.id===id); if(!ev) return; editingId=id;
   document.getElementById('sheetTitle').textContent='Bewerk afspraak';
   document.getElementById('fTitle').value=ev.title; document.getElementById('fDate').value=ev.date; document.getElementById('fTime').value=ev.time||'15:00';
   document.getElementById('fColor').value=ev.color||'blue'; document.getElementById('fRepeat').value=ev.repeat||'no'; document.getElementById('fNote').value=ev.note||'';
@@ -307,23 +272,18 @@ function editEvent(id){
   document.getElementById('overlay').classList.add('show'); document.getElementById('sheet').classList.add('show');
 }
 function saveEvent(){
-  let t=document.getElementById('fTitle').value.trim();
-  let d=document.getElementById('fDate').value;
+  let t=document.getElementById('fTitle').value.trim(); let d=document.getElementById('fDate').value;
   if(!t||!d){ alert('Vul een titel en datum in!'); return; }
-  let a=getEvents();
-  let obj={id:editingId||('m'+Date.now()),title:t,date:d,time:document.getElementById('fTime').value,color:document.getElementById('fColor').value,repeat:document.getElementById('fRepeat').value,note:document.getElementById('fNote').value.trim()};
+  let a=getEvents(); let obj={id:editingId||('m'+Date.now()),title:t,date:d,time:document.getElementById('fTime').value,color:document.getElementById('fColor').value,repeat:document.getElementById('fRepeat').value,note:document.getElementById('fNote').value.trim()};
   if(editingId){ let i=a.findIndex(e=>e.id===editingId); a[i]=obj; } else a.push(obj);
-  saveEvents(a); closeSheet(); render();
-  if(selectedDate) clickDay(selectedDate);
+  saveEvents(a); closeSheet(); render(); if(selectedDate) clickDay(selectedDate);
 }
 function deleteEvent(){ if(!confirm('Verwijderen?')) return; let a=getEvents().filter(e=>e.id!==editingId); saveEvents(a); closeSheet(); render(); }
 function deleteEventById(id){ if(!confirm('Verwijderen?')) return; let a=getEvents().filter(e=>e.id!==id); saveEvents(a); render(); }
-function doSearch(){
-  let q=prompt('Zoek een afspraak:'); if(!q) return;
-  let found=allEvents().filter(e=>e.title.toLowerCase().includes(q.toLowerCase()));
-  if(!found.length) alert('Niks gevonden voor "'+q+'"');
-  else alert(found.map(e=>e.date+' - '+e.title).join('\n'));
-}
+function doSearch(){ let q=prompt('Zoek een afspraak:'); if(!q) return; let found=getEvents().filter(e=>e.title.toLowerCase().includes(q.toLowerCase())); if(!found.length) alert('Niks gevonden voor "'+q+'"'); else alert(found.map(e=>e.date+' - '+e.title).join('\n')); }
+// Bij Jaar-view horen ‹ › voor jaar, niet voor maand - dat regelen we met changeYear
+document.querySelectorAll('.titleRow .navBtns button')[0].onclick=()=>{ if(view==='jaar') changeYear(-1); else changeMonth(-1); };
+document.querySelectorAll('.titleRow .navBtns button')[2].onclick=()=>{ if(view==='jaar') changeYear(1); else changeMonth(1); };
 render();
 </script>
 </body>
