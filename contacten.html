@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Contacten</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#fff;color:#000;min-height:100vh;display:flex;flex-direction:column}.nav{background:#34c759;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}.nav a{color:#fff;text-decoration:none;display:flex;align-items:center;gap:6px}.nav a img{width:24px;height:24px;border-radius:6px}.content{flex:1;padding:16px;background:#f2f2f7;overflow:auto}.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px}input{width:100%;padding:12px;border-radius:12px;border:1px solid #ddd;font-size:16px;margin-bottom:10px}button{border:0;border-radius:12px;background:#34c759;color:#fff;padding:12px 14px;font-size:16px;cursor:pointer}button.light{background:#e9e9ea;color:#000}.person{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:0.5px solid #eee}.person:last-child{border:0}.avatar{width:52px;height:52px;border-radius:50%;background:#34c759;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;flex-shrink:0;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}</style>
+</head>
+<body>
+<div class="nav"><a href="index.html"><img src="home.png"> Home</a><h1>Contacten</h1><span style="width:60px"></span></div>
+<div class="content">
+<div class="card"><h3>Nieuw contact</h3><input id="cName" placeholder="Naam..."><input id="cPhone" placeholder="Telefoonnummer (mag ook leeg)"><input id="cNote" placeholder="Wat vind je leuk aan deze persoon?"><button style="width:100%" onclick="addC()">Toevoegen</button></div>
+<div id="list"></div>
+</div>
+<script>
+function getC(){try{return JSON.parse(localStorage.getItem('os_contacts')||'[]')}catch(e){return[]}}
+function render(){let c=getC();c.sort((a,b)=>a.name.localeCompare(b.name));document.getElementById('list').innerHTML=c.length?`<div class="card">${c.map((x,i)=>`<div class="person"><div class="avatar">${x.name[0].toUpperCase()}</div><div style="flex:1"><b style="font-size:17px">${x.name}</b><br><small style="color:#8a8a8e">${x.phone||'geen nummer'} • ${x.note||''}</small></div><button class="light" onclick="delC(${i})">Wis</button></div>`).join('')}</div>`:'<div class="card"><p>Nog geen contacten. Voeg er hierboven eentje toe!</p></div>'}
+function addC(){let n=document.getElementById('cName').value.trim();if(!n){alert('Vul een naam in!');return}let c=getC();c.push({name:n,phone:document.getElementById('cPhone').value.trim(),note:document.getElementById('cNote').value.trim()});localStorage.setItem('os_contacts',JSON.stringify(c));document.getElementById('cName').value='';document.getElementById('cPhone').value='';document.getElementById('cNote').value='';render()}
+function delC(i){let c=getC();let idx=c.findIndex((x,ix)=>ix===i);c.splice(i,1);localStorage.setItem('os_contacts',JSON.stringify(c));render()}
+render();
+</script></body></html>
