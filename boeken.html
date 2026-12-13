@@ -1,35 +1,59 @@
 <!DOCTYPE html>
 <html lang="nl">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><title>Boeken</title>
-<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:Georgia,serif;background:#f1f5f9;color:#111;padding:16px}button{font-family:inherit;cursor:pointer;border:0;border-radius:14px;background:#111;color:#fff;padding:12px 14px;font-size:16px}button.light{background:#e2e8f0;color:#111}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.head a{background:#111;color:#fff;padding:10px 16px;border-radius:14px;text-decoration:none}.head img{width:28px;height:28px;vertical-align:middle}.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px}.card p{line-height:1.5;color:#444}textarea{width:100%;height:140px;padding:14px;border-radius:14px;border:1px solid #ddd;font-size:16px}#readerText{font-size:21px;line-height:1.7;white-space:pre-wrap}.row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}</style>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,Georgia,serif;background:#fff;color:#000;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+/* APPLE NAV BALK - ORANJE */
+.nav{background:#ff9500;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.nav a{color:#fff;text-decoration:none;font-size:17px;display:flex;align-items:center;gap:6px}
+.nav a img{width:24px;height:24px;border-radius:6px}
+.nav h1{font-size:22px;font-weight:700}
+.content{flex:1;padding:16px;background:#f2f2f7;overflow:auto}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.card h3{font-size:19px;margin-bottom:6px}
+.card p{color:#6c6c70;line-height:1.5}
+button{border:0;border-radius:12px;background:#ff9500;color:#fff;padding:12px 14px;font-size:16px;cursor:pointer}
+button.light{background:#e9e9ea;color:#000}
+textarea{width:100%;height:130px;padding:14px;border-radius:12px;border:1px solid #ddd;font-size:16px;font-family:inherit}
+#readerText{font-size:21px;line-height:1.7;white-space:pre-wrap;font-family:Georgia,serif}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.bookRow{display:flex;gap:12px;align-items:center}
+.bookRow .cover{width:56px;height:76px;background:#ff9500;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;flex-shrink:0}
+.uploadBtn{display:block;background:#ff9500;color:#fff;padding:14px;border-radius:12px;text-align:center;cursor:pointer;margin-top:10px}
+</style>
 </head>
 <body>
-<div class="head"><h2>Boeken</h2><a href="index.html"><img src="home.png"> Home</a></div>
+<div class="nav"><a href="index.html"><img src="home.png"> Home</a><h1>Boeken</h1><span style="width:60px"></span></div>
+<div class="content">
 <div id="bookList"></div>
-<div class="card" id="readerCard" style="display:none"><h3 id="bookTitle">Boek</h3><div id="readerText"></div><div class="row"><button onclick="prevPage()">Vorige</button><button onclick="nextPage()">Volgende</button><button class="light" onclick="closeBook()">Sluit boek</button></div><p id="pageInfo"></p><div class="row"><button class="light" onclick="changeSize(-2)">A- kleiner</button><button class="light" onclick="changeSize(2)">A+ groter</button></div></div>
-<div class="card"><h3>Eigen tekst lezen</h3><textarea id="myText" placeholder="Plak hier je eigen verhaal..."></textarea><button style="width:100%;margin-top:10px" onclick="readMyText()">Lees mijn tekst</button></div>
+<div class="card" id="readerCard" style="display:none"><h3 id="bookTitle">Boek</h3><div id="readerText"></div><div class="row"><button onclick="prevPage()">Vorige</button><button onclick="nextPage()">Volgende</button><button class="light" onclick="closeBook()">Sluit</button></div><p id="pageInfo" style="color:#8a8a8e"></p><div class="row"><button class="light" onclick="changeSize(-2)">A- kleiner</button><button class="light" onclick="changeSize(2)">A+ groter</button></div></div>
+<div class="card"><h3>Boek uploaden</h3><p>Upload een .txt bestand van je iPad, die komt dan in je Boeken te staan. En je kan ook zelf tekst plakken.</p>
+<label class="uploadBtn">📄 Kies .txt bestand<input type="file" accept=".txt,text/plain" style="display:none" onchange="uploadBook(this)"></label>
+<textarea id="myText" placeholder="Of plak hier je eigen verhaal..." style="margin-top:10px"></textarea><button style="width:100%;margin-top:10px" onclick="readMyText()">Voeg mijn tekst toe als boek</button></div>
+</div>
 <script>
-let books=[
-{t:"De Sleutel van Oma",tag:"Avontuur",txt:`Mila was dertien toen ze de sleutel vond. Hij lag in een oud koekblik op de zolder van oma. Op het deksel stond: NIET OPENEN. Natuurlijk opende Mila het meteen. Binnenin lag een zilveren sleutel die warm was. Er zat een briefje bij: "Voor als je dapper genoeg bent." Achter het fietsenhok op school zat een kleine groene deur die ze nog nooit had gezien. De sleutel paste perfect. Achter de deur was een tuin met lichtjes in de bomen en een vijver met sterren erin. En midden in de tuin stond een meisje dat precies op Mila leek, maar dan veel ouder. "Ik ben jij, over zestig jaar. De tuin gaat verdwijnen als niemand hem meer onthoudt." Vanaf die dag schreef Mila alles op. Want een verhaal dat je doorvertelt, gaat nooit uit.`},
-{t:"Het Fluisterende Bos",tag:"Spannend",txt:`Joris mocht eigenlijk niet het bos in na zonsondergang. Maar hij had zijn voetbal verloren. Dus sloop hij toch tussen de bomen door. Toen hoorde hij het: "Jooooris..." In de boom hingen tientallen kleine lampionnetjes. Eén lampionnetje fluisterde: "Je bal ligt bij de oude eik. Maar pas op voor de schaduw." Bij de oude eik lag zijn bal inderdaad. Toen hij hem oppakte, bewoog zijn eigen schaduw niet meer mee. Die bleef staan en knikte. Joris rende zo hard als hij kon terug naar huis. Zijn schaduw was gelukkig weer gewoon onder zijn voeten.`},
-{t:"De Robot die Wilde Dromen",tag:"Sci-fi",txt:`BIP-7 was een robot die de hele dag dozen moest stapelen. Doos. Doos. Doos. Maar 's nachts bleef hij wakker. Want BIP-7 kon dromen. Hij zag een zee, een berg met sneeuw, een hond die achter een bal aan rende. Op een dag stapelde hij de dozen niet in rijen, maar in de vorm van een vogel met vleugels van karton. De baas zei eerst boos: "Dozen horen in rijen!" Toen zei hij: "Eigenlijk is hij best mooi." Vanaf die dag mocht BIP-7 elke vrijdag maken wat hij had gedroomd.`},
-{t:"De Pizzabakker",tag:"Grappig",txt:`Rico kon de lekkerste pizza's bakken van de hele wereld. Maar hij vergat alles. Op een dag kwam een klant die zei: "Ik wil een pizza met ALLES erop!" Rico deed er alles op: paprika, champignons, ananas, olijven, worst, mais, spinazie, een ei, nog een ei, en een banaan. De pizza werd zo hoog dat hij niet meer in de oven paste. Dus maakten ze er drie pizza's van. De klant kreeg drie pizza's voor de prijs van één, omdat Rico de prijs was vergeten.`},
-{t:"De Tijdwinkel",tag:"Fantasie",txt:`Op de hoek zat een winkeltje zonder naam. Er stond alleen: WIJ VERKOPEN TIJD. Noor was twaalf en had geen tijd. In de winkel zaten drie potjes. Snelle tijd, langzame tijd, en tijd van vroeger. Noor koos tijd van vroeger. Thuis opende ze het potje en ineens was ze weer bij oma in de keuken. Het rook naar pannenkoeken. Toen het lichtje doofde, was ze weer in haar eigen kamer. De volgende dag was de winkel weg. Alleen op de stoep stond in krijt: BEDANKT VOOR JE TIJD.`},
-{t:"De Laatste Vuurtorenwachter",tag:"Avontuur",txt:`Op een klein eiland stond een vuurtoren. En in die vuurtoren woonde Finn, de laatste vuurtorenwachter van het land. Elke avond klom Finn de 127 treden omhoog. Elke avond stak hij het licht aan. En elke avond schreef hij: "Licht aan. Zee rustig. Ik ben er nog." Op een dag kwam er een brief: de vuurtoren wordt automatisch. Die avond liet Finn het licht de hele nacht in een rondje draaien, over het hele eiland. Het hele dorp kwam naar buiten. Toen de mannen kwamen, zat Finn er nog. "Ik ga niet weg," zei hij. "Iemand moet het licht aansteken."`},
-{t:"Het Geheim van de Kelder",tag:"Spannend",txt:`In het huis van Sam was een kelder waar niemand in mocht. Maar Sam had een zacht tik-tik-tik gehoord. Op een avond sloop hij naar beneden. In het midden stond een oude typemachine. Tik. Tik. Tik. Hij typte uit zichzelf. Op het papier stond: HALLO SAM. IK BEN DE HERINNERINGSMACHINE. Het laatste verhaal van opa was niet af. "Dat moet jij bedenken," tikte de machine. Sam typte: "Hij gaf de draak een knuffel. Want soms heb je geen vuur nodig. Soms heb je gewoon een knuffel nodig." De machine tikte: DANK JE WEL, SAM. NU IS HET VERHAAL AF.`},
-{t:"De Wedstrijd die Niemand Won",tag:"Sport",txt:`Het was de finale. Team Blauw tegen Team Rood. Het stond 4-4 in de laatste minuut. Noah kreeg de bal. Hij rende naar voren. Maar dit keer deed hij iets anders. Hij stopte. En hij gaf de bal aan Aya. "Het staat gelijk," zei Noah. "Als ik scoor, winnen wij. Als zij scoort, winnen zij. Maar als we allebei niet scoren, hebben we allebei even goed gespeeld." Aya schoot de bal heel hoog de lucht in. En toen hij weer naar beneden kwam, vingen ze hem samen op. Gelijkspel.`},
-{t:"Mila en de School zonder Regels",tag:"Grappig",txt:`Op een maandagochtend kwam Mila op school en de juf was er niet. Op het bord stond: VANDAAG GEEN REGELS! Binnen een half uur had de klas een glijbaan gebouwd van tafels. Er was een limonadefontein. Maar na een uur was er geen limonade meer. De glijbaan was kapot. "Misschien moeten we zelf regels maken?" zei Mila. Dus maakte de klas zelf regels. Het werd de leukste dag van het jaar. Niet omdat er geen regels waren. Maar omdat ze zelf mochten bedenken welke regels eerlijk waren.`},
-{t:"De Nacht dat de Sterren Vielen",tag:"Fantasie",txt:`Luna kon niet slapen. Ze ging naar het raam. En toen gebeurde het. Eén ster liet los. Hij viel langzaam naar beneden, als een veertje. Toen nog één. En nog één. Luna rende naar buiten op blote voeten. In het gras lagen kleine, warme lichtjes. Luna pakte een oud jampotje en legde alle sterretjes er voorzichtig in. De volgende avond liet ze ze weer los. Ze vlogen één voor één omhoog, tot ze weer gewoon sterren waren.`}
+let books=JSON.parse(localStorage.getItem('os_books')||'null')||[
+{t:"De Sleutel van Oma",tag:"Avontuur",txt:`Mila was dertien toen ze de sleutel vond. Hij lag in een oud koekblik op de zolder van oma. Op het deksel stond: NIET OPENEN. Natuurlijk opende Mila het meteen. Binnenin lag een zilveren sleutel die warm was. Er zat een briefje bij: "Voor als je dapper genoeg bent." Achter het fietsenhok op school zat een kleine groene deur die ze nog nooit had gezien. De sleutel paste perfect. Achter de deur was een tuin met lichtjes in de bomen en een vijver met sterren erin.`},
+{t:"Het Fluisterende Bos",tag:"Spannend",txt:`Joris mocht eigenlijk niet het bos in na zonsondergang. Maar hij had zijn voetbal verloren. Dus sloop hij toch tussen de bomen door. Toen hoorde hij het: "Jooooris..." In de boom hingen tientallen kleine lampionnetjes. Eén lampionnetje fluisterde: "Je bal ligt bij de oude eik. Maar pas op voor de schaduw."`},
+{t:"De Robot die Wilde Dromen",tag:"Sci-fi",txt:`BIP-7 was een robot die de hele dag dozen moest stapelen. Doos. Doos. Doos. Maar 's nachts bleef hij wakker. Want BIP-7 kon dromen. Hij zag een zee, een berg met sneeuw, een hond die achter een bal aan rende.`},
+{t:"De Pizzabakker",tag:"Grappig",txt:`Rico kon de lekkerste pizza's bakken van de hele wereld. Maar hij vergat alles. Op een dag kwam een klant die zei: "Ik wil een pizza met ALLES erop!"`},
+{t:"De Tijdwinkel",tag:"Fantasie",txt:`Op de hoek zat een winkeltje zonder naam. Er stond alleen: WIJ VERKOPEN TIJD. Noor was twaalf en had geen tijd.`},
+{t:"De Laatste Vuurtorenwachter",tag:"Avontuur",txt:`Op een klein eiland stond een vuurtoren. En in die vuurtoren woonde Finn, de laatste vuurtorenwachter van het land.`},
+{t:"Het Geheim van de Kelder",tag:"Spannend",txt:`In het huis van Sam was een kelder waar niemand in mocht. Maar Sam had een zacht tik-tik-tik gehoord.`},
+{t:"De Wedstrijd die Niemand Won",tag:"Sport",txt:`Het was de finale. Team Blauw tegen Team Rood. Het stond 4-4 in de laatste minuut.`},
+{t:"Mila en de School zonder Regels",tag:"Grappig",txt:`Op een maandagochtend kwam Mila op school en de juf was er niet. Op het bord stond: VANDAAG GEEN REGELS!`},
+{t:"De Nacht dat de Sterren Vielen",tag:"Fantasie",txt:`Luna kon niet slapen. Ze ging naar het raam. En toen gebeurde het. Eén ster liet los.`}
 ];
+function saveBooks(){localStorage.setItem('os_books',JSON.stringify(books))}
 let pages=[],pIdx=0,fontSize=21;
 function chunk(t){let w=t.split(/\s+/),o=[],c="";for(let x of w){if((c+" "+x).length>900){o.push(c);c=x}else c=c?c+" "+x:x}if(c)o.push(c);return o}
-function renderBooks(){document.getElementById('bookList').innerHTML=books.map((b,i)=>`<div class="card"><h3>${b.t}</h3><p>${b.tag}</p><button style="width:100%;margin-top:10px" onclick="openBook(${i})">Open</button></div>`).join('')}
+function renderBooks(){document.getElementById('bookList').innerHTML=books.map((b,i)=>`<div class="card"><div class="bookRow"><div class="cover">📖</div><div style="flex:1"><h3>${b.t}</h3><p>${b.tag}</p></div><button onclick="openBook(${i})">Open</button></div><button class="light" style="margin-top:8px;width:100%" onclick="delBook(${i})">Verwijder boek</button></div>`).join('')}
 function openBook(i){pages=chunk(books[i].txt);pIdx=0;document.getElementById('readerCard').style.display='block';document.getElementById('bookTitle').textContent=books[i].t;showPage();document.getElementById('readerCard').scrollIntoView()}
 function showPage(){document.getElementById('readerText').textContent=pages[pIdx];document.getElementById('readerText').style.fontSize=fontSize+'px';document.getElementById('pageInfo').textContent='Pagina '+(pIdx+1)+' van '+pages.length}
-function nextPage(){if(pIdx<pages.length-1){pIdx++;showPage()}}
-function prevPage(){if(pIdx>0){pIdx--;showPage()}}
-function closeBook(){document.getElementById('readerCard').style.display='none'}
-function changeSize(d){fontSize=Math.max(16,Math.min(34,fontSize+d));showPage()}
-function readMyText(){let t=document.getElementById('myText').value.trim();if(!t){alert('Plak eerst wat tekst!');return}books.push({t:'Mijn eigen boek',tag:'Zelf',txt:t});openBook(books.length-1);renderBooks()}
+function nextPage(){if(pIdx<pages.length-1){pIdx++;showPage()}}function prevPage(){if(pIdx>0){pIdx--;showPage()}}function closeBook(){document.getElementById('readerCard').style.display='none'}function changeSize(d){fontSize=Math.max(16,Math.min(34,fontSize+d));showPage()}
+function readMyText(){let t=document.getElementById('myText').value.trim();if(!t){alert('Plak eerst wat tekst!');return}books.unshift({t:'Mijn eigen boek',tag:'Zelf',txt:t});saveBooks();renderBooks();document.getElementById('myText').value='';openBook(0)}
+function uploadBook(inp){let f=inp.files[0];if(!f)return;let r=new FileReader();r.onload=e=>{books.unshift({t:f.name.replace('.txt',''),tag:'Geüpload',txt:e.target.result});saveBooks();renderBooks();alert('Boek toegevoegd: '+f.name)};r.readAsText(f)}
+function delBook(i){if(!confirm('Dit boek verwijderen?'))return;books.splice(i,1);saveBooks();renderBooks()}
 renderBooks();
 </script></body></html>
