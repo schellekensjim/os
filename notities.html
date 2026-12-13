@@ -1,17 +1,140 @@
 <!DOCTYPE html>
 <html lang="nl">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><title>Notities</title>
-<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#fff;color:#000;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}.nav{background:#ffcc00;color:#000;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}.nav a{color:#000;text-decoration:none;font-size:17px;display:flex;align-items:center;gap:6px}.nav a img{width:24px;height:24px;border-radius:6px}.nav h1{font-size:22px;font-weight:700}.content{flex:1;padding:16px;background:#fef9c3;overflow:auto}.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}input,textarea{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size:16px;font-family:inherit}textarea{height:140px;margin-top:10px}button{border:0;border-radius:12px;background:#ffcc00;color:#000;padding:12px 14px;font-size:16px;cursor:pointer;font-weight:600}button.light{background:#e9e9ea;color:#000}.note{background:#fff;border-left:6px solid #ffcc00;border-radius:12px;padding:14px;margin-bottom:10px}.note b{display:block;font-size:17px}.note p{white-space:pre-wrap;margin:6px 0}</style>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Notities</title>
+<script>(function(){var t=localStorage.getItem('os_thema')||'licht';document.documentElement.setAttribute('data-thema',t)})();</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root[data-thema="licht"]{--bg:#fff;--bar:#f2f2f7;--side:#f2f2f7;--txt:#000;--sub:#8e8e93;--line:#d1d1d6;--sel:#ffcc00;--selTxt:#000;--input:#e3e3e8;--card:#fff}
+:root[data-thema="donker"]{--bg:#1c1c1e;--bar:#2c2c2e;--side:#1c1c1e;--txt:#fff;--sub:#aeaeb2;--line:#3a3a3c;--sel:#ffcc00;--selTxt:#000;--input:#3a3a3c;--card:#2c2c2e}
+body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:var(--bg);color:var(--txt);height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.topbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bar);border-bottom:0.5px solid var(--line)}
+.topbar a{color:var(--txt);text-decoration:none;background:var(--card);padding:8px 12px;border-radius:20px;font-size:15px;display:flex;gap:6px;align-items:center}
+.topbar a img{width:20px;height:20px;border-radius:5px}
+.topbar .titel{font-size:17px;font-weight:700}
+.topbar .titel small{display:block;font-weight:400;color:var(--sub);font-size:13px}
+.topbar .tools{margin:0 auto;display:flex;gap:6px;background:var(--input);border-radius:20px;padding:4px}
+.topbar .tools button{border:0;background:transparent;color:var(--txt);padding:6px 10px;border-radius:14px;font-size:16px;cursor:pointer}
+.topbar .tools button.actief{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.topbar .zoek{flex:1;max-width:320px;display:flex;align-items:center;gap:6px;background:var(--input);border-radius:10px;padding:8px 10px}
+.topbar .zoek input{border:0;outline:none;background:transparent;color:var(--txt);font-size:15px;width:100%}
+.topbar .zoek input::placeholder{color:var(--sub)}
+.topbar .newBtn{width:38px;height:38px;border-radius:50%;background:var(--input);border:0;color:var(--txt);font-size:20px;cursor:pointer}
+.main{flex:1;display:flex;min-height:0}
+.sidebar{width:320px;max-width:38vw;background:var(--side);border-right:0.5px solid var(--line);overflow:auto;padding:10px}
+.noteItem{padding:12px 14px;border-radius:12px;cursor:pointer;margin-bottom:4px}
+.noteItem.actief{background:var(--sel);color:var(--selTxt)}
+.noteItem b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.noteItem .prev{font-size:14px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.noteItem.actief .prev{color:#555}
+.noteItem .date{font-size:13px;color:var(--sub);margin-right:6px}
+.noteItem.actief .date{color:#333}
+.editor{flex:1;display:flex;flex-direction:column;min-width:0;padding:0 20px 16px}
+.editor .datum{text-align:center;color:var(--sub);font-size:13px;padding:12px 0 8px}
+.editor textarea{flex:1;border:0;outline:none;background:transparent;color:var(--txt);font-size:17px;line-height:1.6;resize:none;font-family:inherit;width:100%}
+.editor textarea::placeholder{color:var(--sub)}
+.editor .titelInput{border:0;outline:none;background:transparent;color:var(--txt);font-size:24px;font-weight:700;width:100%;font-family:inherit;margin-top:4px}
+.bottomBar{display:flex;gap:8px;align-items:center;padding:10px 14px;border-top:0.5px solid var(--line);background:var(--bar)}
+.bottomBar button{border:0;background:var(--input);color:var(--txt);padding:9px 12px;border-radius:10px;font-size:14px;cursor:pointer}
+.bottomBar .danger{background:#ff3b30;color:#fff;margin-left:auto}
+.leeg{text-align:center;color:var(--sub);padding:60px 20px}
+.leeg b{color:var(--txt);font-size:20px}
+@media(max-width:700px){ .sidebar{width:150px} .topbar .tools{display:none} }
+</style>
 </head>
 <body>
-<div class="nav"><a href="index.html"><img src="home.png"> Home</a><h1>Notities</h1><span style="width:60px"></span></div>
-<div class="content">
-<div class="card"><input id="noteTitle" placeholder="Titel..."><textarea id="noteText" placeholder="Schrijf hier..."></textarea><button style="width:100%;margin-top:10px" onclick="saveNote()">Opslaan</button></div>
-<div id="notesList"></div>
+<div class="topbar">
+  <a href="index.html"><img src="home.png"> Home</a>
+  <div class="titel">Notities<small id="aantal">0 notities</small></div>
+  <div class="tools">
+    <button onclick="zetStijl('vet')" id="btnVet"><b>Aa</b></button>
+    <button onclick="zetStijl('lijst')" title="Lijstje">≡</button>
+    <button onclick="zetStijl('vink')" title="Afvinklijst">☑</button>
+    <button onclick="zetStijl('kop')" title="Kop">H</button>
+  </div>
+  <div class="zoek">🔍 <input id="zoekInput" placeholder="Zoek" oninput="renderLijst()"></div>
+  <button class="newBtn" onclick="nieuweNotitie()">✎</button>
+</div>
+<div class="main">
+  <div class="sidebar" id="lijst"></div>
+  <div class="editor">
+    <div class="datum" id="datumLabel"></div>
+    <input class="titelInput" id="titelInput" placeholder="Titel" oninput="opslaan()">
+    <textarea id="tekstInput" placeholder="Begin met typen..." oninput="opslaan()"></textarea>
+  </div>
+</div>
+<div class="bottomBar">
+  <button onclick="zetStijl('vet')">𝐁 Vet</button>
+  <button onclick="zetStijl('lijst')">• Lijstje</button>
+  <button onclick="zetStijl('vink')">☐ Afvinklijst</button>
+  <button onclick="deelNotitie()">↗ Deel</button>
+  <button class="danger" onclick="verwijderNotitie()">🗑 Verwijder</button>
 </div>
 <script>
-function saveNote(){let t=document.getElementById('noteTitle').value.trim()||'Zonder titel';let x=document.getElementById('noteText').value.trim();if(!x){alert('Schrijf eerst iets!');return}let n=JSON.parse(localStorage.getItem('os_notes')||'[]');n.unshift({t,x,d:new Date().toLocaleString('nl-NL')});localStorage.setItem('os_notes',JSON.stringify(n));document.getElementById('noteTitle').value='';document.getElementById('noteText').value='';renderNotes()}
-function renderNotes(){let n=JSON.parse(localStorage.getItem('os_notes')||'[]');document.getElementById('notesList').innerHTML=n.length?n.map((x,i)=>`<div class="note"><b>${x.t}</b><small style="color:#8a8a8e">${x.d}</small><p>${x.x}</p><button class="light" onclick="delNote(${i})">Verwijder</button></div>`).join(''):'<div class="card"><p>Nog geen notities.</p></div>'}
-function delNote(i){let n=JSON.parse(localStorage.getItem('os_notes')||'[]');n.splice(i,1);localStorage.setItem('os_notes',JSON.stringify(n));renderNotes()}
-renderNotes();
-</script></body></html>
+let notities=[]; let actiefId=null;
+try{ notities=JSON.parse(localStorage.getItem('os_notities')||'[]'); }catch(e){notities=[]}
+if(!notities.length){
+  // Eerste keer: jouw echte notities uit je foto als voorbeeld
+  notities=[
+    {id:'1',titel:'LEUK',tekst:'https://www.tinytronics.nl/nl/development-boards/microcontroller-boards/met-wi-fi/waveshare-esp32-s3-met-1.28-inch-rond-ips-display-met-touchscreen-en-imu',datum:'12 december 2026, 15:37'},
+    {id:'2',titel:'Ronja de roversdochter',tekst:'Dit is mijn top 3 Mattis Tore Arvidq',datum:'vrijdag'},
+    {id:'3',titel:'Verlanglijst',tekst:'【entity-Logitech¦canonical_name=Logitech】 bluetooth toetsenbord',datum:'24-11-2026'},
+    {id:'4',titel:'Geschiedenis',tekst:'Leerdoelen: Je kunt enkele...',datum:'24-11-2026'}
+  ];
+  bewaar();
+}
+function bewaar(){ localStorage.setItem('os_notities',JSON.stringify(notities)); }
+function renderLijst(){
+  let q=(document.getElementById('zoekInput').value||'').toLowerCase();
+  let lijst=document.getElementById('lijst');
+  document.getElementById('aantal').textContent=notities.length+' notities';
+  let gefilterd=notities.filter(n=>(n.titel+n.tekst).toLowerCase().includes(q));
+  if(!gefilterd.length){ lijst.innerHTML='<div class="leeg"><b>Geen notities</b><br>Tik rechtsboven op ✎ voor een nieuwe!</div>'; return; }
+  lijst.innerHTML=gefilterd.map(n=>{
+    let prev=n.tekst.split('\n')[0].slice(0,40);
+    return `<div class="noteItem ${n.id===actiefId?'actief':''}" onclick="openNotitie('${n.id}')"><b>${n.titel||'Nieuwe notitie'}</b><div class="prev"><span class="date">${n.datum||''}</span>${prev}</div></div>`;
+  }).join('');
+}
+function openNotitie(id){
+  actiefId=id; let n=notities.find(x=>x.id===id); if(!n) return;
+  document.getElementById('titelInput').value=n.titel;
+  document.getElementById('tekstInput').value=n.tekst;
+  document.getElementById('datumLabel').textContent=n.datum||'';
+  renderLijst();
+}
+function nieuweNotitie(){
+  let d=new Date(); let label=d.toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'})+', '+d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+  let n={id:'n'+Date.now(),titel:'',tekst:'',datum:label};
+  notities.unshift(n); bewaar(); actiefId=n.id; renderLijst(); openNotitie(n.id);
+  document.getElementById('titelInput').focus();
+}
+function opslaan(){
+  let n=notities.find(x=>x.id===actiefId); if(!n) return;
+  n.titel=document.getElementById('titelInput').value;
+  n.tekst=document.getElementById('tekstInput').value;
+  bewaar(); renderLijst();
+}
+function verwijderNotitie(){
+  if(!actiefId) return; if(!confirm('Deze notitie verwijderen?')) return;
+  notities=notities.filter(x=>x.id!==actiefId); bewaar();
+  actiefId=notities.length?notities[0].id:null;
+  if(actiefId) openNotitie(actiefId); else { document.getElementById('titelInput').value=''; document.getElementById('tekstInput').value=''; renderLijst(); }
+}
+function zetStijl(type){
+  let ta=document.getElementById('tekstInput'); let s=ta.selectionStart, e=ta.selectionEnd; let txt=ta.value;
+  let toevoegen = type==='vet' ? '**' : type==='lijst' ? '• ' : type==='vink' ? '☐ ' : type==='kop' ? '# ' : '';
+  if(s===e){ ta.value=txt.slice(0,s)+toevoegen+txt.slice(s); ta.focus(); ta.selectionStart=ta.selectionEnd=s+toevoegen.length; }
+  else { ta.value=txt.slice(0,s)+toevoegen+txt.slice(s,e)+toevoegen+txt.slice(e); }
+  opslaan(); ta.focus();
+}
+function deelNotitie(){
+  let n=notities.find(x=>x.id===actiefId); if(!n) return;
+  let t=(n.titel+'\n'+n.tekst).trim();
+  if(navigator.share){ navigator.share({title:n.titel,text:t}); } else { navigator.clipboard.writeText(t); alert('Gekopieerd! Je kan hem nu plakken waar je wil.'); }
+}
+if(notities.length){ actiefId=notities[0].id; openNotitie(actiefId); } else renderLijst();
+</script>
+</body>
+</html>
