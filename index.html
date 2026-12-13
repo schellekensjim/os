@@ -20,7 +20,6 @@ let allApps=[
 {id:'klok',name:'Klok',href:'klok.html',img:'klok.png'},
 {id:'games',name:'Games',href:'games.html',img:'games.png'},
 {id:'muziek',name:'Muziek',href:'muziek.html',img:'muziek.png'},
-{id:'kleurboek',name:'Kleurboek',href:'kleurboek.html',img:'kleurboek.png'},
 {id:'agenda',name:'Agenda',href:'agenda.html',img:'agenda.png'},
 {id:'koken',name:'Koken',href:'koken.html',img:'koken.png'},
 {id:'zaklamp',name:'Zaklamp',href:'zaklamp.html',img:'zaklamp.png'},
@@ -30,8 +29,8 @@ let allApps=[
 ];
 let dockIds=JSON.parse(localStorage.getItem('os_dock')||'["boeken","camera","games"]');
 let order=JSON.parse(localStorage.getItem('os_app_order')||'null')||allApps.map(a=>a.id);
-// nieuwe apps toevoegen als ze nog niet in order staan
 allApps.forEach(a=>{if(!order.includes(a.id))order.push(a.id)});
+order=order.filter(id=>allApps.find(a=>a.id===id));
 let editing=false;
 function getApp(id){return allApps.find(a=>a.id===id)}
 function render(){
