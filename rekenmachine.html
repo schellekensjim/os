@@ -1,16 +1,143 @@
 <!DOCTYPE html>
 <html lang="nl">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Rekenmachine</title>
-<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:Arial,sans-serif;background:#f1f5f9;padding:16px}button{border:0;border-radius:14px;cursor:pointer}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.head a{background:#111;color:#fff;padding:10px 16px;border-radius:14px;text-decoration:none}.head img{width:28px;height:28px;vertical-align:middle}.card{background:#fff;border-radius:18px;padding:16px}#out{background:#111;color:#fff;font-size:32px;text-align:right;padding:16px;border-radius:14px;margin-bottom:10px;min-height:64px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.grid button{padding:16px;font-size:20px;background:#e2e8f0}.grid button.op{background:#f59e0b;color:#fff}</style>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Rekenmachine</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#000;color:#fff;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+/* Bovenbalkje met Home */
+.top{padding:10px 14px;display:flex;align-items:center;gap:10px}
+.top a{color:#fff;text-decoration:none;background:#1c1c1e;padding:8px 12px;border-radius:20px;font-size:15px;display:flex;align-items:center;gap:6px}
+.top a img{width:20px;height:20px;border-radius:5px}
+/* Display - past zich aan */
+.display{flex:1;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 24px 10px;overflow:hidden}
+.display span{font-size:clamp(48px,14vw,110px);font-weight:300;line-height:1;word-break:break-all;text-align:right}
+/* Knoppen - passen zich aan je scherm aan! */
+.grid{padding:0 14px 18px;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,1.8vw,14px);width:100%;max-width:700px;margin:0 auto}
+.grid button{
+  aspect-ratio:1/1;
+  width:100%;
+  border:0;border-radius:50%;
+  font-size:clamp(22px,5.5vw,38px);
+  cursor:pointer;color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  transition:filter .1s;
+}
+.grid button:active{filter:brightness(1.4)}
+.btn-num{background:#333333}
+.btn-top{background:#a5a5a5;color:#000}
+.btn-op{background:#ff9f0a}
+.btn-op.active{background:#fff;color:#ff9f0a}
+/* Op een heel groot scherm (iPad liggend) iets minder rond, meer ruimte */
+@media(min-width:700px){
+  .grid{max-width:620px;gap:14px}
+  .display span{font-size:96px}
+}
+@media(max-height:500px){
+  .display{padding-bottom:2px}
+  .display span{font-size:48px}
+  .grid{padding-bottom:10px;gap:8px;max-width:520px}
+}
+</style>
 </head>
 <body>
-<div class="head"><h2>Rekenmachine</h2><a href="index.html"><img src="home.png"> Home</a></div>
-<div class="card"><div id="out">0</div><div class="grid">
-<button onclick="clr()">C</button><button onclick="add('(')">(</button><button onclick="add(')')">)</button><button class="op" onclick="add('/')">÷</button>
-<button onclick="add('7')">7</button><button onclick="add('8')">8</button><button onclick="add('9')">9</button><button class="op" onclick="add('*')">×</button>
-<button onclick="add('4')">4</button><button onclick="add('5')">5</button><button onclick="add('6')">6</button><button class="op" onclick="add('-')">-</button>
-<button onclick="add('1')">1</button><button onclick="add('2')">2</button><button onclick="add('3')">3</button><button class="op" onclick="add('+')">+</button>
-<button onclick="add('0')">0</button><button onclick="add('.')">.</button><button onclick="back()">⌫</button><button class="op" style="background:#22c55e" onclick="eq()">=</button>
-</div></div>
-<script>let s="";function add(c){s+=c;document.getElementById('out').textContent=s||'0'}function clr(){s="";document.getElementById('out').textContent='0'}function back(){s=s.slice(0,-1);document.getElementById('out').textContent=s||'0'}function eq(){try{let r=eval(s);document.getElementById('out').textContent=r;s=String(r)}catch(e){document.getElementById('out').textContent='Foutje!'}} </script>
-</body></html>
+<div class="top"><a href="index.html"><img src="home.png"> Home</a></div>
+<div class="display"><span id="display">0</span></div>
+<div class="grid">
+  <button class="btn-top" onclick="backspace()">⌫</button>
+  <button class="btn-top" onclick="clearAll()">AC</button>
+  <button class="btn-top" onclick="percent()">%</button>
+  <button class="btn-op" id="opDiv" onclick="setOp('÷')">÷</button>
+
+  <button class="btn-num" onclick="press('7')">7</button>
+  <button class="btn-num" onclick="press('8')">8</button>
+  <button class="btn-num" onclick="press('9')">9</button>
+  <button class="btn-op" id="opMul" onclick="setOp('×')">×</button>
+
+  <button class="btn-num" onclick="press('4')">4</button>
+  <button class="btn-num" onclick="press('5')">5</button>
+  <button class="btn-num" onclick="press('6')">6</button>
+  <button class="btn-op" id="opMin" onclick="setOp('-')">−</button>
+
+  <button class="btn-num" onclick="press('1')">1</button>
+  <button class="btn-num" onclick="press('2')">2</button>
+  <button class="btn-num" onclick="press('3')">3</button>
+  <button class="btn-op" id="opPlus" onclick="setOp('+')">+</button>
+
+  <button class="btn-num" onclick="negate()">+/−</button>
+  <button class="btn-num" onclick="press('0')">0</button>
+  <button class="btn-num" onclick="press(',')">,</button>
+  <button class="btn-op" onclick="equals()">=</button>
+</div>
+<script>
+let cur='0', prev=null, op=null, fresh=false;
+let disp=document.getElementById('display');
+function show(){ disp.textContent=cur; }
+function fmt(n){
+  // Rond af zodat 0.30000000004 niet gebeurt
+  let v=Math.round(n*100000000)/100000000;
+  return String(v).replace('.',',');
+}
+function parse(s){ return parseFloat(s.replace(',','.')) || 0; }
+function press(d){
+  if(fresh){ cur='0'; fresh=false; }
+  if(d===','){
+    if(cur.includes(',')) return;
+    cur=cur+',';
+  } else {
+    if(cur==='0') cur=d;
+    else if(cur.replace(',','').length<12) cur+=d;
+  }
+  clearOpHighlight(); show();
+}
+function clearOpHighlight(){ document.querySelectorAll('.btn-op').forEach(b=>b.classList.remove('active')); }
+function setOp(o){
+  if(prev!==null && op && !fresh){
+    equals(false);
+  }
+  prev=parse(cur); op=o; fresh=true;
+  clearOpHighlight();
+  let id = o==='÷'?'opDiv':o==='×'?'opMul':o==='-'?'opMin':'opPlus';
+  document.getElementById(id).classList.add('active');
+}
+function equals(doShow=true){
+  if(op===null || prev===null) return;
+  let a=prev, b=parse(cur), r=0;
+  if(op==='+') r=a+b;
+  if(op==='-') r=a-b;
+  if(op==='×') r=a*b;
+  if(op==='÷') r=b===0?0:a/b;
+  cur=fmt(r); prev=null; op=null; fresh=true; clearOpHighlight(); show();
+}
+function clearAll(){ cur='0'; prev=null; op=null; fresh=false; clearOpHighlight(); show(); }
+function backspace(){
+  if(fresh) { cur='0'; fresh=false; show(); return; }
+  if(cur.length<=1) cur='0';
+  else cur=cur.slice(0,-1);
+  if(cur==='-'||cur==='') cur='0';
+  show();
+}
+function percent(){ cur=fmt(parse(cur)/100); fresh=true; show(); }
+function negate(){
+  if(cur==='0') return;
+  cur=cur.startsWith('-')?cur.slice(1):'-'+cur;
+  show();
+}
+// Toetsenbord werkt ook!
+document.addEventListener('keydown',e=>{
+  if(e.key>='0'&&e.key<='9') press(e.key);
+  else if(e.key===','||e.key==='.') press(',');
+  else if(e.key==='+') setOp('+');
+  else if(e.key==='-') setOp('-');
+  else if(e.key==='*') setOp('×');
+  else if(e.key==='/'){ e.preventDefault(); setOp('÷'); }
+  else if(e.key==='Enter'||e.key==='='){ e.preventDefault(); equals(); }
+  else if(e.key==='Backspace') backspace();
+  else if(e.key==='Escape') clearAll();
+  else if(e.key==='%') percent();
+});
+</script>
+</body>
+</html>
