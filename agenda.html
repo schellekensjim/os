@@ -1,20 +1,329 @@
 <!DOCTYPE html>
 <html lang="nl">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Agenda</title>
-<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#fff;color:#000;min-height:100vh;display:flex;flex-direction:column}.nav{background:#ff3b30;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}.nav a{color:#fff;text-decoration:none;display:flex;align-items:center;gap:6px}.nav a img{width:24px;height:24px;border-radius:6px}.content{flex:1;padding:16px;background:#f2f2f7;overflow:auto}.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px}input{width:100%;padding:12px;border-radius:12px;border:1px solid #ddd;font-size:16px;margin-bottom:10px}button{border:0;border-radius:12px;background:#ff3b30;color:#fff;padding:12px 14px;font-size:16px;cursor:pointer}button.light{background:#e9e9ea;color:#000}.item{display:flex;gap:12px;padding:12px 0;border-bottom:0.5px solid #eee;align-items:flex-start}.item:last-child{border:0}.dateBox{width:54px;height:54px;background:#ff3b30;color:#fff;border-radius:12px;text-align:center;flex-shrink:0;padding-top:6px}.dateBox b{font-size:20px;display:block;line-height:1}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;margin-top:10px}.cal div{padding:10px 0;border-radius:10px;background:#f2f2f7}.cal div.today{background:#ff3b30;color:#fff;font-weight:700}</style>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Agenda</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-【entity-apple¦canonical_name=Apple】-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif;background:#1c1c1e;color:#fff;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+a{color:#fff;text-decoration:none}
+/* BOVENSTE BALK - zoals op je screenshot */
+.topbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#1c1c1e}
+.topbar .homeBtn{display:flex;align-items:center;gap:6px;background:#2c2c2e;padding:8px 12px;border-radius:20px;font-size:15px}
+.topbar .homeBtn img{width:20px;height:20px;border-radius:5px}
+.topbar .plusBtn{width:38px;height:38px;border-radius:50%;background:#2c2c2e;border:0;color:#fff;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.viewSwitch{margin:0 auto;background:#2c2c2e;border-radius:20px;padding:3px;display:flex;gap:2px}
+.viewSwitch button{border:0;background:transparent;color:#aeaeb2;padding:7px 14px;border-radius:16px;font-size:15px;cursor:pointer}
+.viewSwitch button.active{background:#48484a;color:#fff}
+.searchBtn{width:38px;height:38px;border-radius:50%;background:#2c2c2e;border:0;color:#fff;font-size:18px;cursor:pointer}
+/* MAAND TITEL + VANDAAG */
+.titleRow{display:flex;justify-content:space-between;align-items:center;padding:10px 16px 12px}
+.titleRow h1{font-size:34px;font-weight:700;letter-spacing:-0.5px}
+.titleRow h1 span{font-weight:400;color:#fff}
+.titleRow .navBtns{display:flex;gap:8px;align-items:center}
+.titleRow .navBtns button{border:0;background:#2c2c2e;color:#fff;padding:7px 12px;border-radius:20px;font-size:15px;cursor:pointer}
+.titleRow .navBtns button.today{padding:7px 16px}
+/* DAGEN VAN DE WEEK */
+.weekDays{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:0.5px solid #3a3a3c}
+.weekDays div{text-align:right;padding:0 12px 8px;font-size:15px;color:#aeaeb2}
+/* KALENDER GRID */
+.cal{flex:1;display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:1fr;overflow:auto}
+.day{border-right:0.5px solid #3a3a3c;border-bottom:0.5px solid #3a3a3c;padding:6px 6px 8px;min-height:88px;cursor:pointer;position:relative;background:#1c1c1e}
+.day:nth-child(7n){border-right:0}
+.day.other{opacity:0.35}
+.day.today .dayNum{background:#ff3b30;color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;margin-left:auto}
+.dayNum{text-align:right;font-size:17px;padding-right:4px}
+.dayNum small{font-size:13px;color:#aeaeb2}
+.event{margin-top:4px;padding:3px 6px;border-radius:6px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.event.green{background:#1e4d2e;color:#4cd964}
+.event.blue{background:#1a3a5a;color:#5ac8fa}
+.event.purple{background:#3a1a4a;color:#d67dfa}
+.event.orange{background:#4a2a0a;color:#ff9f0a}
+.event.red{background:#4a1a1a;color:#ff6961}
+.event .time{display:block;font-size:11px;opacity:0.8}
+/* DAG / WEEK VIEW */
+.dayView{flex:1;overflow:auto;padding:0 16px 20px;display:none}
+.dayView.show{display:block}
+.dayView h2{font-size:28px;margin:16px 0 12px}
+.hourRow{display:flex;gap:12px;border-bottom:0.5px solid #3a3a3c;min-height:56px;padding:8px 0}
+.hourRow .h{width:52px;color:#aeaeb2;font-size:13px;text-align:right;flex-shrink:0}
+.hourRow .events{flex:1}
+.dayEvent{padding:8px 10px;border-radius:10px;margin-bottom:6px;font-size:15px}
+.dayEvent small{display:block;opacity:0.8;font-size:13px}
+/* POPUP NIEUWE AFSPRAAK */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50}
+.sheet{display:none;position:fixed;left:12px;right:12px;bottom:12px;background:#2c2c2e;border-radius:20px;padding:16px;z-index:60;max-height:80vh;overflow:auto}
+.sheet.show,.overlay.show{display:block}
+.sheet h3{font-size:20px;margin-bottom:12px}
+.sheet input,.sheet select{width:100%;padding:12px;border-radius:12px;border:0;background:#3a3a3c;color:#fff;font-size:16px;margin-bottom:10px}
+.sheet input::placeholder{color:#8e8e93}
+.sheet .colors{display:flex;gap:10px;margin:8px 0 12px}
+.sheet .colors button{width:36px;height:36px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.sheet .colors button.sel{border-color:#fff}
+.sheet .row{display:flex;gap:8px}
+.sheet .row button{flex:1;border:0;border-radius:12px;padding:13px;font-size:16px;cursor:pointer}
+.sheet .save{background:#007aff;color:#fff}
+.sheet .cancel{background:#48484a;color:#fff}
+.sheet .del{background:#ff3b30;color:#fff;width:100%;margin-top:8px}
+.dayDetail{padding:12px 16px;background:#2c2c2e;border-top:0.5px solid #3a3a3c;max-height:28vh;overflow:auto;display:none}
+.dayDetail.show{display:block}
+.dayDetail h4{font-size:16px;margin-bottom:8px}
+.dayDetail .dEvent{display:flex;gap:10px;padding:8px 0;border-bottom:0.5px solid #3a3a3c;align-items:center}
+.dayDetail .dEvent:last-child{border:0}
+.dayDetail .dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+</style>
 </head>
 <body>
-<div class="nav"><a href="index.html"><img src="home.png"> Home</a><h1>Agenda</h1><span style="width:60px"></span></div>
-<div class="content">
-<div class="card"><h3 id="todayTitle">Vandaag</h3><div class="cal" id="cal"></div></div>
-<div class="card"><h3>Nieuwe afspraak</h3><input id="aTitle" placeholder="Wat ga je doen? Bijv. Voetbal"><input id="aDate" type="date"><input id="aTime" type="time" value="15:00"><button style="width:100%" onclick="addItem()">Toevoegen</button></div>
-<div id="list"></div>
+
+<div class="topbar">
+  <a class="homeBtn" href="index.html"><img src="home.png"> Home</a>
+  <button class="plusBtn" onclick="openSheet()">＋</button>
+  <div class="viewSwitch">
+    <button id="vDag" onclick="setView('dag')">Dag</button>
+    <button id="vWeek" onclick="setView('week')">Week</button>
+    <button id="vMaand" class="active" onclick="setView('maand')">Maand</button>
+    <button id="vJaar" onclick="setView('jaar')">Jaar</button>
+  </div>
+  <button class="searchBtn" onclick="doSearch()">🔍</button>
 </div>
+
+<div class="titleRow">
+  <h1 id="monthTitle"><span>December</span> 2026</h1>
+  <div class="navBtns">
+    <button onclick="changeMonth(-1)">‹</button>
+    <button class="today" onclick="goToday()">Vandaag</button>
+    <button onclick="changeMonth(1)">›</button>
+  </div>
+</div>
+
+<div class="weekDays" id="weekDays"><div>ma</div><div>di</div><div>wo</div><div>do</div><div>vr</div><div>za</div><div>zo</div></div>
+
+<!-- MAAND VIEW -->
+<div class="cal" id="cal"></div>
+
+<!-- DAG / WEEK VIEW -->
+<div class="dayView" id="dayView"></div>
+
+<!-- DAG DETAIL ONDERAAN -->
+<div class="dayDetail" id="dayDetail"></div>
+
+<!-- NIEUWE AFSPRAAK -->
+<div class="overlay" id="overlay" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet">
+  <h3 id="sheetTitle">Nieuwe afspraak</h3>
+  <input id="fTitle" placeholder="Titel, bijv. Voetbal, Verjaardag...">
+  <input id="fDate" type="date">
+  <div class="row">
+    <input id="fTime" type="time" value="15:00">
+    <select id="fColor">
+      <option value="green">🟢 Groen</option>
+      <option value="blue">🔵 Blauw</option>
+      <option value="purple">🟣 Paars</option>
+      <option value="orange">🟠 Oranje</option>
+      <option value="red">🔴 Rood</option>
+    </select>
+  </div>
+  <input id="fNote" placeholder="Notitie (mag leeg)">
+  <div class="row">
+    <button class="cancel" onclick="closeSheet()">Annuleer</button>
+    <button class="save" onclick="saveEvent()">Bewaar</button>
+  </div>
+  <button class="del" id="delBtn" style="display:none" onclick="deleteEvent()">🗑 Verwijder deze afspraak</button>
+</div>
+
 <script>
-function getA(){try{return JSON.parse(localStorage.getItem('os_agenda')||'[]')}catch(e){return[]}}
-function renderCal(){let d=new Date();let y=d.getFullYear(),m=d.getMonth();document.getElementById('todayTitle').textContent=d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'});let days=new Date(y,m+1,0).getDate();let html='';for(let i=1;i<=days;i++){html+=`<div class="${i===d.getDate()?'today':''}">${i}</div>`}document.getElementById('cal').innerHTML=html;document.getElementById('aDate').value=d.toISOString().slice(0,10)}
-function render(){let a=getA();a.sort((x,y)=>x.date.localeCompare(y.date));document.getElementById('list').innerHTML=a.length?a.map((x,i)=>`<div class="card"><div class="item"><div class="dateBox"><small>${x.date.slice(5,7)}/${x.date.slice(8,10)}</small><b>${x.time.slice(0,2)}</b></div><div style="flex:1"><b style="font-size:17px">${x.title}</b><br><small style="color:#8a8a8e">${x.date} om ${x.time}</small></div><button class="light" onclick="del(${i})">Wis</button></div></div>`).join(''):'<div class="card"><p>Nog geen afspraken. Voeg er hierboven eentje toe!</p></div>'}
-function addItem(){let t=document.getElementById('aTitle').value.trim();let d=document.getElementById('aDate').value;let tm=document.getElementById('aTime').value;if(!t||!d){alert('Vul wat en een datum in!');return}let a=getA();a.push({title:t,date:d,time:tm});localStorage.setItem('os_agenda',JSON.stringify(a));document.getElementById('aTitle').value='';render()}
-function del(i){let a=getA();a.splice(i,1);localStorage.setItem('os_agenda',JSON.stringify(a));render()}
-renderCal();render();
-</script></body></html>
+let view='maand';
+let curYear=2026, curMonth=11; // December 2026 zoals je screenshot
+let selectedDate=null, editingId=null;
+let monthNames=['Januari','Februari','Maart','April','Mei','Juni','Juli','Augustus','September','Oktober','November','December'];
+
+// Vaste feestdagen zoals op je screenshot - groen = feestdag, paars = vrije dag
+let holidays=[
+  {date:'2026-12-05',title:'Sinterklaasavond',color:'green'},
+  {date:'2026-12-08',title:'【entity-Quizlet¦canonical_name=Quizlet】 Wereldrecorddag',color:'blue'},
+  {date:'2026-12-24',title:'Kerstavond',color:'green'},
+  {date:'2026-12-25',title:'Eerste Kerstdag',color:'green'},
+  {date:'2026-12-25',title:'Eerste kerstdag',color:'purple'},
+  {date:'2026-12-26',title:'Tweede Kerstdag',color:'green'},
+  {date:'2026-12-26',title:'Tweede kerstdag',color:'purple'},
+  {date:'2026-12-31',title:'Oudejaarsavond',color:'green'},
+  {date:'2027-01-01',title:'Nieuwjaarsdag',color:'purple'},
+  {date:'2026-12-25',title:'Kerst',color:'green'},
+  {date:'2027-01-01',title:'Nieuwjaar',color:'purple'},
+];
+
+function getEvents(){ try{return JSON.parse(localStorage.getItem('os_agenda')||'[]')}catch(e){return[]} }
+function saveEvents(a){ localStorage.setItem('os_agenda',JSON.stringify(a)); }
+function allEvents(){
+  let mine=getEvents().map(e=>({id:e.id||('m'+Math.random()),title:e.title,date:e.date,time:e.time||'',color:e.color||'blue',note:e.note||'',mine:true}));
+  let hol=holidays.map((h,i)=>({id:'h'+i,title:h.title,date:h.date,time:'',color:h.color,mine:false}));
+  return [...hol,...mine];
+}
+function eventsOn(dateStr){ return allEvents().filter(e=>e.date===dateStr).sort((a,b)=>a.time.localeCompare(b.time)); }
+
+function setView(v){
+  view=v;
+  ['dag','week','maand','jaar'].forEach(x=>document.getElementById('v'+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle('active',x===v));
+  render();
+}
+function goToday(){ let d=new Date(); curYear=d.getFullYear(); curMonth=d.getMonth(); selectedDate=d.toISOString().slice(0,10); render(); }
+function changeMonth(d){ curMonth+=d; if(curMonth<0){curMonth=11;curYear--} if(curMonth>11){curMonth=0;curYear++} render(); }
+
+function render(){
+  document.getElementById('monthTitle').innerHTML='<span>'+monthNames[curMonth]+'</span> '+curYear;
+  if(view==='maand') renderMonth();
+  else if(view==='dag') renderDay();
+  else if(view==='week') renderWeek();
+  else renderYear();
+}
+
+function renderMonth(){
+  document.getElementById('cal').style.display='grid';
+  document.getElementById('dayView').classList.remove('show');
+  document.getElementById('weekDays').style.display='grid';
+  let first=new Date(curYear,curMonth,1);
+  // Maandag = 0
+  let startOffset=(first.getDay()+6)%7;
+  let daysInMonth=new Date(curYear,curMonth+1,0).getDate();
+  let prevMonthDays=new Date(curYear,curMonth,0).getDate();
+  let today=new Date(); let todayStr=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+  let html='';
+  // 6 weken = 42 vakjes, net als 【entity-Apple¦canonical_name=Apple】
+  for(let i=0;i<42;i++){
+    let dayNum, dateStr, isOther=false;
+    if(i<startOffset){ dayNum=prevMonthDays-startOffset+1+i; let pm=curMonth-1, py=curYear; if(pm<0){pm=11;py--} dateStr=py+'-'+String(pm+1).padStart(2,'0')+'-'+String(dayNum).padStart(2,'0'); isOther=true; }
+    else if(i<startOffset+daysInMonth){ dayNum=i-startOffset+1; dateStr=curYear+'-'+String(curMonth+1).padStart(2,'0')+'-'+String(dayNum).padStart(2,'0'); }
+    else { dayNum=i-(startOffset+daysInMonth)+1; let nm=curMonth+1, ny=curYear; if(nm>11){nm=0;ny++} dateStr=ny+'-'+String(nm+1).padStart(2,'0')+'-'+String(dayNum).padStart(2,'0'); isOther=true; }
+    let evs=eventsOn(dateStr);
+    let isToday=dateStr===todayStr;
+    // Titel zoals op screenshot: 1 dec, 1 jan etc voor eerste dag van maand
+    let label=dayNum;
+    if(dayNum===1 && !isOther) label='1 '+monthNames[curMonth].slice(0,3).toLowerCase();
+    if(dayNum===1 && isOther){ let mName=monthNames[parseInt(dateStr.split('-')[1])-1]; label='1 '+mName.slice(0,3).toLowerCase(); }
+    html+=`<div class="day ${isOther?'other':''} ${isToday?'today':''}" onclick="clickDay('${dateStr}')">
+      <div class="dayNum ${isToday?'today':''}">${label}</div>
+      ${evs.slice(0,3).map(e=>`<div class="event ${e.color}">${e.title}${e.time?'<span class="time">'+e.time+'</span>':''}</div>`).join('')}
+      ${evs.length>3?`<div style="font-size:11px;color:#8e8e93;margin-top:2px">+ ${evs.length-3} meer</div>`:''}
+    </div>`;
+  }
+  document.getElementById('cal').innerHTML=html;
+  document.getElementById('dayDetail').classList.remove('show');
+}
+
+function clickDay(dateStr){
+  selectedDate=dateStr;
+  let evs=eventsOn(dateStr);
+  let d=new Date(dateStr+'T12:00:00');
+  let label=d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'});
+  let html=`<h4>${label}</h4>`;
+  if(!evs.length) html+=`<p style="color:#8e8e93;font-size:14px">Geen afspraken. Tik op ＋ om er eentje toe te voegen!</p>`;
+  else html+=evs.map(e=>`<div class="dEvent" onclick="${e.mine?`editEvent('${e.id}')`:''}"><span class="dot" style="background:${e.color==='green'?'#4cd964':e.color==='blue'?'#5ac8fa':e.color==='purple'?'#d67dfa':e.color==='orange'?'#ff9f0a':'#ff6961'}"></span><div style="flex:1"><b>${e.title}</b><br><small style="color:#aeaeb2">${e.time||'Hele dag'} ${e.note? '• '+e.note:''}</small></div>${e.mine?'<span style="color:#0a84ff">›</span>':''}</div>`).join('');
+  html+=`<button onclick="openSheet('${dateStr}')" style="width:100%;margin-top:8px;border:0;background:#007aff;color:#fff;padding:10px;border-radius:12px">＋ Afspraak op ${label}</button>`;
+  let dd=document.getElementById('dayDetail'); dd.innerHTML=html; dd.classList.add('show');
+}
+
+function renderDay(){
+  document.getElementById('cal').style.display='none';
+  document.getElementById('weekDays').style.display='none';
+  let dv=document.getElementById('dayView'); dv.classList.add('show');
+  let dateStr=selectedDate || (curYear+'-'+String(curMonth+1).padStart(2,'0')+'-01');
+  let d=new Date(dateStr+'T12:00:00');
+  let evs=eventsOn(dateStr);
+  let html=`<h2>${d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'})}</h2>`;
+  if(!evs.length) html+=`<p style="color:#8e8e93">Geen afspraken vandaag. Tik op ＋!</p>`;
+  for(let h=8;h<=20;h++){
+    let hevs=evs.filter(e=>parseInt(e.time||'0')===h);
+    html+=`<div class="hourRow"><div class="h">${h}:00</div><div class="events">${hevs.map(e=>`<div class="dayEvent ${e.color}" onclick="${e.mine?`editEvent('${e.id}')`:''}">${e.title}<small>${e.time||'Hele dag'}</small></div>`).join('') || ''}</div></div>`;
+  }
+  // Hele-dag events bovenaan
+  let allDay=evs.filter(e=>!e.time);
+  if(allDay.length) html=`<h2>${d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'})}</h2>`+allDay.map(e=>`<div class="dayEvent ${e.color}">${e.title}<small>Hele dag</small></div>`).join('')+html.split('</h2>')[1];
+  dv.innerHTML=html;
+}
+
+function renderWeek(){
+  document.getElementById('cal').style.display='none';
+  document.getElementById('weekDays').style.display='grid';
+  let dv=document.getElementById('dayView'); dv.classList.add('show');
+  // Week van de 1e van de maand
+  let start=new Date(curYear,curMonth,1);
+  start.setDate(start.getDate()-((start.getDay()+6)%7));
+  let html=`<h2>Week van ${start.toLocaleDateString('nl-NL',{day:'numeric',month:'long'})}</h2>`;
+  for(let i=0;i<7;i++){
+    let d=new Date(start); d.setDate(start.getDate()+i);
+    let ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    let evs=eventsOn(ds);
+    html+=`<div style="padding:10px 0;border-bottom:0.5px solid #3a3a3c"><b>${d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric'})}</b><br>${evs.length?evs.map(e=>`<div class="dayEvent ${e.color}" style="margin-top:6px">${e.title}<small>${e.time||'Hele dag'}</small></div>`).join(''):'<span style="color:#8e8e93;font-size:14px">Niks</span>'}</div>`;
+  }
+  dv.innerHTML=html;
+}
+
+function renderYear(){
+  document.getElementById('cal').style.display='none';
+  document.getElementById('weekDays').style.display='none';
+  let dv=document.getElementById('dayView'); dv.classList.add('show');
+  let html=`<h2>${curYear}</h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">`;
+  for(let m=0;m<12;m++){
+    let cnt=0;
+    for(let dd=1;dd<=new Date(curYear,m+1,0).getDate();dd++){
+      let ds=curYear+'-'+String(m+1).padStart(2,'0')+'-'+String(dd).padStart(2,'0');
+      cnt+=eventsOn(ds).length;
+    }
+    html+=`<div onclick="curMonth=${m};setView('maand')" style="background:#2c2c2e;padding:14px;border-radius:14px;cursor:pointer"><b>${monthNames[m]}</b><br><small style="color:#aeaeb2">${cnt} afspraken</small></div>`;
+  }
+  html+=`</div>`;
+  dv.innerHTML=html;
+}
+
+function openSheet(dateStr){
+  editingId=null;
+  document.getElementById('sheetTitle').textContent='Nieuwe afspraak';
+  document.getElementById('delBtn').style.display='none';
+  document.getElementById('fTitle').value='';
+  document.getElementById('fNote').value='';
+  document.getElementById('fDate').value=dateStr || (curYear+'-'+String(curMonth+1).padStart(2,'0')+'-'+String(new Date().getDate()).padStart(2,'0'));
+  document.getElementById('fTime').value='15:00';
+  document.getElementById('overlay').classList.add('show');
+  document.getElementById('sheet').classList.add('show');
+}
+function closeSheet(){ document.getElementById('overlay').classList.remove('show'); document.getElementById('sheet').classList.remove('show'); }
+function editEvent(id){
+  let ev=getEvents().find(e=>e.id===id); if(!ev) return;
+  editingId=id;
+  document.getElementById('sheetTitle').textContent='Bewerk afspraak';
+  document.getElementById('fTitle').value=ev.title;
+  document.getElementById('fDate').value=ev.date;
+  document.getElementById('fTime').value=ev.time||'15:00';
+  document.getElementById('fColor').value=ev.color||'blue';
+  document.getElementById('fNote').value=ev.note||'';
+  document.getElementById('delBtn').style.display='block';
+  document.getElementById('overlay').classList.add('show');
+  document.getElementById('sheet').classList.add('show');
+}
+function saveEvent(){
+  let t=document.getElementById('fTitle').value.trim();
+  let d=document.getElementById('fDate').value;
+  if(!t||!d){ alert('Vul een titel en datum in!'); return; }
+  let a=getEvents();
+  let obj={id:editingId||('m'+Date.now()),title:t,date:d,time:document.getElementById('fTime').value,color:document.getElementById('fColor').value,note:document.getElementById('fNote').value.trim()};
+  if(editingId){ let i=a.findIndex(e=>e.id===editingId); a[i]=obj; } else a.push(obj);
+  saveEvents(a); closeSheet(); render();
+  if(selectedDate) clickDay(selectedDate);
+}
+function deleteEvent(){
+  if(!confirm('Verwijderen?')) return;
+  let a=getEvents().filter(e=>e.id!==editingId); saveEvents(a); closeSheet(); render();
+}
+function doSearch(){
+  let q=prompt('Zoek een afspraak:'); if(!q) return;
+  let found=allEvents().filter(e=>e.title.toLowerCase().includes(q.toLowerCase()));
+  if(!found.length) alert('Niks gevonden voor "'+q+'"');
+  else alert(found.map(e=>e.date+' - '+e.title).join('\n'));
+}
+
+// Start op December 2026 zoals je screenshot
+render();
+</script>
+</body>
+</html>
