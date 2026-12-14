@@ -3,138 +3,199 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Notities</title>
-<script>(function(){var t=localStorage.getItem('os_thema')||'licht';document.documentElement.setAttribute('data-thema',t)})();</script>
+<title>Notities - JimOS</title>
+<script>(function(){var t=localStorage.getItem('os_thema')||'donker';document.documentElement.setAttribute('data-thema',t)})();</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-:root[data-thema="licht"]{--bg:#fff;--bar:#f2f2f7;--side:#f2f2f7;--txt:#000;--sub:#8e8e93;--line:#d1d1d6;--sel:#ffcc00;--selTxt:#000;--input:#e3e3e8;--card:#fff}
-:root[data-thema="donker"]{--bg:#1c1c1e;--bar:#2c2c2e;--side:#1c1c1e;--txt:#fff;--sub:#aeaeb2;--line:#3a3a3c;--sel:#ffcc00;--selTxt:#000;--input:#3a3a3c;--card:#2c2c2e}
-body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:var(--bg);color:var(--txt);height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-.topbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bar);border-bottom:0.5px solid var(--line)}
-.topbar a{color:var(--txt);text-decoration:none;background:var(--card);padding:8px 12px;border-radius:20px;font-size:15px;display:flex;gap:6px;align-items:center}
-.topbar a img{width:20px;height:20px;border-radius:5px}
-.topbar .titel{font-size:17px;font-weight:700}
-.topbar .titel small{display:block;font-weight:400;color:var(--sub);font-size:13px}
-.topbar .tools{margin:0 auto;display:flex;gap:6px;background:var(--input);border-radius:20px;padding:4px}
-.topbar .tools button{border:0;background:transparent;color:var(--txt);padding:6px 10px;border-radius:14px;font-size:16px;cursor:pointer}
-.topbar .tools button.actief{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.2)}
-.topbar .zoek{flex:1;max-width:320px;display:flex;align-items:center;gap:6px;background:var(--input);border-radius:10px;padding:8px 10px}
-.topbar .zoek input{border:0;outline:none;background:transparent;color:var(--txt);font-size:15px;width:100%}
-.topbar .zoek input::placeholder{color:var(--sub)}
-.topbar .newBtn{width:38px;height:38px;border-radius:50%;background:var(--input);border:0;color:var(--txt);font-size:20px;cursor:pointer}
-.main{flex:1;display:flex;min-height:0}
-.sidebar{width:320px;max-width:38vw;background:var(--side);border-right:0.5px solid var(--line);overflow:auto;padding:10px}
-.noteItem{padding:12px 14px;border-radius:12px;cursor:pointer;margin-bottom:4px}
-.noteItem.actief{background:var(--sel);color:var(--selTxt)}
-.noteItem b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.noteItem .prev{font-size:14px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.noteItem.actief .prev{color:#555}
-.noteItem .date{font-size:13px;color:var(--sub);margin-right:6px}
-.noteItem.actief .date{color:#333}
-.editor{flex:1;display:flex;flex-direction:column;min-width:0;padding:0 20px 16px}
-.editor .datum{text-align:center;color:var(--sub);font-size:13px;padding:12px 0 8px}
-.editor textarea{flex:1;border:0;outline:none;background:transparent;color:var(--txt);font-size:17px;line-height:1.6;resize:none;font-family:inherit;width:100%}
+:root[data-thema="licht"]{--bg:#fff;--side:#f2f2f7;--txt:#000;--sub:#8e8e93;--line:#d1d1d6;--actief:#e5e5ea;--geel:#ffcc00;--zoek:#e3e3e8}
+:root[data-thema="donker"]{--bg:#1c1c1e;--side:#1c1c1e;--txt:#fff;--sub:#8e8e93;--line:#3a3a3c;--actief:#ffcc00;--geel:#ffcc00;--zoek:#2c2c2e}
+body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:var(--bg);color:var(--txt);height:100vh;height:100dvh;display:flex;overflow:hidden}
+/* LINKS */
+.sidebar{width:300px;background:var(--side);border-right:0.5px solid var(--line);display:flex;flex-direction:column;flex-shrink:0}
+.sideTop{display:flex;align-items:center;gap:10px;padding:12px 12px 8px}
+.sideTop .ico{width:36px;height:36px;border-radius:10px;background:var(--geel);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.sideTop b{font-size:17px;display:block;line-height:1.1}
+.sideTop small{color:var(--sub);font-size:13px}
+.sideTop .home{margin-left:auto;background:var(--zoek);border:0;color:var(--txt);padding:7px 12px;border-radius:16px;font-size:13px;cursor:pointer}
+.sideTop .nieuw{width:36px;height:36px;border-radius:50%;background:var(--zoek);border:0;color:var(--txt);font-size:18px;cursor:pointer;flex-shrink:0}
+.zoek{margin:4px 12px 10px;background:var(--zoek);border-radius:10px;padding:8px 12px;display:flex;gap:6px;align-items:center}
+.zoek input{flex:1;border:0;outline:none;background:transparent;color:var(--txt);font-size:15px}
+.zoek input::placeholder{color:var(--sub)}
+.lijst{flex:1;overflow:auto;padding:0 6px 10px}
+.item{padding:12px 10px;border-radius:10px;cursor:pointer;border-bottom:0.5px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item.actief{background:var(--actief)}
+:root[data-thema="donker"] .item.actief{background:#ffcc00;color:#000}
+:root[data-thema="donker"] .item.actief small{color:rgba(0,0,0,.6)}
+.item b{font-size:16px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item small{color:var(--sub);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;margin-top:2px}
+.item small .datum{color:var(--sub);margin-right:6px}
+/* RECHTS */
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.mainTop{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:0.5px solid var(--line)}
+.mainTop .links{display:flex;gap:8px;align-items:center}
+.mainTop .links button{border:0;background:var(--zoek);color:var(--txt);width:34px;height:34px;border-radius:50%;font-size:16px;cursor:pointer}
+.mainTop .midden{display:flex;gap:4px;background:var(--zoek);border-radius:16px;padding:3px}
+.mainTop .midden button{border:0;background:transparent;color:var(--txt);padding:6px 10px;border-radius:12px;font-size:14px;cursor:pointer}
+.mainTop .midden button.actief{background:var(--bg);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.mainTop .rechts{display:flex;gap:8px;align-items:center}
+.mainTop .rechts .zoek2{display:flex;align-items:center;gap:6px;background:var(--zoek);border-radius:14px;padding:7px 12px}
+.mainTop .rechts .zoek2 input{border:0;outline:none;background:transparent;color:var(--txt);font-size:14px;width:110px}
+.datum{text-align:center;color:var(--sub);font-size:13px;padding:10px 0 4px}
+.editor{flex:1;overflow:auto;padding:6px 28px 20px}
+.editor textarea{width:100%;height:100%;min-height:400px;border:0;outline:none;background:transparent;color:var(--txt);font-size:17px;line-height:1.6;resize:none;font-family:inherit}
 .editor textarea::placeholder{color:var(--sub)}
-.editor .titelInput{border:0;outline:none;background:transparent;color:var(--txt);font-size:24px;font-weight:700;width:100%;font-family:inherit;margin-top:4px}
-.bottomBar{display:flex;gap:8px;align-items:center;padding:10px 14px;border-top:0.5px solid var(--line);background:var(--bar)}
-.bottomBar button{border:0;background:var(--input);color:var(--txt);padding:9px 12px;border-radius:10px;font-size:14px;cursor:pointer}
-.bottomBar .danger{background:#ff3b30;color:#fff;margin-left:auto}
-.leeg{text-align:center;color:var(--sub);padding:60px 20px}
+/* ONDERAAN: ALLEEN VERWIJDER */
+.onderaan{padding:12px 0 16px;display:flex;justify-content:center;border-top:0.5px solid var(--line)}
+.onderaan button{border:0;background:transparent;color:#ff3b30;font-size:15px;cursor:pointer;padding:8px 18px;border-radius:16px;display:flex;gap:8px;align-items:center}
+.onderaan button:disabled{opacity:.35}
+.leeg{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--sub);text-align:center;padding:20px;line-height:1.6}
 .leeg b{color:var(--txt);font-size:20px}
-@media(max-width:700px){ .sidebar{width:150px} .topbar .tools{display:none} }
+.leeg button{margin-top:14px;border:0;background:#ffcc00;color:#000;padding:12px 20px;border-radius:14px;font-size:15px;font-weight:600;cursor:pointer}
+@media(max-width:700px){.sidebar{width:170px}.mainTop .midden{display:none}.mainTop .rechts .zoek2{display:none}}
 </style>
 </head>
 <body>
-<div class="topbar">
-  <a href="index.html"><img src="home.png"> Home</a>
-  <div class="titel">Notities<small id="aantal">0 notities</small></div>
-  <div class="tools">
-    <button onclick="zetStijl('vet')" id="btnVet"><b>Aa</b></button>
-    <button onclick="zetStijl('lijst')" title="Lijstje">≡</button>
-    <button onclick="zetStijl('vink')" title="Afvinklijst">☑</button>
-    <button onclick="zetStijl('kop')" title="Kop">H</button>
+<!-- LINKS: LIJST -->
+<div class="sidebar">
+  <div class="sideTop">
+    <div class="ico">📝</div>
+    <div style="flex:1"><b>Notities</b><small id="aantalTxt">0 notities</small></div>
+    <button class="home" onclick="location.href='index.html'">⌂ Home</button>
+    <button class="nieuw" onclick="nieuweNotitie()" title="Nieuwe notitie">✎</button>
   </div>
-  <div class="zoek">🔍 <input id="zoekInput" placeholder="Zoek" oninput="renderLijst()"></div>
-  <button class="newBtn" onclick="nieuweNotitie()">✎</button>
+  <div class="zoek">🔍 <input id="zoekLinks" placeholder="Zoek in notities" oninput="render()"></div>
+  <div class="lijst" id="lijst"></div>
 </div>
+
+<!-- RECHTS: EDITOR -->
 <div class="main">
-  <div class="sidebar" id="lijst"></div>
-  <div class="editor">
-    <div class="datum" id="datumLabel"></div>
-    <input class="titelInput" id="titelInput" placeholder="Titel" oninput="opslaan()">
-    <textarea id="tekstInput" placeholder="Begin met typen..." oninput="opslaan()"></textarea>
+  <div class="mainTop">
+    <div class="links"><button onclick="nieuweNotitie()" title="Nieuwe notitie">✎</button></div>
+    <div class="midden">
+      <button id="btnNormaal" class="actief" onclick="zetStijl('normaal')">Aa</button>
+      <button id="btnVet" onclick="maakVet()">B</button>
+      <button onclick="voegLijstToe()">☰ Lijst</button>
+    </div>
+    <div class="rechts">
+      <div class="zoek2">🔍 <input placeholder="Zoek" oninput="document.getElementById('zoekLinks').value=this.value;render()"></div>
+    </div>
+  </div>
+  <div class="datum" id="datumTxt"></div>
+  <div class="editor" id="editorWrap">
+    <textarea id="editor" placeholder="Begin hier met typen..." oninput="opslaan()"></textarea>
+  </div>
+  <!-- ONDERAAN: ALLEEN VERWIJDER, GEEN ANDERE KNOPJES -->
+  <div class="onderaan">
+    <button id="verwijderBtn" onclick="verwijderHuidige()">🗑️ Verwijder notitie</button>
   </div>
 </div>
-<div class="bottomBar">
-  <button onclick="zetStijl('vet')">𝐁 Vet</button>
-  <button onclick="zetStijl('lijst')">• Lijstje</button>
-  <button onclick="zetStijl('vink')">☐ Afvinklijst</button>
-  <button onclick="deelNotitie()">↗ Deel</button>
-  <button class="danger" onclick="verwijderNotitie()">🗑 Verwijder</button>
-</div>
+
 <script>
-let notities=[]; let actiefId=null;
-try{ notities=JSON.parse(localStorage.getItem('os_notities')||'[]'); }catch(e){notities=[]}
-if(!notities.length){
-  // Eerste keer: jouw echte notities uit je foto als voorbeeld
-  notities=[
-    {id:'1',titel:'LEUK',tekst:'https://www.tinytronics.nl/nl/development-boards/microcontroller-boards/met-wi-fi/waveshare-esp32-s3-met-1.28-inch-rond-ips-display-met-touchscreen-en-imu',datum:'12 december 2026, 15:37'},
-    {id:'2',titel:'Ronja de roversdochter',tekst:'Dit is mijn top 3 Mattis Tore Arvidq',datum:'vrijdag'},
-    {id:'3',titel:'Verlanglijst',tekst:'【entity-Logitech¦canonical_name=Logitech】 bluetooth toetsenbord',datum:'24-11-2026'},
-    {id:'4',titel:'Geschiedenis',tekst:'Leerdoelen: Je kunt enkele...',datum:'24-11-2026'}
-  ];
-  bewaar();
-}
+let notities=[];
+let actiefId=null;
+try{ let s=JSON.parse(localStorage.getItem('os_notities')||'null'); if(Array.isArray(s)) notities=s; }catch(e){}
 function bewaar(){ localStorage.setItem('os_notities',JSON.stringify(notities)); }
-function renderLijst(){
-  let q=(document.getElementById('zoekInput').value||'').toLowerCase();
-  let lijst=document.getElementById('lijst');
-  document.getElementById('aantal').textContent=notities.length+' notities';
-  let gefilterd=notities.filter(n=>(n.titel+n.tekst).toLowerCase().includes(q));
-  if(!gefilterd.length){ lijst.innerHTML='<div class="leeg"><b>Geen notities</b><br>Tik rechtsboven op ✎ voor een nieuwe!</div>'; return; }
-  lijst.innerHTML=gefilterd.map(n=>{
-    let prev=n.tekst.split('\n')[0].slice(0,40);
-    return `<div class="noteItem ${n.id===actiefId?'actief':''}" onclick="openNotitie('${n.id}')"><b>${n.titel||'Nieuwe notitie'}</b><div class="prev"><span class="date">${n.datum||''}</span>${prev}</div></div>`;
-  }).join('');
+function datumLabel(ts){
+  let d=new Date(ts); let nu=new Date();
+  let dag=d.toLocaleDateString('nl-NL',{weekday:'long'});
+  if(d.toDateString()===nu.toDateString()) dag='vandaag';
+  let gisteren=new Date(); gisteren.setDate(gisteren.getDate()-1);
+  if(d.toDateString()===gisteren.toDateString()) dag='gisteren';
+  return dag+' • '+d.toLocaleDateString('nl-NL',{day:'numeric',month:'numeric',year:'numeric'});
 }
-function openNotitie(id){
-  actiefId=id; let n=notities.find(x=>x.id===id); if(!n) return;
-  document.getElementById('titelInput').value=n.titel;
-  document.getElementById('tekstInput').value=n.tekst;
-  document.getElementById('datumLabel').textContent=n.datum||'';
-  renderLijst();
+function korteDatum(ts){
+  let d=new Date(ts); let nu=new Date();
+  if(d.toDateString()===nu.toDateString()) return 'vandaag';
+  let gisteren=new Date(); gisteren.setDate(gisteren.getDate()-1);
+  if(d.toDateString()===gisteren.toDateString()) return 'gisteren';
+  return d.toLocaleDateString('nl-NL',{day:'2-digit',month:'2-digit',year:'numeric'});
+}
+function titelVan(tekst){
+  let eerste=(tekst||'').split('\n').find(function(l){return l.trim()!==''})||'Nieuwe notitie';
+  return eerste.slice(0,40);
+}
+function previewVan(tekst){
+  let regels=(tekst||'').split('\n').filter(function(l){return l.trim()!==''});
+  if(regels.length<=1) return 'Geen extra tekst';
+  return regels.slice(1).join(' ').slice(0,50);
+}
+function render(){
+  let q=(document.getElementById('zoekLinks').value||'').toLowerCase();
+  let arr=notities.filter(function(n){ return (n.tekst||'').toLowerCase().indexOf(q)!==-1; });
+  // Nieuwste bovenaan, zoals op je foto
+  arr.sort(function(a,b){return b.datum-a.datum});
+  document.getElementById('aantalTxt').textContent=notities.length+' notitie'+(notities.length===1?'':'s');
+  let lijst=document.getElementById('lijst');
+  if(!arr.length){
+    lijst.innerHTML='<div style="text-align:center;color:var(--sub);padding:30px 10px;line-height:1.6">Nog geen notities.<br>Tik rechtsboven op ✎ om er eentje te maken.</div>';
+  } else {
+    lijst.innerHTML=arr.map(function(n){
+      return '<div class="item '+(n.id===actiefId?'actief':'')+'" onclick="openNotitie(\''+n.id+'\')"><b>'+titelVan(n.tekst).replace(/</g,'&lt;')+'</b><small><span class="datum">'+korteDatum(n.datum)+'</span> '+previewVan(n.tekst).replace(/</g,'&lt;')+'</small></div>';
+    }).join('');
+  }
+  let huidig=notities.find(function(n){return n.id===actiefId});
+  let editor=document.getElementById('editor');
+  if(!huidig){
+    editor.value=''; editor.placeholder='Kies links een notitie, of tik op ✎ voor een nieuwe.';
+    document.getElementById('datumTxt').textContent='';
+    document.getElementById('verwijderBtn').disabled=true;
+  } else {
+    if(document.activeElement!==editor) editor.value=huidig.tekst||'';
+    let d=new Date(huidig.datum);
+    document.getElementById('datumTxt').textContent=d.toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'})+', '+d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+    document.getElementById('verwijderBtn').disabled=false;
+  }
 }
 function nieuweNotitie(){
-  let d=new Date(); let label=d.toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'})+', '+d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
-  let n={id:'n'+Date.now(),titel:'',tekst:'',datum:label};
-  notities.unshift(n); bewaar(); actiefId=n.id; renderLijst(); openNotitie(n.id);
-  document.getElementById('titelInput').focus();
+  let n={id:'n'+Date.now(),tekst:'',datum:Date.now()};
+  notities.unshift(n); actiefId=n.id; bewaar(); render();
+  setTimeout(function(){ document.getElementById('editor').focus(); },50);
 }
+function openNotitie(id){ actiefId=id; render(); }
 function opslaan(){
-  let n=notities.find(x=>x.id===actiefId); if(!n) return;
-  n.titel=document.getElementById('titelInput').value;
-  n.tekst=document.getElementById('tekstInput').value;
-  bewaar(); renderLijst();
+  let huidig=notities.find(function(n){return n.id===actiefId});
+  if(!huidig) return;
+  huidig.tekst=document.getElementById('editor').value;
+  huidig.datum=Date.now();
+  bewaar();
+  // Lijst links bijwerken zonder dat je cursor verspringt
+  let q=(document.getElementById('zoekLinks').value||'').toLowerCase();
+  let arr=notities.filter(function(n){ return (n.tekst||'').toLowerCase().indexOf(q)!==-1; });
+  arr.sort(function(a,b){return b.datum-a.datum});
+  document.getElementById('lijst').innerHTML=arr.map(function(n){
+    return '<div class="item '+(n.id===actiefId?'actief':'')+'" onclick="openNotitie(\''+n.id+'\')"><b>'+titelVan(n.tekst).replace(/</g,'&lt;')+'</b><small><span class="datum">'+korteDatum(n.datum)+'</span> '+previewVan(n.tekst).replace(/</g,'&lt;')+'</small></div>';
+  }).join('');
+  document.getElementById('aantalTxt').textContent=notities.length+' notitie'+(notities.length===1?'':'s');
 }
-function verwijderNotitie(){
-  if(!actiefId) return; if(!confirm('Deze notitie verwijderen?')) return;
-  notities=notities.filter(x=>x.id!==actiefId); bewaar();
+function verwijderHuidige(){
+  if(!actiefId) return;
+  if(!confirm('Deze notitie verwijderen?')) return;
+  notities=notities.filter(function(n){return n.id!==actiefId});
   actiefId=notities.length?notities[0].id:null;
-  if(actiefId) openNotitie(actiefId); else { document.getElementById('titelInput').value=''; document.getElementById('tekstInput').value=''; renderLijst(); }
+  bewaar(); render();
 }
-function zetStijl(type){
-  let ta=document.getElementById('tekstInput'); let s=ta.selectionStart, e=ta.selectionEnd; let txt=ta.value;
-  let toevoegen = type==='vet' ? '**' : type==='lijst' ? '• ' : type==='vink' ? '☐ ' : type==='kop' ? '# ' : '';
-  if(s===e){ ta.value=txt.slice(0,s)+toevoegen+txt.slice(s); ta.focus(); ta.selectionStart=ta.selectionEnd=s+toevoegen.length; }
-  else { ta.value=txt.slice(0,s)+toevoegen+txt.slice(s,e)+toevoegen+txt.slice(e); }
-  opslaan(); ta.focus();
+function zetStijl(s){
+  document.getElementById('btnNormaal').classList.add('actief');
+  document.getElementById('btnVet').classList.remove('actief');
+  document.getElementById('editor').style.fontWeight='400';
+  document.getElementById('editor').style.fontSize='17px';
 }
-function deelNotitie(){
-  let n=notities.find(x=>x.id===actiefId); if(!n) return;
-  let t=(n.titel+'\n'+n.tekst).trim();
-  if(navigator.share){ navigator.share({title:n.titel,text:t}); } else { navigator.clipboard.writeText(t); alert('Gekopieerd! Je kan hem nu plakken waar je wil.'); }
+function maakVet(){
+  let e=document.getElementById('editor');
+  let isVet=e.style.fontWeight==='700';
+  e.style.fontWeight=isVet?'400':'700';
+  document.getElementById('btnVet').classList.toggle('actief',!isVet);
 }
-if(notities.length){ actiefId=notities[0].id; openNotitie(actiefId); } else renderLijst();
+function voegLijstToe(){
+  let e=document.getElementById('editor');
+  let start=e.selectionStart||0;
+  let tekst=e.value;
+  e.value=tekst.slice(0,start)+'\n• '+tekst.slice(start);
+  e.focus(); opslaan();
+}
+if(notities.length) actiefId=notities[0].id;
+render();
 </script>
 </body>
 </html>
