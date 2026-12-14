@@ -4,136 +4,44 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="mobile-web-app-capable" content="yes">
 <title>Foto's - JimOS</title>
-<script>(function(){var t=localStorage.getItem('os_thema')||'donker';document.documentElement.setAttribute('data-thema',t)})();</script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-:root[data-thema="licht"]{--bg:#fff;--side:#f2f2f7;--txt:#000;--sub:#8e8e93;--line:#d1d1d6;--card:#f2f2f7;--actief:#e5e5ea}
-:root[data-thema="donker"]{--bg:#1c1c1e;--side:#1c1c1e;--txt:#fff;--sub:#8e8e93;--line:#3a3a3c;--card:#2c2c2e;--actief:#3a3a3c}
-body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:var(--bg);color:var(--txt);height:100vh;height:100dvh;display:flex;overflow:hidden;padding-top:env(safe-area-inset-top)}
-.sidebar{width:260px;background:var(--side);border-right:0.5px solid var(--line);display:flex;flex-direction:column;padding:14px 10px;flex-shrink:0;overflow:auto}
-.sidebar a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:var(--txt);text-decoration:none;font-size:15px;cursor:pointer}
-.sidebar a.actief{background:var(--actief);font-weight:600}
-.sidebar h3{font-size:13px;color:var(--sub);font-weight:600;margin:18px 10px 6px}
-.main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
-.mainTop{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;gap:10px}
-.mainTop h1{font-size:26px;font-weight:800}
-.mainTop .rechts a{border:0;background:var(--card);color:var(--txt);padding:8px 14px;border-radius:20px;font-size:14px;text-decoration:none}
-.debug{background:#ffcc00;color:#000;font-size:13px;padding:10px 12px;border-radius:10px;margin:0 20px 10px;line-height:1.5}
-.grid{flex:1;overflow:auto;padding:0 20px 20px}
-.grid .fotos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.foto{aspect-ratio:4/3;border-radius:10px;overflow:hidden;position:relative;cursor:pointer;background:var(--card)}
-.foto img{width:100%;height:100%;object-fit:cover;display:block}
-.leeg{text-align:center;color:var(--sub);padding:60px 20px;line-height:1.7}
-.leeg b{color:var(--txt);font-size:20px}
-.leeg button{margin-top:14px;border:0;background:#007aff;color:#fff;padding:12px 20px;border-radius:14px;font-size:15px;cursor:pointer}
-.viewer{display:none;position:fixed;inset:0;background:#000;z-index:50;flex-direction:column;color:#fff;padding-top:env(safe-area-inset-top)}
-.viewer.show{display:flex}
-.viewer .vTop{display:flex;justify-content:space-between;align-items:center;padding:12px 16px}
-.viewer .vTop button{border:0;background:#2c2c2e;color:#fff;padding:8px 14px;border-radius:20px;font-size:14px;cursor:pointer}
-.viewer .vMid{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:0 12px}
-.viewer .vMid img{max-width:100%;max-height:100%;border-radius:12px}
-.viewer .vBottom{background:#1c1c1e;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.viewer .vBottom button{border:0;background:#2c2c2e;color:#fff;padding:10px 14px;border-radius:20px;font-size:14px;cursor:pointer}
-.viewer .vBottom button.rood{background:#ff3b30}
-.viewer .vBottom button.blauw{background:#007aff}
-@media(max-width:700px){.sidebar{width:160px}.grid .fotos{grid-template-columns:repeat(2,1fr)}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,Arial,sans-serif;background:#1c1c1e;color:#fff;height:100vh;height:100dvh;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;padding:14px 16px}
+.top a{background:#333;color:#fff;text-decoration:none;padding:8px 14px;border-radius:20px}
+.debug{background:#ffcc00;color:#000;padding:10px;margin:0 16px 10px;border-radius:10px;text-align:center;font-size:14px}
+.grid{flex:1;overflow:auto;padding:0 16px 20px}
+.fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.foto{aspect-ratio:1/1;border-radius:8px;overflow:hidden;cursor:pointer;background:#333}
+.foto img{width:100%;height:100%;object-fit:cover}
+.groot{position:fixed;inset:0;background:#000;z-index:99;display:none;flex-direction:column}
+.groot.show{display:flex}
+.groot .boven{display:flex;justify-content:space-between;padding:12px}
+.groot .boven button{border:0;background:#333;color:#fff;padding:8px 14px;border-radius:20px}
+.groot .midden{flex:1;display:flex;align-items:center;justify-content:center;padding:12px}
+.groot .midden img{max-width:100%;max-height:100%;border-radius:12px}
+.groot .onder{display:flex;gap:8px;justify-content:center;padding:14px}
+.groot .onder button{border:0;background:#333;color:#fff;padding:12px 16px;border-radius:20px}
+.groot .onder button.rood{background:#ff3b30}
+.groot .onder button.blauw{background:#007aff}
 </style>
 </head>
 <body>
-<div class="sidebar">
-  <a href="index.html">⌂ Home</a>
-  <a class="actief"><span>🖼️</span>Bibliotheek</a>
-  <a href="camera.html" style="background:#007aff;color:#fff;font-weight:600"><span>📷</span>Ga naar Camera</a>
-</div>
-<div class="main">
-  <div class="mainTop"><h1>Bibliotheek</h1><div class="rechts"><a href="camera.html">＋ Camera</a></div></div>
-  <div class="debug" id="debugTxt">Even kijken hoeveel foto's er zijn...</div>
-  <div class="grid"><div class="fotos" id="fotosGrid"></div></div>
-</div>
-<div class="viewer" id="viewer">
-  <div class="vTop"><button onclick="sluitViewer()">‹ Alle foto's</button><span id="viewerDatum" style="color:#8e8e93;font-size:14px"></span><button onclick="sluitViewer()">Gereed</button></div>
-  <div class="vMid" id="viewerMid"></div>
-  <div class="vBottom">
-    <button class="blauw" onclick="deelFoto()">↗️ Deel / AirDrop</button>
-    <button onclick="zetAlsAchtergrond()">🖼️ Als achtergrond</button>
-    <button class="rood" onclick="verwijderFoto()">🗑️ Verwijder</button>
-  </div>
-</div>
+<div class="top"><a href="index.html">⌂ Home</a><b id="titel">Foto's</b><a href="camera.html?v=2">📷 Camera</a></div>
+<div class="debug" id="debugTxt">Even kijken...</div>
+<div class="grid"><div class="fotos" id="fotosGrid"></div></div>
+<div class="groot" id="groot"><div class="boven"><button onclick="sluitGroot()">‹ Terug</button><button onclick="sluitGroot()">Gereed</button></div><div class="midden" id="grootMidden"></div><div class="onder"><button class="blauw" onclick="deelFoto()">↗️ Deel / AirDrop</button><button class="rood" onclick="verwijderFoto()">🗑️ Verwijder</button></div></div>
 <script>
-let fotos=[], huidig=-1;
-function openDB(){
-  return new Promise(function(resolve,reject){
-    var req=indexedDB.open('JimOS',1);
-    req.onupgradeneeded=function(){ var db=req.result; if(!db.objectStoreNames.contains('fotos')) db.createObjectStore('fotos',{keyPath:'id', autoIncrement:true}); };
-    req.onsuccess=function(){ resolve(req.result); };
-    req.onerror=function(){ reject(req.error); };
-  });
-}
-async function laad(){
-  try{
-    var db=await openDB();
-    fotos=await new Promise(function(resolve){
-      var req=db.transaction('fotos').objectStore('fotos').getAll();
-      req.onsuccess=function(){ resolve(req.result||[]); };
-      req.onerror=function(){ resolve([]); };
-    });
-    fotos.sort(function(a,b){return (b.datum||0)-(a.datum||0)});
-    // Maak een linkje per foto zodat we hem kunnen laten zien
-    fotos.forEach(function(f){ if(f.blob && !f.url) f.url=URL.createObjectURL(f.blob); });
-    document.getElementById('debugTxt').innerHTML='Gevonden in de grote kast: <b>'+fotos.length+' foto\'s</b>.<br>Staat er 0? Maak dan eerst 1 nieuwe foto in de nieuwe Camera - oude foto\'s uit het kleine laatje zijn helaas weg.';
-    render();
-  }catch(e){
-    document.getElementById('debugTxt').textContent='Fout bij laden: '+e.message+' - Probeer Safari opnieuw te starten.';
-  }
-}
-function render(){
-  var grid=document.getElementById('fotosGrid');
-  if(!fotos.length){
-    grid.innerHTML='<div class="leeg" style="grid-column:1/-1"><b>Nog niks hier!</b><br>Ga naar Camera, maak een foto,<br>en hij staat hier meteen.<br><button onclick="location.href=\'camera.html\'">📷 Open Camera</button></div>';
-    return;
-  }
-  grid.innerHTML=fotos.map(function(f,i){
-    return '<div class="foto" onclick="openViewer('+i+')"><img src="'+f.url+'"></div>';
-  }).join('');
-}
-function openViewer(i){
-  huidig=i; var f=fotos[i]; if(!f) return;
-  var d=new Date(f.datum||Date.now());
-  document.getElementById('viewerDatum').textContent=d.toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'});
-  document.getElementById('viewerMid').innerHTML='<img src="'+f.url+'">';
-  document.getElementById('viewer').classList.add('show');
-}
-function sluitViewer(){ document.getElementById('viewer').classList.remove('show'); }
-async function verwijderFoto(){
-  if(!confirm('Deze foto verwijderen?')) return;
-  var f=fotos[huidig]; if(!f) return;
-  var db=await openDB();
-  await new Promise(function(res){ var req=db.transaction('fotos','readwrite').objectStore('fotos').delete(f.id); req.onsuccess=function(){res()}; req.onerror=function(){res()}; });
-  sluitViewer(); laad();
-}
-async function zetAlsAchtergrond(){
-  var f=fotos[huidig]; if(!f) return;
-  // Achtergrond moet wel in het kleine laatje, want index.html leest die daar - dus klein maken
-  var img=new Image(); img.src=f.url;
-  img.onload=function(){
-    var c=document.createElement('canvas'); var s=Math.min(1,800/img.width); c.width=img.width*s; c.height=img.height*s;
-    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    localStorage.setItem('os_achtergrond', c.toDataURL('image/jpeg',0.6));
-    alert('Opgeslagen als achtergrond!');
-  };
-}
-async function deelFoto(){
-  var f=fotos[huidig]; if(!f) return;
-  try{
-    var file=new File([f.blob], 'jimos-foto.jpg', {type:'image/jpeg'});
-    if(navigator.canShare && navigator.canShare({files:[file]})){
-      await navigator.share({files:[file], title:'Foto uit JimOS'});
-    } else { alert('Delen werkt niet in deze browser.'); }
-  }catch(e){ if(e.name!=='AbortError') alert('Delen ging niet: '+e.message); }
-}
+let fotos=[],huidig=-1;
+fetch('jimos-info.json').then(function(r){return r.json()}).then(function(d){document.getElementById('titel').textContent="Foto's van "+d.naam}).catch(function(){});
+function openDB(){return new Promise(function(res,rej){let req=indexedDB.open('JimOS',1);req.onupgradeneeded=function(){let db=req.result;if(!db.objectStoreNames.contains('fotos'))db.createObjectStore('fotos',{keyPath:'id',autoIncrement:true})};req.onsuccess=function(){res(req.result)};req.onerror=function(){rej(req.error)}})}
+async function laad(){try{let db=await openDB();let arr=await new Promise(function(r){let q=db.transaction('fotos').objectStore('fotos').getAll();q.onsuccess=function(){r(q.result||[])};q.onerror=function(){r([])}});fotos=arr.sort(function(a,b){return b.datum-a.datum});fotos.forEach(function(f){if(f.blob&&!f.url)f.url=URL.createObjectURL(f.blob)});document.getElementById('debugTxt').textContent='Gevonden in de grote kast: '+fotos.length+' foto\'s.';render();}catch(e){document.getElementById('debugTxt').textContent='Fout: '+e.message;}}
+function render(){let g=document.getElementById('fotosGrid');if(!fotos.length){g.innerHTML='<div style="grid-column:1/-1;text-align:center;color:#8e8e93;padding:40px">Nog niks hier!<br>Ga naar Camera en maak een foto.</div>';return;}g.innerHTML=fotos.map(function(f,i){return '<div class="foto" onclick="openGroot('+i+')"><img src="'+f.url+'"></div>'}).join('');}
+function openGroot(i){huidig=i;document.getElementById('grootMidden').innerHTML='<img src="'+fotos[i].url+'">';document.getElementById('groot').classList.add('show');}
+function sluitGroot(){document.getElementById('groot').classList.remove('show');}
+async function verwijderFoto(){if(!confirm('Verwijderen?'))return;let f=fotos[huidig];let db=await openDB();await new Promise(function(r){let q=db.transaction('fotos','readwrite').objectStore('fotos').delete(f.id);q.onsuccess=function(){r()};q.onerror=function(){r()}});sluitGroot();laad();}
+async function deelFoto(){let f=fotos[huidig];try{let file=new File([f.blob],'jimos-foto.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file]});}catch(e){if(e.name!=='AbortError')alert('Delen ging niet: '+e.message);}}
 laad();
 </script>
 </body>
