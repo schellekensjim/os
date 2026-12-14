@@ -1,30 +1,209 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Instellingen - JimOS</title>
+<script>(function(){var t=localStorage.getItem('os_thema')||'licht';document.documentElement.setAttribute('data-thema',t)})();</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root[data-thema="licht"]{--bg:#f2f2f7;--card:#fff;--txt:#000;--sub:#8e8e93;--line:#d1d1d6;--blauw:#007aff;--input:#e3e3e8}
+:root[data-thema="donker"]{--bg:#000;--card:#1c1c1e;--txt:#fff;--sub:#8e8e93;--line:#3a3a3c;--blauw:#0a84ff;--input:#3a3a3c}
+body{font-family:-【entity-apple¦canonical_name=Apple】-system,BlinkMacSystemFont,Arial,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;min-height:100dvh;padding-bottom:30px}
+a{color:var(--txt);text-decoration:none}
+.top{display:flex;align-items:center;gap:12px;padding:14px 16px;position:sticky;top:0;background:var(--bg);z-index:10}
+.top a{background:var(--card);padding:8px 14px;border-radius:20px;font-size:14px}
+.top h1{font-size:28px;font-weight:800}
+.zoek{margin:0 16px 14px;background:var(--card);border-radius:12px;padding:10px 14px;display:flex;gap:8px;align-items:center}
+.zoek input{flex:1;border:0;outline:none;background:transparent;color:var(--txt);font-size:16px}
+.zoek input::placeholder{color:var(--sub)}
+
+/* JIMOS ACCOUNT - bovenaan, zoals bij 【entity-Apple¦canonical_name=Apple】 */
+.account{background:var(--card);margin:0 16px 18px;border-radius:14px;padding:14px;display:flex;gap:14px;align-items:center;cursor:pointer}
+.account .foto{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#FC3C44,#ff9f0a);display:flex;align-items:center;justify-content:center;font-size:30px;color:#fff;flex-shrink:0}
+.account b{font-size:20px;display:block}
+.account span{color:var(--sub);font-size:14px}
+.account .pijl{margin-left:auto;color:var(--sub);font-size:22px}
+
+.groep{margin:0 16px 18px}
+.groep h2{font-size:13px;color:var(--sub);font-weight:400;text-transform:uppercase;margin:0 10px 8px}
+.kaart{background:var(--card);border-radius:14px;overflow:hidden}
+.rij{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
+.rij + .rij{border-top:0.5px solid var(--line)}
+.rij .ico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;color:#fff;flex-shrink:0}
+.rij .tekst{flex:1;min-width:0}
+.rij .tekst b{font-size:16px;font-weight:500;display:block}
+.rij .tekst small{color:var(--sub);font-size:13px}
+.rij .waarde{color:var(--sub);font-size:15px;max-width:45%;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rij .pijl{color:var(--sub);font-size:18px}
+.rij .switch{width:52px;height:32px;border-radius:20px;background:#34c759;position:relative;flex-shrink:0;cursor:pointer;border:0}
+.rij .switch::after{content:'';position:absolute;top:2px;right:2px;width:28px;height:28px;background:#fff;border-radius:50%;box-shadow:0 2px 5px rgba(0,0,0,.3)}
+.rij .switch.uit{background:#e9e9ea}
+.rij .switch.uit::after{right:auto;left:2px}
+:root[data-thema="donker"] .rij .switch.uit{background:#3a3a3c}
+.uitleg{font-size:13px;color:var(--sub);margin:6px 16px 18px;line-height:1.5;padding:0 10px}
+
+.themaKeuze{display:flex;gap:10px;padding:12px 14px}
+.themaKeuze button{flex:1;border:0;border-radius:12px;padding:14px;font-size:15px;cursor:pointer}
+.themaKeuze button.licht{background:#f2f2f7;color:#000;border:2px solid #007aff}
+.themaKeuze button.donker{background:#1c1c1e;color:#fff;border:2px solid #333}
+.themaKeuze button.niet-actief{border-color:transparent;opacity:.6}
+input[type=range]{width:100%;accent-color:var(--blauw)}
+select{border:0;background:var(--input);color:var(--txt);padding:8px 10px;border-radius:10px;font-size:15px}
+.achtergrondRij{display:flex;gap:10px;padding:12px 14px;overflow:auto}
+.achtergrondRij .bg{width:80px;height:110px;border-radius:12px;flex-shrink:0;cursor:pointer;border:3px solid transparent}
+.achtergrondRij .bg.actief{border-color:#007aff}
+.achtergrondRij .bg.licht{background:linear-gradient(180deg,#7dd3fc,#a5f3fc)}
+.achtergrondRij .bg.donker{background:linear-gradient(180deg,#0f172a,#312e81)}
+.achtergrondRij .bg.blauw{background:linear-gradient(180deg,#007aff,#5ac8fa)}
+.achtergrondRij .bg.roze{background:linear-gradient(180deg,#ff2d55,#ff9f0a)}
+.achtergrondRij .bg.groen{background:linear-gradient(180deg,#34c759,#a5f3fc)}
+.achtergrondRij .bg.paars{background:linear-gradient(180deg,#af52de,#007aff)}
+.btn{width:calc(100% - 32px);margin:0 16px 10px;border:0;background:#ff3b30;color:#fff;padding:14px;border-radius:14px;font-size:16px;font-weight:600;cursor:pointer}
+.btn.blauw{background:var(--blauw)}
+.versie{text-align:center;color:var(--sub);font-size:13px;margin-top:20px;line-height:1.6}
+@media(min-width:700px){.top,.zoek,.account,.groep,.uitleg{max-width:700px;margin-left:auto;margin-right:auto}.btn{max-width:668px;display:block;margin-left:auto;margin-right:auto}}
+</style>
+</head>
+<body>
+<div class="top"><a href="index.html">⌂ Home</a><h1>Instellingen</h1></div>
+<div class="zoek">🔍 <input placeholder="Zoek in Instellingen" oninput="zoekInstelling(this.value)"></div>
+
+<!-- JIMOS ACCOUNT -->
+<div class="account" onclick="bewerkAccount()">
+  <div class="foto" id="accountFoto">🎵</div>
+  <div><b id="accountNaam">Jim</b><span>JimOS Account • iCloud, Media & meer</span></div>
+  <span class="pijl">›</span>
+</div>
+
+<div class="groep"><h2>Verbinding</h2><div class="kaart">
+  <div class="rij" onclick="toggleSwitch(this.querySelector('.switch'),'wifi')"><span class="ico" style="background:#007aff">📶</span><div class="tekst"><b>Wifi</b><small id="wifiTxt">Zig-go5812228</small></div><button class="switch" id="sw-wifi"></button></div>
+  <div class="rij" onclick="toggleSwitch(this.querySelector('.switch'),'bluetooth')"><span class="ico" style="background:#007aff">🔵</span><div class="tekst"><b>Bluetooth</b><small id="btTxt">Aan</small></div><button class="switch" id="sw-bluetooth"></button></div>
+  <div class="rij" onclick="alert('Vliegtuigmodus is een grapje in JimOS - er is geen echt vliegtuig!')"><span class="ico" style="background:#ff9f0a">✈️</span><div class="tekst"><b>Vliegtuigmodus</b></div><button class="switch uit" onclick="event.stopPropagation();this.classList.toggle('uit')"></button></div>
+  <div class="rij" onclick="alert('AirDrop staat aan voor iedereen in de buurt.')"><span class="ico" style="background:#5ac8fa">📡</span><div class="tekst"><b>AirDrop</b></div><span class="waarde">Iedereen</span><span class="pijl">›</span></div>
+</div></div>
+
+<div class="groep"><h2>Uiterlijk</h2><div class="kaart">
+  <div class="rij"><span class="ico" style="background:#000">🌙</span><div class="tekst"><b>Weergave</b><small>Het hele systeem volgt dit thema</small></div></div>
+  <div class="themaKeuze">
+    <button class="licht" id="btnLicht" onclick="zetThema('licht')">☀️ Licht</button>
+    <button class="donker" id="btnDonker" onclick="zetThema('donker')">🌙 Donker</button>
+  </div>
+  <div class="rij"><span class="ico" style="background:#af52de">🖼️</span><div class="tekst"><b>Achtergrond</b><small>Kies een kleur, of een foto uit Foto's</small></div></div>
+  <div class="achtergrondRij" id="bgRij">
+    <div class="bg licht" onclick="zetBg('licht',this)" title="Licht"></div>
+    <div class="bg donker" onclick="zetBg('donker',this)" title="Donker"></div>
+    <div class="bg blauw" onclick="zetBg('blauw',this)" title="Blauw"></div>
+    <div class="bg roze" onclick="zetBg('roze',this)" title="Roze"></div>
+    <div class="bg groen" onclick="zetBg('groen',this)" title="Groen"></div>
+    <div class="bg paars" onclick="zetBg('paars',this)" title="Paars"></div>
+  </div>
+  <div class="rij"><span class="ico" style="background:#34c759">🔆</span><div class="tekst"><b>Helderheid</b></div></div>
+  <div style="padding:0 14px 14px"><input type="range" min="20" max="100" value="85" oninput="document.body.style.filter='brightness('+(this.value/100+0.2)+')'"></div>
+</div></div>
+
+<div class="groep"><h2>JimOS</h2><div class="kaart">
+  <div class="rij" onclick="alert('JimOS 1.0 - Gemaakt voor Jim!')"><span class="ico" style="background:#8e8e93">ℹ️</span><div class="tekst"><b>Over JimOS</b></div><span class="waarde">JimOS 1.0</span><span class="pijl">›</span></div>
+  <div class="rij" onclick="alert('Je iPad is up-to-date! JimOS zoekt zelf naar updates.')"><span class="ico" style="background:#007aff">⬇️</span><div class="tekst"><b>Software-update</b></div><span class="waarde">Up-to-date</span><span class="pijl">›</span></div>
+  <div class="rij" onclick="alert('Opslag: je hebt nog heel veel ruimte!')"><span class="ico" style="background:#ff9f0a">💾</span><div class="tekst"><b>Opslag</b></div><span class="waarde">Veel ruimte</span><span class="pijl">›</span></div>
+  <div class="rij" onclick="alert('Batterij: 100% - JimOS is zuinig!')"><span class="ico" style="background:#34c759">🔋</span><div class="tekst"><b>Batterij</b></div><span class="waarde">100%</span><span class="pijl">›</span></div>
+</div></div>
+
+<div class="groep"><h2>Geluid & Toegankelijkheid</h2><div class="kaart">
+  <div class="rij"><span class="ico" style="background:#ff3b30">🔊</span><div class="tekst"><b>Geluid</b></div></div>
+  <div style="padding:0 14px 14px"><input type="range" min="0" max="100" value="60"></div>
+  <div class="rij" onclick="toggleSwitch(this.querySelector('.switch'),'stil')"><span class="ico" style="background:#ff9f0a">🔔</span><div class="tekst"><b>Beltoon aan</b></div><button class="switch" id="sw-stil"></button></div>
+  <div class="rij" onclick="alert('Grotere tekst staat aan in alle apps van JimOS.')"><span class="ico" style="background:#007aff">Aa</span><div class="tekst"><b>Grotere tekst</b></div><span class="waarde">Aan</span><span class="pijl">›</span></div>
+  <div class="rij" onclick="toggleSwitch(this.querySelector('.switch'),'beweging')"><span class="ico" style="background:#af52de">♿</span><div class="tekst"><b>Verminder beweging</b><small>Minder animaties</small></div><button class="switch uit" id="sw-beweging"></button></div>
+</div></div>
+
+<div class="groep"><h2>Apps</h2><div class="kaart" id="appsLijst">
+  <div class="rij" onclick="location.href='muziek.html'"><span class="ico" style="background:#FC3C44">🎵</span><div class="tekst"><b>JimOS Music</b><small>Geen reclame, geen abonnement</small></div><span class="pijl">›</span></div>
+  <div class="rij" onclick="location.href='fotos.html'"><span class="ico" style="background:#ff9f0a">🖼️</span><div class="tekst"><b>Foto's</b></div><span class="pijl">›</span></div>
+  <div class="rij" onclick="location.href='camera.html'"><span class="ico" style="background:#8e8e93">📷</span><div class="tekst"><b>Camera</b></div><span class="pijl">›</span></div>
+  <div class="rij" onclick="location.href='agenda.html'"><span class="ico" style="background:#ff3b30">📅</span><div class="tekst"><b>Agenda</b></div><span class="pijl">›</span></div>
+  <div class="rij" onclick="location.href='herinneringen.html'"><span class="ico" style="background:#ff9f0a">✓</span><div class="tekst"><b>Herinneringen</b></div><span class="pijl">›</span></div>
+  <div class="rij" onclick="location.href='contacten.html'"><span class="ico" style="background:#34c759">👤</span><div class="tekst"><b>Contacten</b></div><span class="pijl">›</span></div>
+  <div class="rij" onclick="location.href='boeken.html'"><span class="ico" style="background:#ff9f0a">📚</span><div class="tekst"><b>Boeken</b></div><span class="pijl">›</span></div>
+  <div class="rij" onclick="location.href='notities.html'"><span class="ico" style="background:#ffcc00">📝</span><div class="tekst"><b>Notities</b></div><span class="pijl">›</span></div>
+  <div class="rij" onclick="location.href='freeform.html'"><span class="ico" style="background:#007aff">✏️</span><div class="tekst"><b>Freeform</b></div><span class="pijl">›</span></div>
+  <div class="rij" onclick="location.href='games.html'"><span class="ico" style="background:#ff3b30">🎮</span><div class="tekst"><b>Games</b></div><span class="pijl">›</span></div>
+</div></div>
+
+<div class="groep"><h2>Privacy & Veiligheid</h2><div class="kaart">
+  <div class="rij" onclick="alert('JimOS deelt niks met anderen. Alles blijft op deze iPad.')"><span class="ico" style="background:#007aff">🔒</span><div class="tekst"><b>Privacy</b><small>Alles blijft op deze iPad</small></div><span class="pijl">›</span></div>
+  <div class="rij" onclick="alert('Face ID / Touch ID staat uit - dit is JimOS, geen iPadOS.')"><span class="ico" style="background:#34c759">👆</span><div class="tekst"><b>Face ID & toegangscode</b></div><span class="waarde">Uit</span><span class="pijl">›</span></div>
+  <div class="rij" onclick="alert('Schermtijd: je hebt vandaag al super goed je best gedaan!')"><span class="ico" style="background:#af52de">⏱️</span><div class="tekst"><b>Schermtijd</b></div><span class="pijl">›</span></div>
+</div></div>
+<p class="uitleg">Tip: als je in een app op Licht / Donker klikt, verandert het hele systeem - ook het thuisscherm, Muziek, Herinneringen en alle andere apps.</p>
+
+<button class="btn blauw" onclick="zetAllesTerug()">Alle instellingen terugzetten</button>
+<button class="btn" onclick="if(confirm('Echt alles wissen? Alleen doen als je opnieuw wil beginnen!')){localStorage.clear();alert('Alles gewist! Herlaad de pagina.');location.reload()}">Wis alles van JimOS</button>
+
+<div class="versie">JimOS 1.0 • Gemaakt voor Jim<br>JimOS Account • JimOS Music<br>Geen 【entity-Apple Account¦canonical_name=Apple】, geen 【entity-Apple Music¦canonical_name=Apple】</div>
+
 <script>
-(function(){ var t=localStorage.getItem('os_thema')||'licht'; document.documentElement.setAttribute('data-thema',t); })();
-function kiesThema(t){
+function updateThemaKnoppen(){
+  let t=document.documentElement.getAttribute('data-thema')||'licht';
+  document.getElementById('btnLicht').classList.toggle('niet-actief',t!=='licht');
+  document.getElementById('btnDonker').classList.toggle('niet-actief',t!=='donker');
+}
+function zetThema(t){
   localStorage.setItem('os_thema',t);
   document.documentElement.setAttribute('data-thema',t);
-  document.querySelectorAll('.themaBtn').forEach(b=>b.classList.remove('actief'));
-  document.getElementById('thema-'+t).classList.add('actief');
+  updateThemaKnoppen();
 }
+function zetBg(kleur,el){
+  document.querySelectorAll('#bgRij .bg').forEach(function(b){b.classList.remove('actief')});
+  if(el) el.classList.add('actief');
+  let map={licht:'linear-gradient(180deg,#7dd3fc,#a5f3fc)',donker:'linear-gradient(180deg,#0f172a,#312e81)',blauw:'linear-gradient(180deg,#007aff,#5ac8fa)',roze:'linear-gradient(180deg,#ff2d55,#ff9f0a)',groen:'linear-gradient(180deg,#34c759,#a5f3fc)',paars:'linear-gradient(180deg,#af52de,#007aff)'};
+  localStorage.setItem('os_achtergrond_kleur',kleur);
+  localStorage.setItem('os_achtergrond',map[kleur]);
+  localStorage.removeItem('os_achtergrond_foto');
+  alert('Achtergrond opgeslagen! Ga naar Home om hem te zien.');
+}
+function toggleSwitch(btn,naam){
+  if(!btn) return;
+  btn.classList.toggle('uit');
+  let aan=!btn.classList.contains('uit');
+  localStorage.setItem('os_'+naam,aan?'aan':'uit');
+  if(naam==='wifi') document.getElementById('wifiTxt').textContent=aan?'Zig-go5812228':'Uit';
+  if(naam==='bluetooth') document.getElementById('btTxt').textContent=aan?'Aan':'Uit';
+}
+function bewerkAccount(){
+  let naam=prompt('Hoe heet jouw JimOS Account?','Jim');
+  if(!naam) return;
+  naam=naam.trim();
+  localStorage.setItem('os_account_naam',naam);
+  document.getElementById('accountNaam').textContent=naam;
+  let emoji=prompt('Welke emoji wil je als foto? Bijv. 🎵 of 😎','🎵')||'🎵';
+  localStorage.setItem('os_account_emoji',emoji);
+  document.getElementById('accountFoto').textContent=emoji;
+  alert('Opgeslagen! Jouw account heet nu: JimOS Account ('+naam+')');
+}
+function zoekInstelling(q){
+  q=q.toLowerCase();
+  document.querySelectorAll('.groep .rij, .account').forEach(function(r){
+    if(!q){ r.style.display=''; return; }
+    r.style.display=r.textContent.toLowerCase().indexOf(q)!==-1?'':'none';
+  });
+}
+function zetAllesTerug(){
+  if(!confirm('Thema en achtergrond terug naar normaal?')) return;
+  localStorage.setItem('os_thema','licht');
+  document.documentElement.setAttribute('data-thema','licht');
+  updateThemaKnoppen();
+  alert('Teruggezet naar Licht!');
+}
+// Laden
+(function(){
+  let naam=localStorage.getItem('os_account_naam')||'Jim';
+  document.getElementById('accountNaam').textContent=naam;
+  document.getElementById('accountFoto').textContent=localStorage.getItem('os_account_emoji')||'🎵';
+  updateThemaKnoppen();
+  let bg=localStorage.getItem('os_achtergrond_kleur');
+  if(bg){ document.querySelectorAll('#bgRij .bg').forEach(function(b){ if(b.classList.contains(bg)) b.classList.add('actief'); }); }
+})();
 </script>
-<style>
-:root[data-thema="licht"]{--bg:#f2f2f7;--card:#fff;--txt:#000;--sub:#8e8e93}
-:root[data-thema="donker"]{--bg:#000;--card:#1c1c1e;--txt:#fff;--sub:#aeaeb2}
-body{background:var(--bg);color:var(--txt)}
-.themaBox{background:var(--card);border-radius:14px;padding:6px;display:flex;gap:6px}
-.themaBtn{flex:1;border:0;border-radius:10px;padding:12px;font-size:16px;background:transparent;color:var(--txt);cursor:pointer}
-.themaBtn.actief{background:#007aff;color:#fff}
-</style>
-
-<!-- PLAK DIT IN JE INSTELLINGEN, BOVENAAN DE LIJST -->
-<div style="padding:16px">
-  <h2 style="font-size:22px;margin:0 0 10px">Weergave</h2>
-  <div class="themaBox">
-    <button class="themaBtn" id="thema-licht" onclick="kiesThema('licht')">☀ Licht</button>
-    <button class="themaBtn" id="thema-donker" onclick="kiesThema('donker')">🌙 Donker</button>
-  </div>
-  <p style="color:var(--sub);font-size:13px;margin-top:8px">Dit geldt voor het hele systeem: Home, Notities, Agenda, Boeken, alles.</p>
-</div>
-<script>
-document.getElementById('thema-'+(localStorage.getItem('os_thema')||'licht')).classList.add('actief');
-</script>
+</body>
+</html>
