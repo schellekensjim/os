@@ -3,53 +3,59 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Freeform</title>
+<title>Freeform - JimOS</title>
 <script>(function(){var t=localStorage.getItem('os_thema')||'donker';document.documentElement.setAttribute('data-thema',t)})();</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root[data-thema="licht"]{--bar:#f2f2f7;--pill:#e3e3e8;--txt:#000;--board:#fff;--dot:#d1d1d6;--card:#fff}
 :root[data-thema="donker"]{--bar:#2c2c2e;--pill:#3a3a3c;--txt:#fff;--board:#2b2b2e;--dot:#4a4a4e;--card:#3a3a3c}
 body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:var(--board);color:var(--txt);height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
-/* BOVENBALK - zoals op je foto */
+/* BOVENBALK - ZONDER stoplichten, ZONDER deelknop */
 .topbar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bar)}
-.dots{display:flex;gap:7px}
-.dots span{width:14px;height:14px;border-radius:50%;display:block}
-.dots .r{background:#ff5f57}.dots .y{background:#febc2e}.dots .g{background:#28c840}
 .sideBtn{width:38px;height:38px;border-radius:50%;background:var(--pill);border:0;color:var(--txt);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .backBtn{display:flex;align-items:center;gap:6px;background:var(--pill);border:0;color:var(--txt);padding:8px 12px 8px 6px;border-radius:20px;font-size:17px;cursor:pointer}
-.backBtn input{border:0;outline:none;background:transparent;color:var(--txt);font-size:17px;font-weight:600;width:110px}
+.backBtn input{border:0;outline:none;background:transparent;color:var(--txt);font-size:17px;font-weight:600;width:120px}
 .toolPill{margin:0 auto;display:flex;align-items:center;gap:2px;background:var(--pill);border-radius:22px;padding:4px}
 .toolPill button{border:0;background:transparent;color:var(--txt);width:40px;height:34px;border-radius:14px;font-size:19px;cursor:pointer}
 .toolPill button.actief{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.3)}
-.toolPill .sep{width:1px;height:22px;background:#8884}
 .topRight{display:flex;gap:8px}
 .topRight button{width:38px;height:38px;border-radius:50%;background:var(--pill);border:0;color:var(--txt);font-size:18px;cursor:pointer}
-/* KLEUREN + DIKTE */
-.optBar{display:none;align-items:center;gap:8px;padding:8px 12px;background:var(--bar);flex-wrap:wrap}
-.optBar.show{display:flex}
-.optBar .kleur{width:30px;height:30px;border-radius:50%;border:2px solid #fff3;cursor:pointer}
-.optBar .kleur.actief{outline:3px solid #007aff}
-.optBar input[type=range]{width:120px}
-.optBar button{border:0;background:var(--pill);color:var(--txt);padding:8px 12px;border-radius:12px;font-size:14px;cursor:pointer}
-/* BORD MET PUNTJES - zoals op je foto */
+/* BORD */
 .boardWrap{flex:1;position:relative;overflow:hidden;background:var(--board);background-image:radial-gradient(var(--dot) 1.5px, transparent 1.5px);background-size:28px 28px;touch-action:none}
 #canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
-.sticky{position:absolute;width:170px;min-height:140px;background:#ffcc00;color:#000;border-radius:4px;padding:10px;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:move}
+.sticky{position:absolute;width:170px;min-height:140px;background:#ffcc00;color:#000;border-radius:4px;padding:10px;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:move;z-index:2}
 .sticky textarea{width:100%;height:100px;border:0;outline:none;background:transparent;font-size:15px;font-family:inherit;resize:none}
 .sticky button{border:0;background:rgba(0,0,0,.15);padding:4px 8px;border-radius:8px;cursor:pointer;float:right}
-.textBox{position:absolute;min-width:120px;padding:8px 10px;border:1px dashed #007aff;border-radius:8px;background:rgba(255,255,255,.1);outline:none;font-size:18px;cursor:text}
-.shapeEl{position:absolute;border:3px solid #007aff;cursor:move}
+.textBox{position:absolute;min-width:120px;padding:8px 10px;border:1px dashed #007aff;border-radius:8px;background:rgba(255,255,255,.1);outline:none;font-size:18px;cursor:text;z-index:2}
+.shapeEl{position:absolute;border:3px solid #007aff;cursor:move;z-index:2}
 .shapeEl.cirkel{border-radius:50%}
-.shapeEl.pijl{border:0}
-/* ONDERBALK - zoals op je foto */
-.bottomBar{position:absolute;left:12px;bottom:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none}
+/* ONDERBALK */
+.bottomBar{position:absolute;left:12px;bottom:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
 .zoomPill{display:flex;align-items:center;gap:4px;background:var(--pill);border-radius:20px;padding:4px;pointer-events:auto}
 .zoomPill button{border:0;background:transparent;color:var(--txt);width:38px;height:34px;border-radius:14px;font-size:20px;cursor:pointer}
 .zoomPill span{font-size:16px;font-weight:600;min-width:56px;text-align:center}
 .zoomPill .ster{border-left:1px solid #8884;padding-left:4px}
 .rightPill{display:flex;gap:4px;background:var(--pill);border-radius:20px;padding:4px;pointer-events:auto}
 .rightPill button{border:0;background:transparent;color:var(--txt);width:40px;height:34px;border-radius:14px;font-size:18px;cursor:pointer}
-/* PIXEL ART - je Kleurboek, in Freeform */
+/* PEN-BALKJE MIDDENONDER - zoals op je foto */
+#penDock{display:none;position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:var(--pill);border-radius:22px;padding:5px 6px;gap:4px;align-items:center;pointer-events:auto;box-shadow:0 6px 20px rgba(0,0,0,.35);z-index:10}
+#penDock.show{display:flex}
+#penDock button{border:0;background:transparent;color:var(--txt);height:38px;border-radius:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:2px;padding:0 8px}
+#penDock button.actief{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+#penDock .penBtn{font-size:22px}
+#penDock .kleurDot{width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:#fff;display:block}
+#penDock .sep{width:1px;height:24px;background:#8884}
+/* Kleur + pen-soort popup boven het balkje */
+.penPop{display:none;position:absolute;left:50%;bottom:64px;transform:translateX(-50%);background:var(--card);border-radius:18px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:11;pointer-events:auto;min-width:260px}
+.penPop.show{display:block}
+.penPop h4{font-size:13px;color:#8e8e93;margin:0 0 8px}
+.penPop .rij{display:flex;gap:8px;flex-wrap:wrap}
+.penPop .kleur{width:34px;height:34px;border-radius:50%;border:2px solid #fff3;cursor:pointer}
+.penPop .kleur.actief{outline:3px solid #007aff}
+.penPop .soort{border:0;background:var(--pill);color:var(--txt);padding:9px 10px;border-radius:12px;font-size:14px;cursor:pointer}
+.penPop .soort.actief{background:#007aff;color:#fff}
+.penPop input[type=range]{width:100%;margin-top:10px}
+/* PIXEL ART */
 .pixelOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50}
 .pixelSheet{display:none;position:fixed;left:12px;right:12px;bottom:12px;top:60px;background:var(--card);border-radius:20px;z-index:51;padding:14px;overflow:auto}
 .pixelSheet.show,.pixelOverlay.show{display:block}
@@ -69,44 +75,59 @@ body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:va
 </style>
 </head>
 <body>
-<!-- BOVENBALK -->
 <div class="topbar">
-  <div class="dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
-  <button class="sideBtn" onclick="alert('Zijbalk: hier komen later al je borden!')" title="Alle borden">▤</button>
+  <button class="sideBtn" onclick="alert('Zijbalk: hier komen later al je borden van JimOS!')">▤</button>
   <button class="backBtn" onclick="window.location='index.html'">‹ <input id="bordNaam" value="Naamloos" onclick="event.stopPropagation()" onchange="localStorage.setItem('freeform_naam',this.value)"></button>
   <div class="toolPill">
     <button id="tool-vuil" onclick="wisAlles()" title="Wis alles">🗑</button>
-    <button id="tool-pen" class="actief" onclick="setTool('pen')" title="Pen">✎</button>
+    <button id="tool-pen" class="actief" onclick="setTool('pen')" title="Tekenen">✎</button>
     <button id="tool-tekst" onclick="setTool('tekst')" title="Tekst">A</button>
     <button id="tool-vorm" onclick="setTool('vorm')" title="Vormen">◇</button>
     <button id="tool-sticky" onclick="setTool('sticky')" title="Plakbriefje">▭</button>
     <button id="tool-tabel" onclick="voegTabelToe()" title="Tabel">⊞</button>
-    <button id="tool-foto" onclick="document.getElementById('fotoInput').click()" title="Foto / Bestand">📎</button>
+    <button id="tool-foto" onclick="document.getElementById('fotoInput').click()" title="Foto">📎</button>
     <input type="file" id="fotoInput" accept="image/*" style="display:none" onchange="voegFoto(event)">
   </div>
   <div class="topRight">
-    <button onclick="deelBord()" title="Deel">↗</button>
+    <!-- GEEN deelknop meer! Alleen tekenen -->
     <button onclick="setTool('pen')" title="Tekenen">✎</button>
   </div>
 </div>
-<!-- KLEUR / DIKTE / VORMEN -->
-<div class="optBar show" id="optBar">
-  <div id="kleuren" style="display:flex;gap:6px"></div>
-  <label style="font-size:13px;color:#8e8e93">Dikte</label>
-  <input type="range" id="dikte" min="2" max="24" value="5" oninput="penDikte=this.value">
-  <span id="vormKeuze" style="display:none;gap:6px">
-    <button onclick="vormType='rect'">▭ Rechthoek</button>
-    <button onclick="vormType='cirkel'">◯ Cirkel</button>
-    <button onclick="vormType='pijl'">→ Pijl</button>
-    <button onclick="vormType='lijn'">— Lijn</button>
-  </span>
-  <button onclick="ongedaan()" style="margin-left:auto">↩ Ongedaan</button>
-  <button onclick="bewaarBord()">💾 Bewaar</button>
-</div>
-<!-- BORD -->
+
 <div class="boardWrap" id="boardWrap">
   <canvas id="canvas"></canvas>
   <div id="lagen"></div>
+
+  <!-- PEN-BALKJE MIDDENONDER -->
+  <div id="penDock">
+    <button id="dockSelect" onclick="setDockTool('select')" title="Selecteren">▭</button>
+    <div class="sep"></div>
+    <button id="dockPen" class="actief penBtn" onclick="togglePenPop()" title="Pen kiezen">✎ <span style="font-size:12px">˅</span></button>
+    <button onclick="setDockTool('gum')" id="dockGum" title="Gum">⌫</button>
+    <div class="sep"></div>
+    <button onclick="togglePenPop()" title="Kleur kiezen"><span class="kleurDot" id="dockKleurDot"></span></button>
+  </div>
+
+  <!-- POPUP VOOR PEN + KLEUR -->
+  <div class="penPop" id="penPop">
+    <h4>PEN</h4>
+    <div class="rij">
+      <button class="soort actief" onclick="kiesPenSoort('pen',this)">✎ Pen</button>
+      <button class="soort" onclick="kiesPenSoort('marker',this)">🖊 Marker</button>
+      <button class="soort" onclick="kiesPenSoort('highlighter',this)">🖍 Markeerstift</button>
+    </div>
+    <h4 style="margin-top:12px">KLEUR</h4>
+    <div class="rij" id="penKleuren"></div>
+    <h4 style="margin-top:12px">DIKTE</h4>
+    <input type="range" id="dikte" min="2" max="28" value="5" oninput="penDikte=this.value;document.getElementById('dikteLabel').textContent=this.value+'px'">
+    <div style="text-align:right;font-size:12px;color:#8e8e93"><span id="dikteLabel">5px</span></div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button onclick="sluitPenPop()" style="flex:1;border:0;background:var(--pill);color:var(--txt);padding:10px;border-radius:12px">Sluit</button>
+      <button onclick="ongedaan();sluitPenPop()" style="flex:1;border:0;background:var(--pill);color:var(--txt);padding:10px;border-radius:12px">↩ Ongedaan</button>
+      <button onclick="bewaarBord();sluitPenPop()" style="flex:1;border:0;background:#007aff;color:#fff;padding:10px;border-radius:12px">💾 Bewaar</button>
+    </div>
+  </div>
+
   <div class="bottomBar">
     <div class="zoomPill">
       <button onclick="zoom(-0.2)">−</button>
@@ -115,17 +136,16 @@ body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:va
       <button class="ster" onclick="openPixel()" title="Pixel Art / Kleurboek">⭐</button>
     </div>
     <div class="rightPill">
-      <button onclick="alert('Samenwerken - alleen echt met iCloud, hier kan je je bord delen via Deel-knop bovenin!')" title="Mensen">👥</button>
-      <button onclick="toggleRaster()" title="Raster aan/uit">⊞</button>
+      <button onclick="alert('Samenwerken kan in JimOS via Foto\\'s - je bord staat op je eigen iPad!')" title="Mensen">👥</button>
+      <button onclick="toggleRaster()" title="Raster">⊞</button>
     </div>
   </div>
 </div>
 
-<!-- PIXEL ART / KLEURBOEK -->
 <div class="pixelOverlay" id="pixelOverlay" onclick="sluitPixel()"></div>
 <div class="pixelSheet" id="pixelSheet">
   <h2>⭐ Pixel Art - Kleurboek</h2>
-  <p>Kies een plaatje, kies een kleur, tik op de vakjes. De vakjes zijn al half ingekleurd, zodat je ziet welke kleur waar moet. Veeg over vakjes om snel te kleuren!</p>
+  <p>Kies een plaatje, kies een kleur, tik op de vakjes. Vakjes zijn half ingekleurd zodat je ziet welke kleur waar moet. Veeg om snel te kleuren!</p>
   <div class="kunstGrid" id="kunstGrid"></div>
   <div style="text-align:center;font-weight:700;margin-bottom:6px" id="pixelTitel">Kies een plaatje hierboven ☝️</div>
   <div id="pixelCanvas"></div>
@@ -137,21 +157,36 @@ body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:va
 <script>
 let canvas=document.getElementById('canvas'), ctx=canvas.getContext('2d');
 let bordNaam=localStorage.getItem('freeform_naam')||'Naamloos'; document.getElementById('bordNaam').value=bordNaam;
-let tool='pen', penKleur='#007aff', penDikte=5, vormType='rect', tekenen=false, laatsteX=0, laatsteY=0, zoomNiveau=1, rasterAan=true;
-let kleuren=['#000','#fff','#ff3b30','#ff9f0a','#ffcc00','#34c759','#007aff','#af52de','#ff69b4','#8e4a2f','#8e8e93','#5ac8fa'];
-let kleurenDiv=document.getElementById('kleuren');
+let tool='pen', penKleur='#ffffff', penDikte=5, penSoort='pen', vormType='rect', tekenen=false, laatsteX=0, laatsteY=0, zoomNiveau=1, rasterAan=true, dockTool='pen';
+let kleuren=['#000000','#ffffff','#ff3b30','#ff9f0a','#ffcc00','#34c759','#007aff','#af52de','#ff69b4','#8e4a2f','#8e8e93','#5ac8fa'];
+let penKleurenDiv=document.getElementById('penKleuren');
 kleuren.forEach(k=>{
-  let b=document.createElement('div'); b.className='kleur'+(k===penKleur?' actief':''); b.style.background=k; b.onclick=()=>{penKleur=k; document.querySelectorAll('.kleur').forEach(x=>x.classList.remove('actief')); b.classList.add('actief');}; kleurenDiv.appendChild(b);
+  let b=document.createElement('div'); b.className='kleur'+(k===penKleur?' actief':''); b.style.background=k; b.style.cssText+='width:34px;height:34px;border-radius:50%;border:2px solid #fff3;cursor:pointer;background:'+k;
+  b.onclick=()=>{ penKleur=k; document.querySelectorAll('#penKleuren .kleur').forEach(x=>x.classList.remove('actief')); b.classList.add('actief'); document.getElementById('dockKleurDot').style.background=k; };
+  penKleurenDiv.appendChild(b);
 });
+document.getElementById('dockKleurDot').style.background=penKleur;
 function resizeCanvas(){ canvas.width=canvas.clientWidth*devicePixelRatio; canvas.height=canvas.clientHeight*devicePixelRatio; ctx.scale(devicePixelRatio,devicePixelRatio); ctx.lineCap='round'; ctx.lineJoin='round'; let s=localStorage.getItem('freeform_tekening'); if(s){ let img=new Image(); img.onload=()=>ctx.drawImage(img,0,0,canvas.clientWidth,canvas.clientHeight); img.src=s; } }
 window.addEventListener('resize',resizeCanvas); setTimeout(resizeCanvas,50);
+function updatePenDock(){ document.getElementById('penDock').classList.toggle('show', tool==='pen'); }
+updatePenDock();
 function setTool(t){
   tool=t; document.querySelectorAll('.toolPill button').forEach(b=>b.classList.remove('actief'));
   let map={pen:'tool-pen',tekst:'tool-tekst',vorm:'tool-vorm',sticky:'tool-sticky'};
   if(map[t]) document.getElementById(map[t]).classList.add('actief');
-  document.getElementById('vormKeuze').style.display=(t==='vorm')?'flex':'none';
+  updatePenDock(); sluitPenPop();
   canvas.style.cursor=t==='pen'?'crosshair':'pointer';
 }
+function setDockTool(t){
+  dockTool=t;
+  document.getElementById('dockSelect').classList.toggle('actief',t==='select');
+  document.getElementById('dockPen').classList.toggle('actief',t==='pen');
+  document.getElementById('dockGum').classList.toggle('actief',t==='gum');
+  if(t==='gum'){ penKleur=document.documentElement.getAttribute('data-thema')==='licht'?'#ffffff':'#2b2b2e'; }
+}
+function togglePenPop(){ document.getElementById('penPop').classList.toggle('show'); }
+function sluitPenPop(){ document.getElementById('penPop').classList.remove('show'); }
+function kiesPenSoort(s,el){ penSoort=s; document.querySelectorAll('.soort').forEach(b=>b.classList.remove('actief')); el.classList.add('actief'); if(s==='highlighter') penDikte=18; if(s==='pen') penDikte=5; if(s==='marker') penDikte=10; document.getElementById('dikte').value=penDikte; }
 function pos(e){ let r=canvas.getBoundingClientRect(); let x=(e.touches?e.touches[0].clientX:e.clientX)-r.left; let y=(e.touches?e.touches[0].clientY:e.clientY)-r.top; return {x,y}; }
 canvas.addEventListener('pointerdown',e=>{
   let p=pos(e);
@@ -162,99 +197,59 @@ canvas.addEventListener('pointerdown',e=>{
 });
 canvas.addEventListener('pointermove',e=>{
   if(!tekenen) return; let p=pos(e);
-  ctx.strokeStyle=penKleur; ctx.lineWidth=penDikte; ctx.beginPath(); ctx.moveTo(laatsteX,laatsteY); ctx.lineTo(p.x,p.y); ctx.stroke();
+  ctx.strokeStyle=penKleur; ctx.lineWidth=penDikte;
+  if(penSoort==='highlighter'){ ctx.globalAlpha=0.4; } else { ctx.globalAlpha=1; }
+  ctx.beginPath(); ctx.moveTo(laatsteX,laatsteY); ctx.lineTo(p.x,p.y); ctx.stroke(); ctx.globalAlpha=1;
   laatsteX=p.x; laatsteY=p.y;
 });
 canvas.addEventListener('pointerup',()=>{tekenen=false; bewaarBord(false)});
 canvas.addEventListener('pointerleave',()=>tekenen=false);
-function maakTekst(x,y){
-  let d=document.createElement('div'); d.className='textBox'; d.contentEditable=true; d.textContent='Typ hier...'; d.style.left=x+'px'; d.style.top=y+'px';
-  d.onclick=e=>e.stopPropagation(); d.ondblclick=()=>{ if(confirm('Tekst verwijderen?')) d.remove(); };
-  document.getElementById('lagen').appendChild(d); d.focus(); setTool('pen');
-}
+function maakTekst(x,y){ let d=document.createElement('div'); d.className='textBox'; d.contentEditable=true; d.textContent='Typ hier...'; d.style.left=x+'px'; d.style.top=y+'px'; d.onclick=e=>e.stopPropagation(); d.ondblclick=()=>{ if(confirm('Tekst verwijderen?')) d.remove(); }; document.getElementById('lagen').appendChild(d); d.focus(); setTool('pen'); }
 function maakVorm(x,y){
+  let keuze=prompt('Welke vorm? Typ: rechthoek, cirkel, pijl of lijn','rechthoek'); if(!keuze) return;
+  keuze=keuze.toLowerCase(); vormType=keuze.includes('cirkel')?'cirkel':keuze.includes('pijl')?'pijl':keuze.includes('lijn')?'lijn':'rect';
   let d=document.createElement('div'); d.className='shapeEl'+(vormType==='cirkel'?' cirkel':''); d.style.left=x+'px'; d.style.top=y+'px';
   if(vormType==='pijl'){ d.style.width='140px'; d.style.fontSize='32px'; d.textContent='→'; d.style.border='0'; d.style.color=penKleur; }
   else if(vormType==='lijn'){ d.style.width='140px'; d.style.height='0'; d.style.borderTop='3px solid '+penKleur; d.style.borderLeft='0'; d.style.borderRight='0'; d.style.borderBottom='0'; }
   else { d.style.width='130px'; d.style.height='90px'; d.style.borderColor=penKleur; }
-  d.onclick=()=>{ if(confirm('Vorm verwijderen?')) d.remove(); };
-  document.getElementById('lagen').appendChild(d); setTool('pen');
+  d.onclick=()=>{ if(confirm('Vorm verwijderen?')) d.remove(); }; document.getElementById('lagen').appendChild(d); setTool('pen');
 }
-function maakSticky(x,y){
-  let d=document.createElement('div'); d.className='sticky'; d.style.left=x+'px'; d.style.top=y+'px';
-  d.innerHTML='<button onclick="this.parentElement.remove()">✕</button><textarea placeholder="Schrijf hier..."></textarea>';
-  document.getElementById('lagen').appendChild(d); setTool('pen');
-}
-function voegTabelToe(){
-  let d=document.createElement('div'); d.className='textBox'; d.style.left='100px'; d.style.top='100px'; d.style.minWidth='240px';
-  d.innerHTML='<table border="1" style="width:100%;border-collapse:collapse"><tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr><tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr></table><br><small>Dubbelklik om te verwijderen</small>';
-  d.ondblclick=()=>{ if(confirm('Tabel verwijderen?')) d.remove(); };
-  document.getElementById('lagen').appendChild(d);
-}
-function voegFoto(e){
-  let f=e.target.files[0]; if(!f) return; let url=URL.createObjectURL(f);
-  let img=document.createElement('img'); img.src=url; img.style.cssText='position:absolute;left:80px;top:80px;width:260px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:move';
-  img.onclick=()=>{ if(confirm('Foto verwijderen?')) img.remove(); };
-  document.getElementById('lagen').appendChild(img);
-}
+function maakSticky(x,y){ let d=document.createElement('div'); d.className='sticky'; d.style.left=x+'px'; d.style.top=y+'px'; d.innerHTML='<button onclick="this.parentElement.remove()">✕</button><textarea placeholder="Schrijf hier..."></textarea>'; document.getElementById('lagen').appendChild(d); setTool('pen'); }
+function voegTabelToe(){ let d=document.createElement('div'); d.className='textBox'; d.style.left='100px'; d.style.top='100px'; d.style.minWidth='240px'; d.innerHTML='<table border="1" style="width:100%;border-collapse:collapse"><tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr><tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr></table><br><small>Dubbelklik om te verwijderen</small>'; d.ondblclick=()=>{ if(confirm('Tabel verwijderen?')) d.remove(); }; document.getElementById('lagen').appendChild(d); }
+function voegFoto(e){ let f=e.target.files[0]; if(!f) return; let url=URL.createObjectURL(f); let img=document.createElement('img'); img.src=url; img.style.cssText='position:absolute;left:80px;top:80px;width:260px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:move;z-index:2'; img.onclick=()=>{ if(confirm('Foto verwijderen?')) img.remove(); }; document.getElementById('lagen').appendChild(img); }
 function wisAlles(){ if(!confirm('Hele bord leegmaken?')) return; ctx.clearRect(0,0,canvas.width,canvas.height); document.getElementById('lagen').innerHTML=''; localStorage.removeItem('freeform_tekening'); }
 function ongedaan(){ ctx.clearRect(0,0,canvas.width,canvas.height); alert('Tip: teken opnieuw - je bord wordt elke keer automatisch bewaard!'); }
-function bewaarBord(melding=true){ try{ localStorage.setItem('freeform_tekening',canvas.toDataURL()); }catch(e){} if(melding) alert('Bord bewaard!'); }
-function deelBord(){ try{ navigator.clipboard.writeText('Mijn Freeform bord: '+document.getElementById('bordNaam').value); alert('Naam gekopieerd! Je kan hem nu delen.'); }catch(e){ alert('Bord: '+document.getElementById('bordNaam').value); } }
+function bewaarBord(melding=true){ try{ localStorage.setItem('freeform_tekening',canvas.toDataURL()); }catch(e){} if(melding) alert('Bord bewaard in JimOS!'); }
 function zoom(d){ zoomNiveau=Math.max(0.5,Math.min(2,zoomNiveau+d)); document.getElementById('zoomLabel').textContent=Math.round(zoomNiveau*100)+'%'; canvas.style.transform='scale('+zoomNiveau+')'; canvas.style.transformOrigin='center center'; }
 function toggleRaster(){ rasterAan=!rasterAan; document.querySelector('.boardWrap').style.backgroundImage=rasterAan?'radial-gradient(var(--dot) 1.5px, transparent 1.5px)':'none'; }
-
-/* ===== PIXEL ART ===== */
-let kunst=[
-  {naam:'🍎 Appel', data:[[0,1,1,0,0],[1,1,1,1,0],[1,2,1,1,1],[1,1,1,1,0],[0,1,1,0,0]]},
-  {naam:'🐱 Kat', data:[[1,0,0,0,1],[1,1,1,1,1],[1,2,1,2,1],[1,1,1,1,1],[0,1,1,1,0]]},
-  {naam:'🌈 Regenboog', data:[[0,1,1,1,0],[2,2,2,2,2],[3,3,3,3,3],[4,4,4,4,4],[0,0,0,0,0]]},
-  {naam:'🚀 Raket', data:[[0,0,1,0,0],[0,1,1,1,0],[1,1,2,1,1],[0,1,1,1,0],[0,0,3,0,0]]},
-  {naam:'🦋 Vlinder', data:[[1,1,0,2,2],[1,1,1,2,2],[0,3,0,3,0],[4,4,4,4,4],[4,0,4,0,4]]},
-  {naam:'🍕 Pizza', data:[[1,1,1,1,1],[1,2,1,3,1],[1,1,2,1,1],[0,1,1,1,0],[0,0,1,0,0]]},
-  {naam:'🐶 Hond', data:[[1,0,0,0,1],[1,1,1,1,1],[1,2,1,2,1],[1,1,3,1,1],[0,1,1,1,0]]},
-  {naam:'🌸 Bloem', data:[[0,1,0,1,0],[1,1,2,1,1],[1,2,2,2,1],[0,1,1,1,0],[0,0,3,0,0]]},
-  {naam:'🦖 Dino', data:[[1,1,1,0,0],[1,1,1,1,0],[1,2,1,1,1],[1,1,1,1,1],[1,0,1,0,1]]},
-  {naam:'🚗 Auto', data:[[0,1,1,1,0],[1,1,1,1,1],[2,1,1,1,2],[1,1,1,1,1],[0,3,0,3,0]]},
-  {naam:'🍓 Aardbei', data:[[0,2,2,0,0],[1,1,1,1,1],[1,1,1,1,1],[0,1,1,1,0],[0,0,1,0,0]]},
-  {naam:'🐠 Vis', data:[[0,1,1,0,0],[1,1,1,1,1],[1,2,1,1,1],[1,1,1,1,0],[0,1,0,0,0]]},
-  {naam:'🏰 Kasteel', data:[[1,0,1,0,1],[1,1,1,1,1],[1,2,1,2,1],[1,1,1,1,1],[0,1,1,1,0]]},
-  {naam:'🍦 Ijsje', data:[[0,1,1,0,0],[1,1,1,1,0],[0,1,1,0,0],[0,2,2,0,0],[0,0,2,0,0]]},
-  {naam:'🌙 Maan + Ster', data:[[0,1,0,0,2],[1,1,1,2,2],[1,1,0,0,2],[0,1,0,2,0],[0,0,0,0,0]]},
-  {naam:'🦁 Leeuw', data:[[1,1,1,1,1],[1,2,1,2,1],[1,1,3,1,1],[0,1,1,1,0],[0,4,0,4,0]]}
+/* PIXEL ART */
+let kunst=[{naam:'🍎 Appel',data:[[0,[STRIPPED]
+{naam:'🐱 Kat',data:[[1,[STRIPPED]
+{naam:'🌈 Regenboog',data:[[0,[STRIPPED]
+{naam:'🚀 Raket',data:[[0,[STRIPPED]
+{naam:'🦋 Vlinder',data:[[1,[STRIPPED]
+{naam:'🍕 Pizza',data:[[1,[STRIPPED]
+{naam:'🐶 Hond',data:[[1,[STRIPPED]
+{naam:'🌸 Bloem',data:[[0,[STRIPPED]
+{naam:'🦖 Dino',data:[[1,[STRIPPED]
+{naam:'🚗 Auto',data:[[0,[STRIPPED]
+{naam:'🍓 Aardbei',data:[[0,[STRIPPED]
+{naam:'🐠 Vis',data:[[0,[STRIPPED]
+{naam:'🏰 Kasteel',data:[[1,[STRIPPED]
+{naam:'🍦 Ijsje',data:[[0,[STRIPPED]
+{naam:'🌙 Maan + Ster',data:[[0,[STRIPPED]
+{naam:'🦁 Leeuw',data:[[1,[STRIPPED]
 ];
 let palet=['#ff3b30','#ff9f0a','#ffcc00','#34c759','#007aff','#af52de','#ff69b4','#8e4a2f','#000','#fff','#5ac8fa','#8e8e93'];
-let huidigeKleur=palet[0], huidigeKunst=null, pixelGekleurd={};
+let huidigeKleur=palet[0], huidigeKunst=null;
 function openPixel(){ document.getElementById('pixelOverlay').classList.add('show'); document.getElementById('pixelSheet').classList.add('show'); bouwKunst(); bouwPalet(); }
 function sluitPixel(){ document.getElementById('pixelOverlay').classList.remove('show'); document.getElementById('pixelSheet').classList.remove('show'); }
-function bouwKunst(){
-  document.getElementById('kunstGrid').innerHTML=kunst.map((k,i)=>`<button onclick="kiesKunst(${i})">${k.naam.split(' ')[0]}</button>`).join('');
-}
-function bouwPalet(){
-  document.getElementById('palBalk').innerHTML=palet.map((c,i)=>`<button style="background:${c}" onclick="kiesKleur('${c}',this)" class="${c===huidigeKleur?'actief':''}">${i+1}</button>`).join('');
-  document.getElementById('pixelInfo').textContent='Huidige kleur: '+huidigeKleur+' (nummer '+(palet.indexOf(huidigeKleur)+1)+')';
-}
+function bouwKunst(){ document.getElementById('kunstGrid').innerHTML=kunst.map((k,i)=>`<button onclick="kiesKunst(${i})">${k.naam.split(' ')[0]}</button>`).join(''); }
+function bouwPalet(){ document.getElementById('palBalk').innerHTML=palet.map((c,i)=>`<button style="background:${c}" onclick="kiesKleur('${c}',this)" class="${c===huidigeKleur?'actief':''}">${i+1}</button>`).join(''); document.getElementById('pixelInfo').textContent='Huidige kleur: '+huidigeKleur; }
 function kiesKleur(c,el){ huidigeKleur=c; document.querySelectorAll('.palBalk button').forEach(b=>b.classList.remove('actief')); if(el) el.classList.add('actief'); document.getElementById('pixelInfo').textContent='Huidige kleur: '+c; }
-function kiesKunst(i){
-  huidigeKunst=kunst[i]; pixelGekleurd={}; document.getElementById('pixelTitel').textContent=huidigeKunst.naam;
-  let grid=document.getElementById('pixelCanvas'); grid.style.gridTemplateColumns='repeat(5,1fr)';
-  let html='';
-  huidigeKunst.data.forEach((rij,ri)=>{ rij.forEach((num,ci)=>{ let key=ri+'-'+ci; let base=palet[num]||'#eee'; html+=`<div class="px" data-key="${key}" data-num="${num}" style="background:${base};opacity:0.45" onclick="kleurPixel(this)" onpointerenter="if(event.buttons) kleurPixel(this)">${num||''}</div>`; }); });
-  grid.innerHTML=html;
-  document.querySelectorAll('.kunstGrid button').forEach((b,bi)=>b.classList.toggle('actief',bi===i));
-}
-function kleurPixel(el){
-  if(!huidigeKunst) return;
-  // Juiste kleur = palet-nummer dat in het vakje staat
-  let moet=palet[parseInt(el.dataset.num)||0]||palet[0];
-  el.style.background=huidigeKleur; el.style.opacity='1';
-  if(huidigeKleur===moet) el.style.boxShadow='inset 0 0 0 2px #34c759';
-  else el.style.boxShadow='inset 0 0 0 2px #ff3b30';
-}
-function vulAllesIn(){
-  if(!huidigeKunst) return;
-  document.querySelectorAll('#pixelCanvas .px').forEach(el=>{ let moet=palet[parseInt(el.dataset.num)||0]||palet[0]; el.style.background=moet; el.style.opacity='1'; el.style.boxShadow='inset 0 0 0 2px #34c759'; });
-}
+function kiesKunst(i){ huidigeKunst=kunst[i]; document.getElementById('pixelTitel').textContent=huidigeKunst.naam; let grid=document.getElementById('pixelCanvas'); grid.style.gridTemplateColumns='repeat(5,1fr)'; let html=''; huidigeKunst.data.forEach((rij,ri)=>{ rij.forEach((num,ci)=>{ let base=palet[num]||'#eee'; html+=`<div class="px" data-num="${num}" style="background:${base};opacity:0.45" onclick="kleurPixel(this)" onpointerenter="if(event.buttons) kleurPixel(this)">${num||''}</div>`; }); }); grid.innerHTML=html; document.querySelectorAll('.kunstGrid button').forEach((b,bi)=>b.classList.toggle('actief',bi===i)); }
+function kleurPixel(el){ if(!huidigeKunst) return; let moet=palet[parseInt(el.dataset.num)||0]||palet[0]; el.style.background=huidigeKleur; el.style.opacity='1'; el.style.boxShadow=huidigeKleur===moet?'inset 0 0 0 2px #34c759':'inset 0 0 0 2px #ff3b30'; }
+function vulAllesIn(){ if(!huidigeKunst) return; document.querySelectorAll('#pixelCanvas .px').forEach(el=>{ let moet=palet[parseInt(el.dataset.num)||0]||palet[0]; el.style.background=moet; el.style.opacity='1'; el.style.boxShadow='inset 0 0 0 2px #34c759'; }); }
 function resetPixel(){ if(huidigeKunst) kiesKunst(kunst.indexOf(huidigeKunst)); }
 </script>
 </body>
