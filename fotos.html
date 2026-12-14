@@ -1,63 +1,257 @@
 <!DOCTYPE html>
 <html lang="nl">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><title>Foto's</title>
-<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#fff;color:#000;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}.nav{background:#fff;border-bottom:0.5px solid #d1d1d6;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}.nav a{color:#007aff;text-decoration:none;font-size:17px;display:flex;align-items:center;gap:6px}.nav a img{width:24px;height:24px;border-radius:6px}.nav h1{font-size:22px}.content{flex:1;background:#fff;overflow:auto}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}.grid .item{aspect-ratio:1;overflow:hidden;position:relative;cursor:pointer}.grid .item img,.grid .item video{width:100%;height:100%;object-fit:cover;display:block}.badge{position:absolute;bottom:6px;right:6px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:3px 6px;border-radius:8px}.topbar{padding:14px 16px;display:flex;justify-content:space-between;align-items:center}.topbar h2{font-size:24px}.topbar button{border:0;background:none;color:#007aff;font-size:16px;cursor:pointer}.viewer{display:none;position:fixed;inset:0;background:#000;color:#fff;z-index:50;flex-direction:column}.viewer.open{display:flex}.viewer .vhead{padding:14px 16px;display:flex;justify-content:space-between}.viewer .vhead button{border:0;background:none;color:#fff;font-size:17px;cursor:pointer}.viewer .vhead button.blue{color:#0a84ff}.viewer img,.viewer video{flex:1;width:100%;object-fit:contain;max-height:60vh}.editbar{background:#1c1c1e;padding:14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.editbar button{border:0;border-radius:20px;background:#2c2c2e;color:#fff;padding:10px 14px;cursor:pointer}.editbar button.active{background:#0a84ff}.editbar input{width:100%;accent-color:#0a84ff}.info{padding:12px 16px;text-align:center;color:#aeaeb2;font-size:13px}</style>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Foto's - JimOS</title>
+<script>(function(){var t=localStorage.getItem('os_thema')||'donker';document.documentElement.setAttribute('data-thema',t)})();</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root[data-thema="licht"]{--bg:#fff;--side:#f2f2f7;--txt:#000;--sub:#8e8e93;--line:#d1d1d6;--card:#f2f2f7;--actief:#e5e5ea;--balk:#f2f2f7}
+:root[data-thema="donker"]{--bg:#1c1c1e;--side:#1c1c1e;--txt:#fff;--sub:#8e8e93;--line:#3a3a3c;--card:#2c2c2e;--actief:#3a3a3c;--balk:#2c2c2e}
+body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:var(--bg);color:var(--txt);height:100vh;height:100dvh;display:flex;overflow:hidden}
+.sidebar{width:270px;background:var(--side);border-right:0.5px solid var(--line);display:flex;flex-direction:column;padding:14px 10px;flex-shrink:0;overflow:auto}
+.sidebar a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:var(--txt);text-decoration:none;font-size:15px;cursor:pointer}
+.sidebar a.actief{background:var(--actief);font-weight:600}
+.sidebar a .ico{width:24px;text-align:center;font-size:17px}
+.sidebar h3{font-size:13px;color:var(--sub);font-weight:600;margin:18px 10px 6px}
+.sidebar h3:first-of-type{margin-top:6px}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.mainTop{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;gap:10px}
+.mainTop h1{font-size:26px;font-weight:800}
+.mainTop h1 small{display:block;font-size:13px;color:var(--sub);font-weight:400}
+.mainTop .rechts{display:flex;gap:8px;align-items:center}
+.mainTop .rechts a,.mainTop .rechts button{border:0;background:var(--card);color:var(--txt);padding:8px 14px;border-radius:20px;font-size:14px;cursor:pointer;text-decoration:none}
+.mainTop .zoek{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:12px;padding:8px 12px}
+.mainTop .zoek input{border:0;outline:none;background:transparent;color:var(--txt);font-size:14px;width:130px}
+.tabs{display:flex;gap:6px;padding:0 20px 12px}
+.tabs button{border:0;background:var(--card);color:var(--txt);padding:8px 14px;border-radius:16px;font-size:14px;cursor:pointer}
+.tabs button.actief{background:var(--txt);color:var(--bg);font-weight:600}
+.grid{flex:1;overflow:auto;padding:0 20px 20px}
+.grid .fotos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.foto{aspect-ratio:4/3;border-radius:10px;overflow:hidden;position:relative;cursor:pointer;background:var(--card)}
+.foto img,.foto video{width:100%;height:100%;object-fit:cover;display:block}
+.foto .badge{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:3px 7px;border-radius:10px}
+.foto .fav{position:absolute;left:6px;top:6px;font-size:16px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.foto .sel{position:absolute;left:6px;bottom:6px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px}
+.foto.gekozen{outline:3px solid #007aff}
+.leeg{text-align:center;color:var(--sub);padding:60px 20px;line-height:1.7}
+.leeg b{color:var(--txt);font-size:20px}
+.leeg button{margin-top:14px;border:0;background:#007aff;color:#fff;padding:12px 20px;border-radius:14px;font-size:15px;cursor:pointer}
+.totaal{text-align:center;color:var(--sub);font-size:14px;padding:10px 0 20px;font-weight:600}
+/* VIEWER */
+.viewer{display:none;position:fixed;inset:0;background:#000;z-index:50;flex-direction:column;color:#fff}
+.viewer.show{display:flex}
+.viewer .vTop{display:flex;justify-content:space-between;align-items:center;padding:12px 16px}
+.viewer .vTop button{border:0;background:#2c2c2e;color:#fff;padding:8px 14px;border-radius:20px;font-size:14px;cursor:pointer}
+.viewer .vMid{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:0 12px}
+.viewer .vMid img,.viewer .vMid video{max-width:100%;max-height:100%;border-radius:12px;object-fit:contain}
+.viewer .vMid img.gefilterd{transition:filter .2s}
+.viewer .vBottom{background:#1c1c1e;padding:12px 16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.viewer .vBottom button{border:0;background:#2c2c2e;color:#fff;padding:10px 14px;border-radius:20px;font-size:14px;cursor:pointer}
+.viewer .vBottom button.rood{background:#ff3b30}
+.viewer .vBottom button.blauw{background:#007aff}
+/* BEWERK PANEEL */
+.bewerk{display:none;gap:8px;flex-wrap:wrap;justify-content:center;background:#1c1c1e;padding:10px 16px;border-top:0.5px solid #3a3a3c}
+.bewerk.show{display:flex}
+.bewerk label{font-size:13px;color:#8e8e93}
+.bewerk input[type=range]{width:130px;accent-color:#fff}
+.bewerk select{border:0;background:#2c2c2e;color:#fff;padding:8px;border-radius:10px}
+@media(max-width:700px){.sidebar{width:170px}.grid .fotos{grid-template-columns:repeat(2,1fr)}.mainTop .zoek{display:none}}
+</style>
 </head>
 <body>
-<div class="nav"><a href="index.html"><img src="home.png"> Home</a><h1>Foto's</h1><a href="camera.html">Camera</a></div>
-<div class="topbar"><h2>Bibliotheek</h2><button onclick="clearAll()">Selecteer</button></div>
-<div class="content"><div class="grid" id="grid"></div><p id="empty" style="padding:20px;text-align:center;color:#8a8a8e">Nog geen foto's of video's. Maak er eentje met Camera!</p></div>
-
-<div class="viewer" id="viewer">
-<div class="vhead"><button onclick="closeViewer()">Sluit</button><button class="blue" onclick="toggleEdit()">Bewerk</button></div>
-<img id="vImg" style="display:none"><video id="vVideo" controls style="display:none"></video>
-<div class="info" id="vInfo"></div>
-<div class="editbar" id="editbar" style="display:none">
-<button onclick="applyFilter('none',this)" class="active">Origineel</button>
-<button onclick="applyFilter('grayscale(1)',this)">Zwart-wit</button>
-<button onclick="applyFilter('sepia(1)',this)">Sepia</button>
-<button onclick="applyFilter('saturate(2)',this)">Fel</button>
-<button onclick="applyFilter('contrast(1.5)',this)">Contrast</button>
-<button onclick="applyFilter('blur(2px)',this)">Blur</button>
-<input type="range" id="bright" min="50" max="150" value="100" oninput="applyBright(this.value)"><span style="color:#fff;font-size:13px">Helderheid</span>
-<button onclick="rotate()">↻ Draai</button>
-<button onclick="saveEdit()" style="background:#34c759">💾 Bewaar als nieuwe foto</button>
+<div class="sidebar">
+  <a class="actief" id="menu-bibliotheek" onclick="toon('bibliotheek',this)"><span class="ico">🖼️</span>Bibliotheek</a>
+  <a onclick="toon('verzamelingen',this)"><span class="ico">🗂️</span>Verzamelingen</a>
+  <h3>Vastgemaakt</h3>
+  <a onclick="toon('favorieten',this)"><span class="ico">♡</span>Favorieten</a>
+  <a onclick="toon('videos',this)"><span class="ico">▶️</span>Video's</a>
+  <a onclick="toon('recent',this)"><span class="ico">🕐</span>Recent bewaard</a>
+  <h3>Albums</h3>
+  <a onclick="toon('album-favorieten',this)"><span class="ico">❤️</span>Mijn favorieten</a>
+  <a onclick="toon('album-camera',this)"><span class="ico">📷</span>Camera</a>
+  <h3>Andere</h3>
+  <a onclick="toon('verwijderd',this)"><span class="ico">🗑️</span>Recent verwijderd</a>
+  <a href="camera.html" style="background:#007aff;color:#fff;font-weight:600"><span class="ico">📷</span>Ga naar Camera</a>
+  <a href="index.html" style="margin-top:10px"><span class="ico">⌂</span>Home</a>
 </div>
-<div class="editbar"><button onclick="delCurrent()" style="background:#ff3b30">🗑 Verwijder</button><button onclick="setAsBg()">🖼️ Als achtergrond</button><button onclick="closeViewer()">Gereed</button></div>
+
+<div class="main">
+  <div class="mainTop">
+    <h1 id="titel">Bibliotheek<small id="subtitel">Al je foto's en video's uit JimOS</small></h1>
+    <div class="rechts">
+      <div class="zoek">🔍 <input id="zoekInput" placeholder="Zoek" oninput="render()"></div>
+      <a href="camera.html">＋ Camera</a>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="actief" onclick="zetFilter('alle',this)">Alle foto's</button>
+    <button onclick="zetFilter('fotos',this)">Foto's</button>
+    <button onclick="zetFilter('videos',this)">Video's</button>
+    <button onclick="zetFilter('favorieten',this)">Favorieten</button>
+  </div>
+  <div class="grid"><div class="fotos" id="fotosGrid"></div><div class="totaal" id="totaalTxt"></div></div>
+</div>
+
+<!-- VIEWER -->
+<div class="viewer" id="viewer">
+  <div class="vTop">
+    <button onclick="sluitViewer()">‹ Alle foto's</button>
+    <span id="viewerDatum" style="color:#8e8e93;font-size:14px"></span>
+    <button onclick="sluitViewer()">Gereed</button>
+  </div>
+  <div class="vMid" id="viewerMid"></div>
+  <div class="bewerk" id="bewerkPaneel">
+    <label>Filter</label><select id="filterKies" onchange="pasFilterToe()"><option value="">Geen</option><option value="grayscale(1)">Zwart-wit</option><option value="sepia(0.8)">Oud / Sepia</option><option value="contrast(1.4) saturate(1.4)">Fel</option><option value="brightness(1.2) saturate(0.8)">Licht</option><option value="hue-rotate(90deg)">Gekke kleuren</option></select>
+    <label>Helderheid</label><input type="range" id="helderheid" min="50" max="150" value="100" oninput="pasFilterToe()">
+    <label>Contrast</label><input type="range" id="contrast" min="50" max="150" value="100" oninput="pasFilterToe()">
+    <button onclick="opslaanBewerking()" style="background:#007aff;color:#fff;border:0;padding:8px 14px;border-radius:14px;cursor:pointer">Bewaar</button>
+    <button onclick="herstelFoto()" style="background:#3a3a3c;color:#fff;border:0;padding:8px 14px;border-radius:14px;cursor:pointer">Herstel</button>
+  </div>
+  <div class="vBottom">
+    <button onclick="toggleFav()">♡ Favoriet</button>
+    <button onclick="toggleBewerk()">✏️ Bewerk</button>
+    <button onclick="zetAlsAchtergrond()">🖼️ Als achtergrond</button>
+    <button onclick="zetAlsProfielfoto()">👤 Als profielfoto</button>
+    <button onclick="downloadFoto()">⬇️ Bewaar</button>
+    <button class="rood" onclick="verwijderFoto()">🗑️ Verwijder</button>
+  </div>
 </div>
 
 <script>
-let curIdx=-1, curFilter='none', curBright=100, curRot=0;
-function getP(){try{return JSON.parse(localStorage.getItem('os_photos')||'[]')}catch(e){return[]}}
+let view='bibliotheek', filter='alle', huidigIndex=-1;
+let fotos=[];
+let verwijderd=[];
+function laad(){
+  // LEES ALLE PLEKKEN WAAR CAMERA.HTML FOTO'S OPSLAAT
+  // Zo werkt het ook als camera.html een andere naam gebruikt
+  let keys=['os_fotos','os_camera_fotos','jimos_fotos','fotos','os_fotos_en_videos'];
+  fotos=[];
+  keys.forEach(function(k){
+    try{
+      let arr=JSON.parse(localStorage.getItem(k)||'[]');
+      if(Array.isArray(arr)) arr.forEach(function(f){
+        // f kan een string (data-url) of een object zijn
+        if(typeof f==='string') fotos.push({src:f,type:'foto',datum:Date.now(),naam:'Foto',fav:false,filter:''});
+        else if(f && f.src) fotos.push({src:f.src,type:f.type||(f.src.indexOf('video')!==-1?'video':'foto'),datum:f.datum||Date.now(),naam:f.naam||'Foto',fav:!!f.fav,filter:f.filter||'',helderheid:f.helderheid||100,contrast:f.contrast||100});
+      });
+    }catch(e){}
+  });
+  // Dubbele eruit (zelfde src)
+  let gezien={}; fotos=fotos.filter(function(f){ if(gezien[f.src]) return false; gezien[f.src]=true; return true; });
+  fotos.sort(function(a,b){return b.datum-a.datum});
+  try{ verwijderd=JSON.parse(localStorage.getItem('os_fotos_verwijderd')||'[]'); }catch(e){ verwijderd=[]; }
+}
+function bewaar(){
+  localStorage.setItem('os_fotos',JSON.stringify(fotos));
+  localStorage.setItem('os_fotos_verwijderd',JSON.stringify(verwijderd));
+}
+function gefilterd(){
+  let q=(document.getElementById('zoekInput').value||'').toLowerCase();
+  let arr=fotos.filter(function(f){ return (f.naam||'').toLowerCase().indexOf(q)!==-1; });
+  if(view==='favorieten' || filter==='favorieten') arr=arr.filter(function(f){return f.fav});
+  if(view==='videos' || filter==='videos') arr=arr.filter(function(f){return f.type==='video'});
+  if(filter==='fotos') arr=arr.filter(function(f){return f.type!=='video'});
+  if(view==='recent') arr=arr.slice(0,10);
+  if(view==='verwijderd') return verwijderd;
+  if(view==='album-favorieten') arr=arr.filter(function(f){return f.fav});
+  return arr;
+}
 function render(){
-  let p=getP();let g=document.getElementById('grid');
-  document.getElementById('empty').style.display=p.length?'none':'block';
-  g.innerHTML=p.map((ph,i)=>{
-    if(ph.isVideo) return `<div class="item" onclick="openViewer(${i})"><video src="${ph.img}" muted playsinline></video><span class="badge">▶ Video</span></div>`;
-    return `<div class="item" onclick="openViewer(${i})"><img src="${ph.img}"></div>`;
+  let arr=gefilterd();
+  let grid=document.getElementById('fotosGrid');
+  let titels={bibliotheek:'Bibliotheek',verzamelingen:'Verzamelingen',favorieten:'Favorieten',videos:"Video's",recent:'Recent bewaard',verwijderd:'Recent verwijderd','album-favorieten':'Mijn favorieten','album-camera':'Camera'};
+  document.getElementById('titel').innerHTML=(titels[view]||'Bibliotheek')+'<small id="subtitel">Al je foto\'s en video\'s uit JimOS</small>';
+  let nf=fotos.filter(function(f){return f.type!=='video'}).length;
+  let nv=fotos.filter(function(f){return f.type==='video'}).length;
+  document.getElementById('totaalTxt').textContent = view==='verwijderd' ? verwijderd.length+' verwijderde items' : nf+' foto\'s, '+nv+' video\'s';
+  if(!arr.length){
+    grid.innerHTML='<div class="leeg" style="grid-column:1/-1"><b>Nog niks hier!</b><br>'+(view==='verwijderd'?'Je hebt niks verwijderd.':'Ga naar Camera, maak een foto of video,<br>en hij staat hier meteen.')+'<br><button onclick="location.href=\'camera.html\'">📷 Open Camera</button></div>';
+    return;
+  }
+  grid.innerHTML=arr.map(function(f,i){
+    let isVideo=f.type==='video';
+    let media=isVideo?'<video src="'+f.src+'" muted playsinline></video>':'<img src="'+f.src+'" style="filter:'+(f.filter||'')+' brightness('+((f.helderheid||100)/100)+') contrast('+((f.contrast||100)/100)+')">';
+    return '<div class="foto" onclick="openViewer('+fotos.indexOf(f)+')">'+media+(f.fav?'<span class="fav">❤️</span>':'')+(isVideo?'<span class="badge">▶ Video</span>':'')+'</div>';
   }).join('');
 }
-function openViewer(i){
-  curIdx=i;curFilter='none';curBright=100;curRot=0;
-  let p=getP()[i];document.getElementById('viewer').classList.add('open');
-  document.getElementById('editbar').style.display='none';
-  document.getElementById('vInfo').textContent=p.date||'';
-  let img=document.getElementById('vImg'),vid=document.getElementById('vVideo');
-  if(p.isVideo){img.style.display='none';vid.style.display='block';vid.src=p.img}else{vid.style.display='none';vid.pause();img.style.display='block';img.src=p.img;img.style.filter='none';img.style.transform='rotate(0deg)'}
+function toon(v,el){
+  view=v; filter='alle';
+  document.querySelectorAll('.sidebar a').forEach(function(a){a.classList.remove('actief')});
+  if(el) el.classList.add('actief');
+  document.querySelectorAll('.tabs button').forEach(function(b){b.classList.remove('actief')});
+  document.querySelector('.tabs button').classList.add('actief');
+  render();
 }
-function closeViewer(){document.getElementById('viewer').classList.remove('open');document.getElementById('vVideo').pause()}
-function toggleEdit(){let e=document.getElementById('editbar');e.style.display=e.style.display==='none'?'flex':'none';if(getP()[curIdx].isVideo)alert('Video bewerken kan nog niet, alleen foto\'s.')}
-function updateFilter(){let img=document.getElementById('vImg');img.style.filter=`${curFilter} brightness(${curBright}%)`;img.style.transform=`rotate(${curRot}deg)`}
-function applyFilter(f,btn){curFilter=f;document.querySelectorAll('#editbar button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');updateFilter()}
-function applyBright(v){curBright=v;updateFilter()}
-function rotate(){curRot=(curRot+90)%360;updateFilter()}
-function saveEdit(){
-  let p=getP()[curIdx];if(p.isVideo)return;
-  let img=document.getElementById('vImg');let c=document.createElement('canvas');c.width=img.naturalWidth||800;c.height=img.naturalHeight||600;let ctx=c.getContext('2d');ctx.filter=`${curFilter} brightness(${curBright}%)`;ctx.translate(c.width/2,c.height/2);ctx.rotate(curRot*Math.PI/180);ctx.drawImage(img,-c.width/2,-c.height/2,c.width,c.height);
-  let d=c.toDataURL('image/jpeg',0.85);let all=getP();all.unshift({img:d,date:'Bewerkt • '+new Date().toLocaleString('nl-NL')});localStorage.setItem('os_photos',JSON.stringify(all));alert('Bewerkte foto opgeslagen als nieuwe foto!');render();closeViewer();
+function zetFilter(f,el){
+  filter=f;
+  document.querySelectorAll('.tabs button').forEach(function(b){b.classList.remove('actief')});
+  if(el) el.classList.add('actief');
+  render();
 }
-function delCurrent(){if(!confirm('Verwijderen?'))return;let p=getP();p.splice(curIdx,1);localStorage.setItem('os_photos',JSON.stringify(p));render();closeViewer()}
-function setAsBg(){let p=getP()[curIdx];if(p.isVideo){alert('Alleen foto\'s als achtergrond.');return}localStorage.setItem('os_wallpaper',p.img);alert('Achtergrond ingesteld! Kijk maar op je beginscherm.')}
-function clearAll(){if(!confirm('Alle foto\'s en video\'s wissen?'))return;localStorage.removeItem('os_photos');render()}
-render();
-</script></body></html>
+function openViewer(idx){
+  huidigIndex=idx;
+  let f=fotos[idx]; if(!f) return;
+  let d=new Date(f.datum);
+  document.getElementById('viewerDatum').textContent=d.toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'})+' • '+d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+  let mid=document.getElementById('viewerMid');
+  if(f.type==='video') mid.innerHTML='<video src="'+f.src+'" controls autoplay playsinline style="max-height:80vh"></video>';
+  else mid.innerHTML='<img id="viewerImg" src="'+f.src+'" style="filter:'+(f.filter||'')+' brightness('+((f.helderheid||100)/100)+') contrast('+((f.contrast||100)/100)+')">';
+  document.getElementById('filterKies').value=f.filter||'';
+  document.getElementById('helderheid').value=f.helderheid||100;
+  document.getElementById('contrast').value=f.contrast||100;
+  document.getElementById('bewerkPaneel').classList.remove('show');
+  document.getElementById('viewer').classList.add('show');
+}
+function sluitViewer(){ document.getElementById('viewer').classList.remove('show'); }
+function toggleBewerk(){ document.getElementById('bewerkPaneel').classList.toggle('show'); }
+function pasFilterToe(){
+  let img=document.getElementById('viewerImg'); if(!img) return;
+  let filter=document.getElementById('filterKies').value;
+  let h=document.getElementById('helderheid').value; let c=document.getElementById('contrast').value;
+  img.style.filter=filter+' brightness('+(h/100)+') contrast('+(c/100)+')';
+}
+function opslaanBewerking(){
+  let f=fotos[huidigIndex]; if(!f) return;
+  f.filter=document.getElementById('filterKies').value;
+  f.helderheid=parseInt(document.getElementById('helderheid').value);
+  f.contrast=parseInt(document.getElementById('contrast').value);
+  bewaar(); render();
+  alert('Opgeslagen!');
+}
+function herstelFoto(){
+  let f=fotos[huidigIndex]; if(!f) return;
+  f.filter=''; f.helderheid=100; f.contrast=100; bewaar(); render();
+  let img=document.getElementById('viewerImg'); if(img) img.style.filter='';
+  document.getElementById('filterKies').value=''; document.getElementById('helderheid').value=100; document.getElementById('contrast').value=100;
+}
+function toggleFav(){
+  let f=fotos[huidigIndex]; if(!f) return;
+  f.fav=!f.fav; bewaar(); render();
+  alert(f.fav?'Toegevoegd aan Favorieten ❤️':'Verwijderd uit Favorieten');
+}
+function zetAlsAchtergrond(){
+  let f=fotos[huidigIndex]; if(!f || f.type==='video'){ alert('Kies een foto, geen video, als achtergrond.'); return; }
+  localStorage.setItem('os_achtergrond',f.src);
+  localStorage.setItem('os_achtergrond_foto','ja');
+  alert('Opgeslagen als achtergrond! Ga naar Home om hem te zien.');
+}
+function zetAlsProfielfoto(){
+  let f=fotos[huidigIndex]; if(!f || f.type==='video'){ alert('Kies een foto, geen video.'); return; }
+  localStorage.setItem('os_profielfoto',f.src);
+  alert('Opgeslagen als profielfoto! In Contacten kan je hem nu kiezen.');
+}
+function downloadFoto(){
+  let f=fotos[huidigIndex]; if(!f) return;
+  let a=document.createElement('a'); a.href=f.src; a.download=(f.naam||'foto')+(f.type==='video'?'.mp4':'.jpg'); a.click();
+}
+function verwijderFoto(){
+  if(!confirm('Deze foto / video verwijderen? Hij gaat naar Recent verwijderd.')) return;
+  let f=fotos.splice(huidigIndex,1)[0];
+  if(f){ verwijderd.unshift(f); bewaar(); render(); sluitViewer(); }
+}
+laad(); render();
+</script>
+</body>
+</html>
