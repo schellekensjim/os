@@ -1,15 +1,278 @@
 <!DOCTYPE html>
 <html lang="nl">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Klok</title>
-<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:Arial,sans-serif;background:#f1f5f9;padding:16px}button{border:0;border-radius:14px;background:#111;color:#fff;padding:12px 14px;font-size:16px;cursor:pointer}button.light{background:#e2e8f0;color:#111}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.head a{background:#111;color:#fff;padding:10px 16px;border-radius:14px;text-decoration:none}.head img{width:28px;height:28px;vertical-align:middle}.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;text-align:center}.big{font-size:58px;font-weight:bold;margin:16px 0}.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}</style>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Klok - JimOS</title>
+<script>(function(){var t=localStorage.getItem('os_thema')||'donker';document.documentElement.setAttribute('data-thema',t)})();</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root[data-thema="licht"]{--bg:#f2f2f7;--card:#fff;--txt:#000;--sub:#8e8e93;--line:#d1d1d6;--pil:#e5e5ea;--pil-actief:#fff;--knop-grijs:#e5e5ea;--knop-txt:#000}
+:root[data-thema="donker"]{--bg:#1c1c1e;--card:#2c2c2e;--txt:#fff;--sub:#8e8e93;--line:#3a3a3c;--pil:#2c2c2e;--pil-actief:#48484a;--knop-grijs:#3a3a3c;--knop-txt:#fff}
+body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:var(--bg);color:var(--txt);height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.top{display:flex;justify-content:center;padding:12px 0 8px;position:relative}
+.top a{position:absolute;left:14px;top:14px;background:var(--card);padding:8px 14px;border-radius:20px;font-size:14px;color:var(--txt);text-decoration:none}
+.tabs{display:flex;background:var(--pil);border-radius:20px;padding:3px;gap:2px}
+.tabs button{border:0;background:transparent;color:var(--txt);padding:8px 16px;border-radius:16px;font-size:15px;cursor:pointer;white-space:nowrap}
+.tabs button.actief{background:var(--pil-actief);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.main{flex:1;overflow:auto;padding:10px 20px 20px;max-width:700px;width:100%;margin:0 auto;display:flex;flex-direction:column}
+h1{font-size:28px;font-weight:800;margin:6px 0 14px}
+/* WERELDKLOK */
+.stad{display:flex;align-items:center;justify-content:space-between;padding:14px 4px;border-bottom:0.5px solid var(--line)}
+.stad b{font-size:17px}
+.stad small{color:var(--sub);font-size:13px;display:block}
+.stad .tijd{font-size:28px;font-weight:300}
+.stad .del{border:0;background:transparent;color:#ff3b30;font-size:20px;cursor:pointer;margin-left:10px}
+/* WEKKERS */
+.wekker{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:0.5px solid var(--line)}
+.wekker .tijd{font-size:34px;font-weight:300;flex:1}
+.wekker .tijd small{font-size:14px;color:var(--sub)}
+.wekker .label{font-size:14px;color:var(--sub)}
+.switch{width:54px;height:32px;border-radius:20px;background:#34c759;position:relative;flex-shrink:0;cursor:pointer;border:0}
+.switch::after{content:'';position:absolute;top:2px;right:2px;width:28px;height:28px;background:#fff;border-radius:50%}
+.switch.uit{background:#e9e9ea}
+:root[data-thema="donker"] .switch.uit{background:#3a3a3c}
+.switch.uit::after{right:auto;left:2px}
+.plusBtn{border:0;background:#34c759;color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;cursor:pointer;margin-top:14px}
+input,select{border:0;background:var(--card);color:var(--txt);padding:12px;border-radius:12px;font-size:16px;outline:none;width:100%}
+label{font-size:13px;color:var(--sub);display:block;margin:12px 0 4px}
+/* STOPWATCH - zoals op je foto */
+.stopwatch{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:10px}
+.stopwatch .groot{font-size:clamp(64px,14vw,110px);font-weight:200;letter-spacing:-2px;line-height:1;font-variant-numeric:tabular-nums}
+.stopwatch .groot span{font-size:0.7em}
+.rondenHeader{display:flex;justify-content:space-between;width:100%;max-width:520px;margin:28px 0 0;color:var(--sub);font-size:14px;border-bottom:0.5px solid var(--line);padding-bottom:10px}
+.rondenHeader span:nth-child(1){width:80px}
+.rondenHeader span:nth-child(2){flex:1;text-align:center}
+.rondenHeader span:nth-child(3){width:90px;text-align:right}
+.ronden{width:100%;max-width:520px;overflow:auto;flex:1}
+.rondeRij{display:flex;justify-content:space-between;padding:12px 0;border-bottom:0.5px solid var(--line);font-size:16px;font-variant-numeric:tabular-nums}
+.rondeRij span:nth-child(1){width:80px}
+.rondeRij span:nth-child(2){flex:1;text-align:center}
+.rondeRij span:nth-child(3){width:90px;text-align:right}
+.rondeRij.snel{color:#34c759}
+.rondeRij.langzaam{color:#ff3b30}
+.knoppen{display:flex;gap:14px;width:100%;max-width:520px;margin-top:auto;padding:16px 0 6px}
+.knoppen button{flex:1;border:0;border-radius:24px;padding:14px;font-size:16px;cursor:pointer}
+.knoppen .grijs{background:var(--knop-grijs);color:var(--knop-txt)}
+.knoppen .grijs:disabled{opacity:.4}
+.knoppen .groen{background:#30d158;color:#fff;font-weight:700}
+.knoppen .rood{background:#ff453a;color:#fff;font-weight:700}
+/* TIMERS */
+.timerGroot{font-size:clamp(70px,15vw,110px);font-weight:200;text-align:center;margin:20px 0 6px;font-variant-numeric:tabular-nums}
+.timerRing{width:220px;height:220px;border-radius:50%;border:10px solid var(--card);display:flex;align-items:center;justify-content:center;margin:10px auto;font-size:44px;font-weight:200}
+.timerBtns{display:flex;gap:12px;margin-top:16px}
+.timerBtns button{flex:1;border:0;border-radius:20px;padding:14px;font-size:16px;cursor:pointer}
+.leeg{text-align:center;color:var(--sub);padding:40px 10px;line-height:1.6}
+</style>
 </head>
 <body>
-<div class="head"><h2>Klok</h2><a href="index.html"><img src="home.png"> Home</a></div>
-<div class="card"><h3>Hoe laat is het?</h3><div class="big" id="clock">--:--:--</div><p id="dateLine"></p></div>
-<div class="card"><h3>Stopwatch</h3><div class="big" id="sw">0.0s</div><div class="row"><button onclick="startSW()">Start</button><button class="light" onclick="stopSW()">Stop</button><button class="light" onclick="resetSW()">Reset</button></div></div>
-<div class="card"><h3>Timer</h3><div class="big" id="timer">05:00</div><div class="row"><button onclick="startT(300)">Start 5 min</button><button onclick="startT(60)">Start 1 min</button><button class="light" onclick="stopT()">Stop</button></div></div>
+<div class="top"><a href="index.html">⌂ Home</a>
+  <div class="tabs">
+    <button id="tab-wereld" onclick="toon('wereld')">Wereldklok</button>
+    <button id="tab-wekkers" onclick="toon('wekkers')">Wekkers</button>
+    <button id="tab-stopwatch" class="actief" onclick="toon('stopwatch')">Stopwatch</button>
+    <button id="tab-timers" onclick="toon('timers')">Timers</button>
+  </div>
+</div>
+
+<div class="main">
+  <!-- WERELDKLOK -->
+  <div id="pagina-wereld" style="display:none">
+    <h1>Wereldklok</h1>
+    <div id="wereldLijst"></div>
+    <label>Stad toevoegen</label>
+    <select id="nieuweStad"><option value="Amsterdam">Amsterdam - Noordwijk</option><option value="Londen">Londen</option><option value="Parijs">Parijs</option><option value="New York">New York</option><option value="Dubai">Dubai</option><option value="Tokio">Tokio</option><option value="Sydney">Sydney</option></select>
+    <button class="plusBtn" onclick="voegStadToe()">＋ Stad toevoegen</button>
+  </div>
+
+  <!-- WEKKERS -->
+  <div id="pagina-wekkers" style="display:none">
+    <h1>Wekkers</h1>
+    <div id="wekkerLijst"></div>
+    <label>Tijd</label><input type="time" id="wekkerTijd" value="07:30">
+    <label>Naam</label><input id="wekkerNaam" placeholder="Bijv. School, Sport...">
+    <label>Herhaal</label><select id="wekkerHerhaal"><option value="Eenmalig">Eenmalig</option><option value="Elke dag">Elke dag</option><option value="Weekdagen">Weekdagen (ma-vr)</option><option value="Weekend">Weekend</option></select>
+    <button class="plusBtn" onclick="voegWekkerToe()">＋ Wekker toevoegen</button>
+    <p style="color:var(--sub);font-size:13px;margin-top:12px">Tip: zet een wekker aan en hij gaat af op die tijd - je iPad moet dan wel aan staan.</p>
+  </div>
+
+  <!-- STOPWATCH - zoals je foto -->
+  <div id="pagina-stopwatch" class="stopwatch">
+    <div class="groot" id="stopTijd">00:00<span>,00</span></div>
+    <div class="rondenHeader"><span>Ronde</span><span>Tussentijd</span><span>Totaal</span></div>
+    <div class="ronden" id="rondenLijst"><p class="leeg" id="rondenLeeg">Nog geen rondes.<br>Druk op Start en dan op Ronde.</p></div>
+    <div class="knoppen">
+      <button class="grijs" id="rondeBtn" onclick="ronde()" disabled>Ronde</button>
+      <button class="groen" id="startBtn" onclick="toggleStopwatch()">Start</button>
+    </div>
+  </div>
+
+  <!-- TIMERS -->
+  <div id="pagina-timers" style="display:none">
+    <h1>Timers</h1>
+    <div class="timerRing" id="timerRing">05:00</div>
+    <div style="display:flex;gap:10px">
+      <div style="flex:1"><label>Minuten</label><input type="number" id="timerMin" value="5" min="0" max="120"></div>
+      <div style="flex:1"><label>Seconden</label><input type="number" id="timerSec" value="0" min="0" max="59"></div>
+    </div>
+    <label>Naam van de timer</label><input id="timerNaam" placeholder="Bijv. Huiswerk, Pasta...">
+    <div class="timerBtns">
+      <button style="background:var(--knop-grijs);color:var(--knop-txt)" onclick="resetTimer()">Opnieuw</button>
+      <button style="background:#30d158;color:#fff;font-weight:700" id="timerStartBtn" onclick="toggleTimer()">Start</button>
+    </div>
+    <p style="color:var(--sub);font-size:13px;margin-top:12px;text-align:center" id="timerStatus">Klaar om te starten.</p>
+  </div>
+</div>
+
 <script>
-function tick(){let d=new Date();document.getElementById('clock').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0');document.getElementById('dateLine').textContent=d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'})}setInterval(tick,1000);tick();
-let swInt=null,swTime=0;function startSW(){if(swInt)return;swInt=setInterval(()=>{swTime+=0.1;document.getElementById('sw').textContent=swTime.toFixed(1)+'s'},100)}function stopSW(){clearInterval(swInt);swInt=null}function resetSW(){stopSW();swTime=0;document.getElementById('sw').textContent='0.0s'}
-let tInt=null,tLeft=0;function startT(s){stopT();tLeft=s;upd();tInt=setInterval(()=>{tLeft--;upd();if(tLeft<=0){stopT();alert('Tijd is om!')}},1000)}function stopT(){clearInterval(tInt);tInt=null}function upd(){document.getElementById('timer').textContent=String(Math.floor(tLeft/60)).padStart(2,'0')+':'+String(tLeft%60).padStart(2,'0')}
-</script></body></html>
+let view='stopwatch';
+function toon(v){
+  view=v;
+  ['wereld','wekkers','stopwatch','timers'].forEach(function(p){
+    document.getElementById('pagina-'+p).style.display=(p===v?'flex':'none');
+    if(p==='stopwatch') document.getElementById('pagina-'+p).style.display=(p===v?'flex':'none');
+    if(p!=='stopwatch' && p===v) document.getElementById('pagina-'+p).style.display='block';
+    document.getElementById('tab-'+p).classList.toggle('actief',p===v);
+  });
+}
+/* ---- WERELDKLOK ---- */
+let steden=['Amsterdam','Londen','New York','Tokio'];
+try{ let s=JSON.parse(localStorage.getItem('os_klok_steden')||'null'); if(s) steden=s; }catch(e){}
+let offsets={'Amsterdam':1,'Londen':0,'Parijs':1,'New York':-5,'Dubai':4,'Tokio':9,'Sydney':11};
+function renderWereld(){
+  let nu=new Date();
+  document.getElementById('wereldLijst').innerHTML=steden.map(function(stad){
+    let off=offsets[stad]||0;
+    let d=new Date(nu.getTime() + (off - (-nu.getTimezoneOffset()/60))*3600000);
+    let tijd=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+    let verschil=off-1; let vs=verschil===0?'Zelfde tijd als hier':(verschil>0?'+'+verschil+' uur':' '+verschil+' uur');
+    return '<div class="stad"><div><b>'+stad+'</b><small>'+vs+'</small></div><div><span class="tijd">'+tijd+'</span><button class="del" onclick="verwijderStad(\''+stad+'\')">✕</button></div></div>';
+  }).join('');
+}
+function voegStadToe(){ let s=document.getElementById('nieuweStad').value; if(steden.indexOf(s)===-1){ steden.push(s); localStorage.setItem('os_klok_steden',JSON.stringify(steden)); renderWereld(); } }
+function verwijderStad(s){ steden=steden.filter(function(x){return x!==s}); localStorage.setItem('os_klok_steden',JSON.stringify(steden)); renderWereld(); }
+setInterval(renderWereld,10000); renderWereld();
+
+/* ---- WEKKERS ---- */
+let wekkers=[];
+try{ let s=JSON.parse(localStorage.getItem('os_wekkers')||'null'); if(s) wekkers=s; }catch(e){}
+function renderWekkers(){
+  if(!wekkers.length){ document.getElementById('wekkerLijst').innerHTML='<p class="leeg">Nog geen wekkers.<br>Voeg er hieronder eentje toe!</p>'; return; }
+  document.getElementById('wekkerLijst').innerHTML=wekkers.map(function(w,i){
+    return '<div class="wekker"><div style="flex:1"><div class="tijd">'+w.tijd+'</div><div class="label">'+(w.naam||'')+' • '+w.herhaal+'</div></div><button class="switch '+(w.aan?'':'uit')+'" onclick="toggleWekker('+i+')"></button><button style="border:0;background:transparent;color:#ff3b30;font-size:20px;cursor:pointer" onclick="verwijderWekker('+i+')">✕</button></div>';
+  }).join('');
+}
+function voegWekkerToe(){
+  let tijd=document.getElementById('wekkerTijd').value||'07:30';
+  let naam=document.getElementById('wekkerNaam').value.trim()||'Wekker';
+  let herhaal=document.getElementById('wekkerHerhaal').value;
+  wekkers.push({tijd:tijd,naam:naam,herhaal:herhaal,aan:true});
+  localStorage.setItem('os_wekkers',JSON.stringify(wekkers));
+  document.getElementById('wekkerNaam').value='';
+  renderWekkers();
+}
+function toggleWekker(i){ wekkers[i].aan=!wekkers[i].aan; localStorage.setItem('os_wekkers',JSON.stringify(wekkers)); renderWekkers(); }
+function verwijderWekker(i){ if(!confirm('Wekker verwijderen?')) return; wekkers.splice(i,1); localStorage.setItem('os_wekkers',JSON.stringify(wekkers)); renderWekkers(); }
+renderWekkers();
+// Check elke 30 sec of een wekker af moet gaan
+setInterval(function(){
+  let nu=new Date(); let t=String(nu.getHours()).padStart(2,'0')+':'+String(nu.getMinutes()).padStart(2,'0');
+  wekkers.forEach(function(w){
+    if(w.aan && w.tijd===t && nu.getSeconds()<30){
+      if(!w._afgegaan){ w._afgegaan=true; alert('⏰ WEKKER! Het is '+t+' - '+w.naam); }
+    } else if(w.tijd!==t){ w._afgegaan=false; }
+  });
+},10000);
+
+/* ---- STOPWATCH ---- */
+let swStart=0, swElapsed=0, swTimer=null, swLoopt=false, rondes=[], laatsteRonde=0;
+function fmt(ms){
+  let totaal=Math.floor(ms/10);
+  let min=Math.floor(totaal/6000); let sec=Math.floor((totaal%6000)/100); let hon=totaal%100;
+  return String(min).padStart(2,'0')+':'+String(sec).padStart(2,'0')+'<span>, '+String(hon).padStart(2,'0')+'</span>';
+}
+function fmtKort(ms){
+  let totaal=Math.floor(ms/10);
+  let min=Math.floor(totaal/6000); let sec=Math.floor((totaal%6000)/100); let hon=totaal%100;
+  return String(min).padStart(2,'0')+':'+String(sec).padStart(2,'0')+','+String(hon).padStart(2,'0');
+}
+function updateSW(){
+  let nu=swLoopt?Date.now()-swStart+swElapsed:swElapsed;
+  document.getElementById('stopTijd').innerHTML=fmt(nu);
+}
+function toggleStopwatch(){
+  let btn=document.getElementById('startBtn');
+  let rondeBtn=document.getElementById('rondeBtn');
+  if(!swLoopt){
+    swLoopt=true; swStart=Date.now();
+    swTimer=setInterval(updateSW,16);
+    btn.textContent='Stop'; btn.className='rood'; rondeBtn.disabled=false; rondeBtn.textContent='Ronde';
+  } else {
+    swLoopt=false; swElapsed=Date.now()-swStart+swElapsed;
+    clearInterval(swTimer); updateSW();
+    btn.textContent='Start'; btn.className='groen'; rondeBtn.textContent='Wis';
+  }
+}
+function ronde(){
+  if(swLoopt){
+    let nu=Date.now()-swStart+swElapsed;
+    let tussen=nu-laatsteRonde; laatsteRonde=nu;
+    rondes.unshift({tussen:tussen,totaal:nu});
+    renderRondes();
+  } else {
+    // Wis alles
+    swElapsed=0; rondes=[]; laatsteRonde=0; updateSW(); renderRondes();
+    document.getElementById('rondeBtn').textContent='Ronde';
+    document.getElementById('rondeBtn').disabled=true;
+  }
+}
+function renderRondes(){
+  if(!rondes.length){ document.getElementById('rondenLijst').innerHTML='<p class="leeg" id="rondenLeeg">Nog geen rondes.<br>Druk op Start en dan op Ronde.</p>'; return; }
+  let tijden=rondes.map(function(r){return r.tussen});
+  let snelste=Math.min.apply(null,tijden); let langzaamste=Math.max.apply(null,tijden);
+  document.getElementById('rondenLijst').innerHTML=rondes.map(function(r,i){
+    let nr=rondes.length-i;
+    let cls=''; if(rondes.length>=2){ if(r.tussen===snelste) cls='snel'; if(r.tussen===langzaamste) cls='langzaam'; }
+    return '<div class="rondeRij '+cls+'"><span>Ronde '+nr+'</span><span>'+fmtKort(r.tussen)+'</span><span>'+fmtKort(r.totaal)+'</span></div>';
+  }).join('');
+}
+updateSW();
+
+/* ---- TIMERS ---- */
+let timerTotaal=300, timerOver=300, timerTimer=null, timerLoopt=false;
+function timerWeergave(){
+  let m=Math.floor(timerOver/60); let s=timerOver%60;
+  let txt=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  document.getElementById('timerRing').textContent=txt;
+}
+function toggleTimer(){
+  let btn=document.getElementById('timerStartBtn');
+  if(!timerLoopt){
+    let min=parseInt(document.getElementById('timerMin').value||'0'); let sec=parseInt(document.getElementById('timerSec').value||'0');
+    if(timerOver<=0 || timerOver===timerTotaal){ timerTotaal=min*60+sec; timerOver=timerTotaal; }
+    if(timerOver<=0){ alert('Kies eerst een tijd!'); return; }
+    timerLoopt=true; btn.textContent='Pauze'; btn.style.background='#ff9f0a';
+    document.getElementById('timerStatus').textContent='Timer loopt... '+(document.getElementById('timerNaam').value||'');
+    timerTimer=setInterval(function(){
+      timerOver--; timerWeergave();
+      if(timerOver<=0){ clearInterval(timerTimer); timerLoopt=false; btn.textContent='Start'; btn.style.background='#30d158'; document.getElementById('timerStatus').textContent='KLAAR! ⏰'; alert('⏰ TIMER KLAAR! '+(document.getElementById('timerNaam').value||'')); }
+    },1000);
+  } else {
+    timerLoopt=false; clearInterval(timerTimer); btn.textContent='Start'; btn.style.background='#30d158';
+    document.getElementById('timerStatus').textContent='Gepauzeerd.';
+  }
+}
+function resetTimer(){
+  clearInterval(timerTimer); timerLoopt=false;
+  document.getElementById('timerStartBtn').textContent='Start'; document.getElementById('timerStartBtn').style.background='#30d158';
+  let min=parseInt(document.getElementById('timerMin').value||'5'); let sec=parseInt(document.getElementById('timerSec').value||'0');
+  timerTotaal=min*60+sec; timerOver=timerTotaal; timerWeergave();
+  document.getElementById('timerStatus').textContent='Klaar om te starten.';
+}
+document.getElementById('timerMin').addEventListener('change',resetTimer);
+document.getElementById('timerSec').addEventListener('change',resetTimer);
+timerWeergave();
+toon('stopwatch');
+</script>
+</body>
+</html>
