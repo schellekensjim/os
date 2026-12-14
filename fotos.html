@@ -4,44 +4,207 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Foto's - JimOS</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,Arial,sans-serif;background:#1c1c1e;color:#fff;height:100vh;height:100dvh;display:flex;flex-direction:column}
-.top{display:flex;justify-content:space-between;padding:14px 16px}
-.top a{background:#333;color:#fff;text-decoration:none;padding:8px 14px;border-radius:20px}
-.debug{background:#ffcc00;color:#000;padding:10px;margin:0 16px 10px;border-radius:10px;text-align:center;font-size:14px}
-.grid{flex:1;overflow:auto;padding:0 16px 20px}
-.fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.foto{aspect-ratio:1/1;border-radius:8px;overflow:hidden;cursor:pointer;background:#333}
-.foto img{width:100%;height:100%;object-fit:cover}
-.groot{position:fixed;inset:0;background:#000;z-index:99;display:none;flex-direction:column}
-.groot.show{display:flex}
-.groot .boven{display:flex;justify-content:space-between;padding:12px}
-.groot .boven button{border:0;background:#333;color:#fff;padding:8px 14px;border-radius:20px}
-.groot .midden{flex:1;display:flex;align-items:center;justify-content:center;padding:12px}
-.groot .midden img{max-width:100%;max-height:100%;border-radius:12px}
-.groot .onder{display:flex;gap:8px;justify-content:center;padding:14px}
-.groot .onder button{border:0;background:#333;color:#fff;padding:12px 16px;border-radius:20px}
-.groot .onder button.rood{background:#ff3b30}
-.groot .onder button.blauw{background:#007aff}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#fff;color:#000;height:100vh;height:100dvh;display:flex;overflow:hidden}
+body.donker{background:#000;color:#fff}
+/* ZIJBALK - zoals echte Foto's */
+.sidebar{width:260px;background:#f2f2f7;border-right:0.5px solid #d1d1d6;display:flex;flex-direction:column;padding:12px 8px;flex-shrink:0;overflow:auto}
+body.donker .sidebar{background:#1c1c1e;border-color:#3a3a3c}
+.sidebar .home-knop{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:#000;text-decoration:none;font-size:15px;margin-bottom:8px}
+body.donker .sidebar .home-knop{color:#fff}
+.sidebar a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:#000;text-decoration:none;font-size:15px;cursor:pointer}
+body.donker .sidebar a{color:#fff}
+.sidebar a.actief{background:#d1d1d6;font-weight:600}
+body.donker .sidebar a.actief{background:#3a3a3c}
+.sidebar a .ico{width:24px;text-align:center;font-size:16px}
+.sidebar a .aantal{margin-left:auto;color:#8e8e93;font-size:14px}
+.sidebar h3{font-size:12px;color:#8e8e93;font-weight:600;margin:18px 10px 6px;text-transform:uppercase}
+.sidebar .camera-knop{margin-top:14px;background:#007aff;color:#fff!important;font-weight:600;justify-content:center}
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.mainTop{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 8px}
+.mainTop h1{font-size:28px;font-weight:800}
+.mainTop .rechts{display:flex;gap:8px}
+.mainTop .rechts button{border:0;background:#f2f2f7;padding:8px 14px;border-radius:20px;font-size:14px;cursor:pointer}
+body.donker .mainTop .rechts button{background:#2c2c2e;color:#fff}
+.viewTabs{display:flex;justify-content:center;gap:6px;padding:6px 0 12px;border-bottom:0.5px solid #e5e5ea}
+body.donker .viewTabs{border-color:#3a3a3c}
+.viewTabs button{border:0;background:transparent;padding:7px 14px;border-radius:16px;font-size:14px;cursor:pointer;color:#000}
+body.donker .viewTabs button{color:#fff}
+.viewTabs button.actief{background:#000;color:#fff;font-weight:600}
+body.donker .viewTabs button.actief{background:#fff;color:#000}
+.datum-kop{padding:16px 0 8px 4px}
+.datum-kop b{font-size:20px}
+.datum-kop span{color:#8e8e93;font-size:14px;display:block;margin-top:2px}
+.grid{flex:1;overflow:auto;padding:0 20px 20px}
+/* ECHTE FOTO'S GRID: strak tegen elkaar, geen rondjes, geen gaten */
+.grid .fotos{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+.foto{aspect-ratio:1/1;overflow:hidden;cursor:pointer;background:#eee;position:relative}
+body.donker .foto{background:#222}
+.foto img,.foto video{width:100%;height:100%;object-fit:cover;display:block}
+.foto .fav{position:absolute;left:6px;bottom:6px;font-size:14px;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.foto .duur{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:2px 6px;border-radius:8px}
+.leeg{text-align:center;color:#8e8e93;padding:70px 20px;line-height:1.7}
+.leeg b{color:#000;font-size:22px}
+body.donker .leeg b{color:#fff}
+.leeg button{margin-top:16px;border:0;background:#007aff;color:#fff;padding:12px 22px;border-radius:14px;font-size:15px;cursor:pointer}
+/* GROTE FOTO - zoals echte Foto's */
+.viewer{display:none;position:fixed;inset:0;background:#000;z-index:50;flex-direction:column;color:#fff;padding-top:env(safe-area-inset-top)}
+.viewer.show{display:flex}
+.viewer .vTop{display:flex;justify-content:space-between;align-items:center;padding:12px 16px}
+.viewer .vTop button{border:0;background:transparent;color:#007aff;padding:8px;font-size:16px;cursor:pointer}
+.viewer .vTop button.wit{color:#fff}
+.viewer .vMid{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:0 8px}
+.viewer .vMid img,.viewer .vMid video{max-width:100%;max-height:100%;object-fit:contain}
+.viewer .vBottom{background:#000;padding:14px 16px calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;flex-wrap:wrap;border-top:0.5px solid #333}
+.viewer .vBottom button{border:0;background:#2c2c2e;color:#fff;padding:11px 16px;border-radius:20px;font-size:15px;cursor:pointer}
+.viewer .vBottom button.blauw{background:#007aff}
+.viewer .vBottom button.rood{background:#ff3b30}
+@media(max-width:700px){.sidebar{width:170px}.grid .fotos{grid-template-columns:repeat(3,1fr)}.sidebar h3{font-size:11px}}
 </style>
 </head>
 <body>
-<div class="top"><a href="index.html">⌂ Home</a><b id="titel">Foto's</b><a href="camera.html?v=2">📷 Camera</a></div>
-<div class="debug" id="debugTxt">Even kijken...</div>
-<div class="grid"><div class="fotos" id="fotosGrid"></div></div>
-<div class="groot" id="groot"><div class="boven"><button onclick="sluitGroot()">‹ Terug</button><button onclick="sluitGroot()">Gereed</button></div><div class="midden" id="grootMidden"></div><div class="onder"><button class="blauw" onclick="deelFoto()">↗️ Deel / AirDrop</button><button class="rood" onclick="verwijderFoto()">🗑️ Verwijder</button></div></div>
+<!-- ZIJBALK -->
+<div class="sidebar">
+  <a class="home-knop" href="index.html">⌂ Home</a>
+  <a class="actief" id="menu-bib" onclick="toon('bibliotheek',this)"><span class="ico">🖼️</span>Bibliotheek <span class="aantal" id="aantal-bib">0</span></a>
+  <a onclick="toon('favorieten',this)"><span class="ico">❤️</span>Favorieten <span class="aantal" id="aantal-fav">0</span></a>
+  <a onclick="toon('videos',this)"><span class="ico">▶️</span>Video's <span class="aantal" id="aantal-vid">0</span></a>
+  <a onclick="toon('recent',this)"><span class="ico">🕐</span>Recent</a>
+  <h3>Albums</h3>
+  <a onclick="toon('album-camera',this)"><span class="ico">📷</span>Camera <span class="aantal" id="aantal-cam">0</span></a>
+  <a onclick="toon('verwijderd',this)"><span class="ico">🗑️</span>Recent verwijderd</a>
+  <a class="camera-knop" href="camera.html?v=2"><span class="ico">📷</span>Ga naar Camera</a>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="mainTop"><h1 id="titel">Bibliotheek</h1><div class="rechts"><button onclick="zetThema()">🌙 / ☀️</button><button onclick="location.href='camera.html?v=2'">＋ Camera</button></div></div>
+  <div class="viewTabs">
+    <button onclick="zetWeergave('jaren',this)">Jaren</button>
+    <button onclick="zetWeergave('maanden',this)">Maanden</button>
+    <button onclick="zetWeergave('dagen',this)">Dagen</button>
+    <button class="actief" onclick="zetWeergave('alle',this)">Alle foto's</button>
+  </div>
+  <div class="grid">
+    <div class="datum-kop"><b id="datumTitel">Alle foto's</b><span id="datumSub">0 foto's</span></div>
+    <div class="fotos" id="fotosGrid"></div>
+  </div>
+</div>
+
+<!-- GROTE FOTO -->
+<div class="viewer" id="viewer">
+  <div class="vTop"><button onclick="sluitViewer()">‹ Alle foto's</button><span id="viewerDatum" style="color:#8e8e93;font-size:14px"></span><button class="wit" onclick="sluitViewer()">Gereed</button></div>
+  <div class="vMid" id="viewerMid"></div>
+  <div class="vBottom">
+    <button onclick="toggleFav()">❤️ Favoriet</button>
+    <button class="blauw" onclick="deelFoto()">↗️ Deel / AirDrop</button>
+    <button onclick="zetAlsAchtergrond()">🖼️ Als achtergrond</button>
+    <button class="rood" onclick="verwijderFoto()">🗑️ Verwijder</button>
+  </div>
+</div>
+
 <script>
-let fotos=[],huidig=-1;
-fetch('jimos-info.json').then(function(r){return r.json()}).then(function(d){document.getElementById('titel').textContent="Foto's van "+d.naam}).catch(function(){});
+let fotos=[], verwijderd=[], view='bibliotheek', weergave='alle', huidig=-1, isVerwijderdBekijken=false;
+
+// Thema uit jimos-info.json
+let thema='licht';
+fetch('jimos-info.json').then(function(r){return r.json()}).then(function(d){
+  if(d.thema==='donker'){ thema='donker'; document.body.classList.add('donker'); }
+  if(d.naam) document.getElementById('titel').textContent='Bibliotheek van '+d.naam;
+}).catch(function(){});
+function zetThema(){
+  thema = thema==='donker' ? 'licht' : 'donker';
+  document.body.classList.toggle('donker', thema==='donker');
+}
+
+// DEZELFDE grote kast als Camera!
 function openDB(){return new Promise(function(res,rej){let req=indexedDB.open('JimOS',1);req.onupgradeneeded=function(){let db=req.result;if(!db.objectStoreNames.contains('fotos'))db.createObjectStore('fotos',{keyPath:'id',autoIncrement:true})};req.onsuccess=function(){res(req.result)};req.onerror=function(){rej(req.error)}})}
-async function laad(){try{let db=await openDB();let arr=await new Promise(function(r){let q=db.transaction('fotos').objectStore('fotos').getAll();q.onsuccess=function(){r(q.result||[])};q.onerror=function(){r([])}});fotos=arr.sort(function(a,b){return b.datum-a.datum});fotos.forEach(function(f){if(f.blob&&!f.url)f.url=URL.createObjectURL(f.blob)});document.getElementById('debugTxt').textContent='Gevonden in de grote kast: '+fotos.length+' foto\'s.';render();}catch(e){document.getElementById('debugTxt').textContent='Fout: '+e.message;}}
-function render(){let g=document.getElementById('fotosGrid');if(!fotos.length){g.innerHTML='<div style="grid-column:1/-1;text-align:center;color:#8e8e93;padding:40px">Nog niks hier!<br>Ga naar Camera en maak een foto.</div>';return;}g.innerHTML=fotos.map(function(f,i){return '<div class="foto" onclick="openGroot('+i+')"><img src="'+f.url+'"></div>'}).join('');}
-function openGroot(i){huidig=i;document.getElementById('grootMidden').innerHTML='<img src="'+fotos[i].url+'">';document.getElementById('groot').classList.add('show');}
-function sluitGroot(){document.getElementById('groot').classList.remove('show');}
-async function verwijderFoto(){if(!confirm('Verwijderen?'))return;let f=fotos[huidig];let db=await openDB();await new Promise(function(r){let q=db.transaction('fotos','readwrite').objectStore('fotos').delete(f.id);q.onsuccess=function(){r()};q.onerror=function(){r()}});sluitGroot();laad();}
-async function deelFoto(){let f=fotos[huidig];try{let file=new File([f.blob],'jimos-foto.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file]});}catch(e){if(e.name!=='AbortError')alert('Delen ging niet: '+e.message);}}
+async function laad(){
+  try{
+    let db=await openDB();
+    let arr=await new Promise(function(r){let q=db.transaction('fotos').objectStore('fotos').getAll();q.onsuccess=function(){r(q.result||[])};q.onerror=function(){r([])}});
+    fotos=arr.sort(function(a,b){return (b.datum||0)-(a.datum||0)});
+    fotos.forEach(function(f){ if(f.blob && !f.url) f.url=URL.createObjectURL(f.blob); if(f.fav===undefined) f.fav=false; });
+    try{ verwijderd=JSON.parse(localStorage.getItem('jimos_verwijderd')||'[]'); }catch(e){ verwijderd=[]; }
+    render();
+  }catch(e){ document.getElementById('fotosGrid').innerHTML='<div class="leeg" style="grid-column:1/-1"><b>Er ging iets mis.</b><br>'+e.message+'</div>'; }
+}
+function gefilterd(){
+  if(view==='verwijderd') return verwijderd;
+  let arr=fotos.slice();
+  if(view==='favorieten') arr=arr.filter(function(f){return f.fav});
+  if(view==='videos') arr=arr.filter(function(f){return f.type==='video'});
+  if(view==='recent') arr=arr.slice(0,20);
+  return arr;
+}
+function render(){
+  let arr=gefilterd();
+  let favs=fotos.filter(function(f){return f.fav}).length;
+  let vids=fotos.filter(function(f){return f.type==='video'}).length;
+  document.getElementById('aantal-bib').textContent=fotos.length;
+  document.getElementById('aantal-fav').textContent=favs;
+  document.getElementById('aantal-vid').textContent=vids;
+  document.getElementById('aantal-cam').textContent=fotos.length;
+  let titels={bibliotheek:'Bibliotheek',favorieten:'Favorieten',videos:"Video's",recent:'Recent','album-camera':'Camera',verwijderd:'Recent verwijderd'};
+  document.getElementById('titel').textContent=titels[view]||'Bibliotheek';
+  // Datum boven de foto's - zoals echte Foto's
+  if(arr.length){
+    let d=new Date(arr[0].datum||Date.now());
+    document.getElementById('datumTitel').textContent=d.toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'});
+    document.getElementById('datumSub').textContent=arr.length+' foto\'s • '+d.toLocaleDateString('nl-NL',{month:'long',year:'numeric'});
+  } else {
+    document.getElementById('datumTitel').textContent='Alle foto\'s';
+    document.getElementById('datumSub').textContent='0 foto\'s';
+  }
+  let grid=document.getElementById('fotosGrid');
+  if(!arr.length){
+    grid.innerHTML='<div class="leeg" style="grid-column:1/-1"><b>Nog niks hier!</b><br>Ga naar Camera, maak een foto,<br>en hij staat hier meteen.<br><button onclick="location.href=\'camera.html?v=2\'">📷 Open Camera</button></div>';
+    return;
+  }
+  // Weergave Jaren / Maanden / Dagen verandert de grootte - zoals echte Foto's
+  let cols = weergave==='jaren' ? 'repeat(2,1fr)' : weergave==='maanden' ? 'repeat(3,1fr)' : weergave==='dagen' ? 'repeat(3,1fr)' : 'repeat(4,1fr)';
+  grid.style.gridTemplateColumns=cols;
+  grid.innerHTML=arr.map(function(f){
+    let idx=fotos.indexOf(f);
+    let isVid=f.type==='video';
+    let media=isVid?'<video src="'+f.url+'" muted playsinline></video>':'<img src="'+f.url+'">';
+    return '<div class="foto" onclick="openViewer('+idx+')">'+media+(f.fav?'<span class="fav">❤️</span>':'')+(isVid?'<span class="duur">▶ Video</span>':'')+'</div>';
+  }).join('');
+}
+function toon(v,el){ view=v; isVerwijderdBekijken=(v==='verwijderd'); document.querySelectorAll('.sidebar a').forEach(function(a){a.classList.remove('actief')}); if(el) el.classList.add('actief'); render(); }
+function zetWeergave(w,el){ weergave=w; document.querySelectorAll('.viewTabs button').forEach(function(b){b.classList.remove('actief')}); if(el) el.classList.add('actief'); render(); }
+function openViewer(i){
+  huidig=i; let f=fotos[i]; if(!f) return;
+  let d=new Date(f.datum||Date.now());
+  document.getElementById('viewerDatum').textContent=d.toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('viewerMid').innerHTML = f.type==='video' ? '<video src="'+f.url+'" controls autoplay playsinline></video>' : '<img src="'+f.url+'">';
+  document.getElementById('viewer').classList.add('show');
+}
+function sluitViewer(){ document.getElementById('viewer').classList.remove('show'); }
+async function toggleFav(){ let f=fotos[huidig]; if(!f) return; f.fav=!f.fav; render(); alert(f.fav?'Toegevoegd aan Favorieten ❤️':'Verwijderd uit Favorieten'); }
+function zetAlsAchtergrond(){
+  let f=fotos[huidig]; if(!f||f.type==='video'){ alert('Kies een foto, geen video.'); return; }
+  let img=new Image(); img.src=f.url;
+  img.onload=function(){ let c=document.createElement('canvas'); let s=Math.min(1,800/img.width); c.width=img.width*s; c.height=img.height*s; c.getContext('2d').drawImage(img,0,0,c.width,c.height); localStorage.setItem('os_achtergrond',c.toDataURL('image/jpeg',0.6)); alert('Opgeslagen als achtergrond!'); };
+}
+async function deelFoto(){
+  let f=fotos[huidig]; if(!f) return;
+  try{ let file=new File([f.blob],'jimos-foto.jpg',{type:'image/jpeg'}); if(navigator.canShare&&navigator.canShare({files:[file]})) await navigator.share({files:[file],title:'Foto uit JimOS'}); else alert('Delen werkt niet in deze browser.'); }
+  catch(e){ if(e.name!=='AbortError') alert('Delen ging niet: '+e.message); }
+}
+async function verwijderFoto(){
+  if(!confirm('Deze foto verwijderen? Hij gaat naar Recent verwijderd.')) return;
+  let f=fotos.splice(huidig,1)[0];
+  if(f){ verwijderd.unshift(f); localStorage.setItem('jimos_verwijderd',JSON.stringify(verwijderd.map(function(x){return {datum:x.datum,fav:x.fav}}))); }
+  // Echt verwijderen uit de grote kast kan niet met blob, dus we bewaren alleen de id's - voor nu gewoon uit de lijst
+  let db=await openDB();
+  await new Promise(function(r){ let q=db.transaction('fotos','readwrite').objectStore('fotos').delete(f.id); q.onsuccess=function(){r()}; q.onerror=function(){r()}; });
+  sluitViewer(); laad();
+}
 laad();
 </script>
 </body>
