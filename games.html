@@ -1,20 +1,200 @@
 <!DOCTYPE html>
 <html lang="nl">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><title>Games</title>
-<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#fff;color:#000;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}.nav{background:#ff3b30;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}.nav a{color:#fff;text-decoration:none;font-size:17px;display:flex;align-items:center;gap:6px}.nav a img{width:24px;height:24px;border-radius:6px}.nav h1{font-size:22px;font-weight:700}.content{flex:1;padding:16px;background:#f2f2f7;overflow:auto}.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px}.card p{color:#6c6c70;line-height:1.5}input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size:16px;margin:10px 0}button{border:0;border-radius:12px;background:#ff3b30;color:#fff;padding:12px 14px;font-size:16px;cursor:pointer}button.light{background:#e9e9ea;color:#000}.row{display:flex;gap:10px}.gameBtn{font-size:28px;padding:14px;background:#fff;border-radius:14px;flex:1;color:#111;border:1px solid #eee}</style>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Games - JimOS</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#000;color:#fff;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.top{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#1a365d}
+.top a{color:#fff;text-decoration:none;font-size:13px;background:rgba(255,255,255,.15);padding:8px 12px;border-radius:20px}
+.menu{display:flex;gap:2px;background:rgba(0,0,0,.3);padding:4px;border-radius:22px}
+.menu button{border:0;background:transparent;color:#fff;padding:8px 14px;border-radius:18px;font-size:14px;cursor:pointer;white-space:nowrap}
+.menu button.actief{background:rgba(255,255,255,.3);font-weight:700}
+.avatar{width:34px;height:34px;border-radius:50%;background:#ffc0cb;color:#b3003a;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+.scroll{flex:1;overflow:auto;background:#000}
+/* HERO - precies zoals je screenshot */
+.hero{background:linear-gradient(90deg,#0a6cff 0%,#0a5cff 40%,#001f6e 100%);display:flex;gap:14px;padding:22px 14px 14px;position:relative;min-height:320px}
+.hero-links{width:32%;display:flex;flex-direction:column;justify-content:center;flex-shrink:0}
+.hero-links .awards{font-size:11px;letter-spacing:1px;color:#aed6ff;font-weight:800}
+.hero-links h1{font-size:30px;line-height:1.05;margin:8px 0 6px}
+.hero-links p{color:#d6eaff;font-size:14px}
+.bekijk{margin-top:16px;background:rgba(255,255,255,.25);color:#fff;border:0;padding:13px;border-radius:14px;font-size:15px;cursor:pointer;width:100%}
+.hero-rechts{flex:1;position:relative}
+.hero-foto{width:100%;height:240px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:120px;position:relative}
+.pijl{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.2);border:0;color:#fff;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;z-index:2}
+.pijl.links{left:6px}.pijl.rechts{right:6px}
+.dots{text-align:center;padding:10px 0 4px;letter-spacing:6px;color:rgba(255,255,255,.5);font-size:14px}
+.dots b{color:#fff}
+/* RIJEN */
+.sectie{padding:16px 12px 4px}
+.sectie h2{font-size:20px}
+.sectie p{color:#999;font-size:13px}
+.rij{display:flex;gap:12px;overflow-x:auto;padding:10px 12px 20px;scroll-snap-type:x mandatory}
+.kaart{min-width:280px;max-width:280px;border-radius:18px;overflow:hidden;background:#1c1c1e;cursor:pointer;scroll-snap-align:start;flex-shrink:0}
+.kaart .boven{height:180px;display:flex;align-items:center;justify-content:center;font-size:90px;position:relative}
+.kaart .onder{padding:12px}
+.kaart .onder b{font-size:16px;display:block}
+.kaart .onder span{font-size:12px;color:#aaa}
+.speel-knop{margin-top:10px;background:#FF3B30;color:#fff;border:0;width:100%;padding:11px;border-radius:12px;font-weight:700;cursor:pointer}
+/* SPEEL SCHERM */
+.speel{position:fixed;inset:0;background:#fff;color:#000;z-index:99;display:none;flex-direction:column}
+.speel.open{display:flex}
+.speel-top{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:0.5px solid #eee}
+.speel-top button{border:0;background:#f2f2f7;padding:8px 14px;border-radius:20px;cursor:pointer}
+.speel-top button.rood{background:#FF3B30;color:#fff}
+.gebied{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;align-items:center}
+canvas{background:#111;border-radius:14px;max-width:100%;touch-action:none}
+.knoppen{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.knoppen button{border:0;background:#f2f2f7;padding:12px 16px;border-radius:14px;font-size:15px;cursor:pointer}
+.knoppen button.blauw{background:#007aff;color:#fff}
+.geheugen{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:360px}
+.geheugen button{aspect-ratio:1;border:0;border-radius:12px;background:#007aff;color:#fff;font-size:28px;cursor:pointer}
+.geheugen button.open{background:#fff;border:2px solid #007aff;color:#000}
+.geheugen button.goed{background:#34c759;color:#fff}
+.boter{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:300px}
+.boter button{aspect-ratio:1;border:0;border-radius:14px;background:#f2f2f7;font-size:36px;font-weight:800;cursor:pointer}
+.score{font-size:18px;font-weight:700;margin:8px 0;text-align:center}
+</style>
 </head>
 <body>
-<div class="nav"><a href="index.html"><img src="home.png"> Home</a><h1>Games</h1><span style="width:60px"></span></div>
-<div class="content">
-<div class="card"><h3>Raad het getal (1-20)</h3><input id="guess" placeholder="Typ een getal 1-20"><button style="width:100%" onclick="check()">Raad!</button><p id="gOut"></p><button class="light" style="margin-top:8px" onclick="newG()">Nieuw spel</button></div>
-<div class="card"><h3>Memory</h3><p id="mInfo">Vind alle 8 paren!</p><div id="mGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px"></div><button class="light" style="margin-top:10px" onclick="initM()">Opnieuw</button></div>
-<div class="card"><h3>Steen Papier Schaar</h3><div class="row"><button class="gameBtn" onclick="rps('✊')">✊</button><button class="gameBtn" onclick="rps('✋')">✋</button><button class="gameBtn" onclick="rps('✌️')">✌️</button></div><p id="rOut"></p></div>
+<div class="top">
+  <a href="index.html">⌂ Home</a>
+  <div class="menu"><button class="actief" onclick="toonTab('home',this)">Home</button><button onclick="toonTab('arcade',this)">Arcade</button><button onclick="toonTab('vrienden',this)">Vrienden</button><button onclick="toonTab('bieb',this)">Bibliotheek</button><button onclick="document.getElementById('zoek').focus()">🔍</button></div>
+  <div class="avatar" id="avatarJ">J</div>
 </div>
+
+<div class="scroll">
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-links">
+      <div class="awards">JIMOS GAME AWARDS</div>
+      <h1 id="heroTitel">JimOS-game<br>van het jaar</h1>
+      <p id="heroSub">Snake</p>
+      <button class="bekijk" onclick="openSpel(heroSpel)">Bekijk</button>
+    </div>
+    <div class="hero-rechts">
+      <button class="pijl links" onclick="heroVorige()">‹</button>
+      <div class="hero-foto" id="heroFoto" onclick="openSpel(heroSpel)">🐍</div>
+      <button class="pijl rechts" onclick="heroVolgende()">›</button>
+    </div>
+  </div>
+  <div class="dots" id="dots">● ○ ○</div>
+  <div style="padding:0 14px"><input id="zoek" placeholder="🔍 Zoek een spel..." oninput="zoekSpel(this.value)" style="width:100%;padding:11px;border-radius:12px;border:0;background:#1c1c1e;color:#fff;font-size:14px"></div>
+
+  <!-- NIEUWE SUPERGAMES - zoals op je screenshot -->
+  <div class="sectie"><h2>Nieuwe supergames ›</h2><p>Bekijk onze nieuwste keuzes</p></div>
+  <div class="rij" id="rijNieuw">
+    <div class="kaart" onclick="openSpel('snake')"><div class="boven" style="background:linear-gradient(180deg,#5a2ea6,#1a0b2e)">🐍</div><div class="onder"><b>Snake</b><span>JimOS Game van het Jaar • Actie</span><button class="speel-knop">▶ SPEEL NU</button></div></div>
+    <div class="kaart" onclick="openSpel('geheugen')"><div class="boven" style="background:linear-gradient(180deg,#5a2ea6,#2a0a5e)">🧠</div><div class="onder"><b>Memory</b><span>Puzzel • Onthouden</span><button class="speel-knop">▶ SPEEL NU</button></div></div>
+    <div class="kaart" onclick="openSpel('klik')"><div class="boven" style="background:linear-gradient(180deg,#ffc107,#ff8f00)">⭐</div><div class="onder"><b>Raak de ster!</b><span>Reactie • Snel!</span><button class="speel-knop">▶ SPEEL NU</button></div></div>
+    <div class="kaart" onclick="openSpel('boterkaas')"><div class="boven" style="background:linear-gradient(180deg,#ff5252,#b71c1c)">❌</div><div class="onder"><b>Boter, Kaas & Eieren</b><span>2 spelers • Slim</span><button class="speel-knop">▶ SPEEL NU</button></div></div>
+  </div>
+
+  <div class="sectie" id="sectieArcade"><h2>JimOS Arcade ›</h2><p>Alle spellen, zonder reclame, zonder kopen</p></div>
+  <div class="rij">
+    <div class="kaart" onclick="openSpel('snake')"><div class="boven" style="background:#1b5e20">🐍</div><div class="onder"><b>Snake</b><span>Highscore: <span class="hs" data-k="snake">0</span></span><button class="speel-knop">▶ SPEEL</button></div></div>
+    <div class="kaart" onclick="openSpel('geheugen')"><div class="boven" style="background:#311b92">🃏</div><div class="onder"><b>Memory</b><span>Highscore: <span class="hs" data-k="geheugen">0</span></span><button class="speel-knop">▶ SPEEL</button></div></div>
+    <div class="kaart" onclick="openSpel('boterkaas')"><div class="boven" style="background:#ff6f00">⭕</div><div class="onder"><b>Boter, Kaas & Eieren</b><span>Tegen JimOS</span><button class="speel-knop">▶ SPEEL</button></div></div>
+    <div class="kaart" onclick="openSpel('klik')"><div class="boven" style="background:#b71c1c">⭐</div><div class="onder"><b>Raak de ster!</b><span>Highscore: <span class="hs" data-k="klik">0</span></span><button class="speel-knop">▶ SPEEL</button></div></div>
+  </div>
+  <p style="text-align:center;color:#666;font-size:12px;padding:0 0 30px">JimOS Games • Alleen jouw spellen</p>
+</div>
+
+<!-- SPEEL SCHERM -->
+<div class="speel" id="speelScherm">
+  <div class="speel-top"><button onclick="sluitSpel()">‹ Games</button><b id="spelTitel">Spel</b><button class="rood" onclick="opnieuw()">↻ Opnieuw</button></div>
+  <div class="gebied">
+    <div class="score" id="spelScore"></div>
+    <div id="spel-snake" style="display:none;width:100%;max-width:360px;text-align:center">
+      <canvas id="snakeCanvas" width="320" height="320"></canvas>
+      <div class="knoppen"><button onclick="snakeDir('up')">⬆️</button></div>
+      <div class="knoppen"><button onclick="snakeDir('left')">⬅️</button><button onclick="snakeDir('down')">⬇️</button><button onclick="snakeDir('right')">➡️</button></div>
+    </div>
+    <div id="spel-geheugen" style="display:none;width:100%"><div class="geheugen" id="geheugenGrid"></div></div>
+    <div id="spel-boterkaas" style="display:none;width:100%;text-align:center"><p id="boterTekst" style="margin-bottom:10px;font-weight:600"></p><div class="boter" id="boterGrid"></div></div>
+    <div id="spel-klik" style="display:none;width:100%;text-align:center">
+      <p style="font-size:14px;color:#666">Tik zo snel mogelijk op de ⭐!</p>
+      <div id="klikVeld" style="height:280px;background:#f2f2f7;border-radius:16px;margin-top:12px;position:relative;overflow:hidden"><span id="klikSter" style="position:absolute;font-size:50px;cursor:pointer;display:none" onclick="klikSter()">⭐</span></div>
+      <div class="knoppen"><button class="blauw" onclick="startKlik()">▶ Start!</button></div>
+    </div>
+  </div>
+</div>
+
 <script>
-let secret=12;function newG(){secret=Math.floor(Math.random()*20)+1;document.getElementById('gOut').textContent='Nieuw getal gekozen!'}newG();
-function check(){let g=parseInt(document.getElementById('guess').value);if(isNaN(g)){document.getElementById('gOut').textContent='Typ eerst een getal!';return}if(g===secret)document.getElementById('gOut').textContent='JAAA! Het was '+secret+'!';else if(g<secret)document.getElementById('gOut').textContent='Te laag! Probeer hoger';else document.getElementById('gOut').textContent='Te hoog! Probeer lager'}
-let first=null,lock=false,pairs=0;function initM(){let em=['🍕','🍕','🚀','🚀','🐶','🐶','⚽','⚽','🍦','🍦','🦁','🦁','🌈','🌈','🎸','🎸'];em.sort(()=>Math.random()-0.5);first=null;pairs=0;document.getElementById('mInfo').textContent='Vind alle 8 paren!';document.getElementById('mGrid').innerHTML=em.map(e=>`<button class="gameBtn" data-e="${e}" onclick="flip(this)">❓</button>`).join('')}
-function flip(b){if(lock||b.textContent!=='❓')return;b.textContent=b.dataset.e;if(!first){first=b;return}if(first.dataset.e===b.dataset.e){first=null;pairs++;if(pairs===8)document.getElementById('mInfo').textContent='GEWONNEN! Je bent een kampioen!'}else{lock=true;let f=first;first=null;setTimeout(()=>{f.textContent='❓';b.textContent='❓';lock=false},700)}}
-function rps(c){let o=['✊','✋','✌️'];let pc=o[Math.floor(Math.random()*3)];let r='Gelijkspel!';if((c==='✊'&&pc==='✌️')||(c==='✋'&&pc==='✊')||(c==='✌️'&&pc==='✋'))r='Jij wint!';if((pc==='✊'&&c==='✌️')||(pc==='✋'&&c==='✊')||(pc==='✌️'&&c==='✋'))r='Computer wint...';document.getElementById('rOut').textContent='Jij: '+c+' vs Computer: '+pc+' - '+r}
-initM();
-</script></body></html>
+let mijnNaam='Jim';
+fetch('jimos-info.json').then(function(r){return r.json()}).then(function(d){ mijnNaam=d.naam||'Jim'; document.getElementById('avatarJ').textContent=mijnNaam.charAt(0); }).catch(function(){});
+
+// HERO slider - net als op je screenshot met pijltjes en puntjes
+let heroLijst=[
+  {spel:'snake', titel:'JimOS-game<br>van het jaar', sub:'Snake', emoji:'🐍', bg:'linear-gradient(180deg,#8bc34a,#2e7d32)'},
+  {spel:'geheugen', titel:'Beste puzzel<br>van het jaar', sub:'Memory', emoji:'🧠', bg:'linear-gradient(180deg,#7b1fa2,#311b92)'},
+  {spel:'klik', titel:'Snelste spel<br>van het jaar', sub:'Raak de ster!', emoji:'⭐', bg:'linear-gradient(180deg,#ffc107,#ff8f00)'}
+];
+let heroIdx=0, heroSpel='snake';
+function renderHero(){
+  let h=heroLijst[heroIdx]; heroSpel=h.spel;
+  document.getElementById('heroTitel').innerHTML=h.titel;
+  document.getElementById('heroSub').textContent=h.sub;
+  let f=document.getElementById('heroFoto'); f.textContent=h.emoji; f.style.background=h.bg;
+  document.getElementById('dots').innerHTML=heroLijst.map(function(_,i){ return i===heroIdx ? '<b>●</b>' : '○'; }).join(' ');
+}
+function heroVolgende(){ heroIdx=(heroIdx+1)%heroLijst.length; renderHero(); }
+function heroVorige(){ heroIdx=(heroIdx-1+heroLijst.length)%heroLijst.length; renderHero(); }
+renderHero();
+setInterval(heroVolgende,5000);
+
+function toonTab(naam,btn){
+  document.querySelectorAll('.menu button').forEach(function(b){b.classList.remove('actief')}); btn.classList.add('actief');
+  if(naam==='arcade') document.getElementById('sectieArcade').scrollIntoView({behavior:'smooth'});
+  if(naam==='home') document.querySelector('.scroll').scrollTo({top:0,behavior:'smooth'});
+}
+function zoekSpel(t){ t=t.toLowerCase(); document.querySelectorAll('.kaart').forEach(function(k){ k.style.display=k.textContent.toLowerCase().includes(t)?'':'none'; }); }
+
+function getScore(k){ return parseInt(localStorage.getItem('jimos_score_'+k)||'0'); }
+function setScore(k,v){ if(v>getScore(k)) localStorage.setItem('jimos_score_'+k,v); toonScores(); }
+function toonScores(){ document.querySelectorAll('.hs').forEach(function(el){ el.textContent=getScore(el.dataset.k); }); }
+toonScores();
+
+let huidig='';
+function openSpel(n){
+  huidig=n; document.getElementById('speelScherm').classList.add('open');
+  ['snake','geheugen','boterkaas','klik'].forEach(function(s){ document.getElementById('spel-'+s).style.display = s===n ? 'block':'none'; });
+  document.getElementById('spelTitel').textContent={snake:'🐍 Snake',geheugen:'🧠 Memory',boterkaas:'❌ Boter, Kaas & Eieren',klik:'⭐ Raak de ster!'}[n];
+  opnieuw();
+}
+function sluitSpel(){ document.getElementById('speelScherm').classList.remove('open'); stopSnake(); stopKlik(); }
+function opnieuw(){ if(huidig==='snake') startSnake(); if(huidig==='geheugen') startGeheugen(); if(huidig==='boterkaas') startBoter(); if(huidig==='klik') document.getElementById('klikSter').style.display='none'; }
+
+// SNAKE
+let snakeTimer=null, snake=[], dx=1, dy=0, eten={x:10,y:10}, sScore=0;
+function startSnake(){ stopSnake(); snake=[{x:8,y:10},{x:7,y:10},{x:6,y:10}]; dx=1; dy=0; sScore=0; document.getElementById('spelScore').textContent='Score: 0 • Highscore: '+getScore('snake'); plaatsEten(); snakeTimer=setInterval(function(){ stapSnake(); tekenSnake(); },150); }
+function plaatsEten(){ eten={x:Math.floor(Math.random()*16), y:Math.floor(Math.random()*16)}; }
+function stapSnake(){ let kop={x:snake[0].x+dx, y:snake[0].y+dy}; if(kop.x<0||kop.y<0||kop.x>=16||kop.y>=16||snake.some(function(s){return s.x===kop.x&&s.y===kop.y})){ stopSnake(); document.getElementById('spelScore').textContent='Game Over! Score: '+sScore+' • Tik op Opnieuw'; setScore('snake',sScore); return; } snake.unshift(kop); if(kop.x===eten.x&&kop.y===eten.y){ sScore+=10; plaatsEten(); document.getElementById('spelScore').textContent='Score: '+sScore+' • Highscore: '+Math.max(getScore('snake'),sScore); } else snake.pop(); }
+function tekenSnake(){ let c=document.getElementById('snakeCanvas'); let ctx=c.getContext('2d'); ctx.fillStyle='#111'; ctx.fillRect(0,0,320,320); ctx.fillStyle='#ff3b30'; ctx.fillRect(eten.x*20,eten.y*20,18,18); snake.forEach(function(s,i){ ctx.fillStyle=i===0?'#34c759':'#2e7d32'; ctx.fillRect(s.x*20,s.y*20,18,18); }); }
+function snakeDir(d){ if(d==='up'&&dy!==1){dx=0;dy=-1} if(d==='down'&&dy!==-1){dx=0;dy=1} if(d==='left'&&dx!==1){dx=-1;dy=0} if(d==='right'&&dx!==-1){dx=1;dy=0} }
+function stopSnake(){ if(snakeTimer) clearInterval(snakeTimer); snakeTimer=null; }
+
+// MEMORY
+let mem=[], memOpen=[], memGoed=0, memPog=0;
+function startGeheugen(){ let e=['🍕','🍕','🚀','🚀','🐶','🐶','🍓','🍓','⚽','⚽','🌈','🌈','🎸','🎸','🐍','🐍']; e.sort(function(){return Math.random()-0.5}); mem=e; memOpen=[]; memGoed=0; memPog=0; document.getElementById('spelScore').textContent='Vind alle paren! Pogingen: 0'; document.getElementById('geheugenGrid').innerHTML=e.map(function(v,i){ return '<button onclick="draaiKaart('+i+',this)">❓</button>'; }).join(''); }
+function draaiKaart(i,el){ if(memOpen.length>=2||el.classList.contains('open')||el.classList.contains('goed')) return; el.textContent=mem[i]; el.classList.add('open'); memOpen.push({i:i,el:el}); if(memOpen.length===2){ memPog++; document.getElementById('spelScore').textContent='Pogingen: '+memPog; if(mem[memOpen[0].i]===mem[memOpen[1].i]){ memOpen.forEach(function(o){o.el.classList.add('goed')}); memGoed+=2; memOpen=[]; if(memGoed===16){ document.getElementById('spelScore').textContent='🎉 Gefeliciteerd! '+memPog+' pogingen!'; setScore('geheugen',Math.max(0,100-memPog)); } } else { let k=memOpen; memOpen=[]; setTimeout(function(){ k.forEach(function(o){o.el.textContent='❓';o.el.classList.remove('open')}); },700); } } }
+
+// BOTER KAAS
+let bord=[];
+function startBoter(){ bord=['','','','','','','','','']; document.getElementById('boterTekst').textContent='Jij bent ❌, JimOS is ⭕ - Jij mag beginnen!'; renderBoter(); }
+function renderBoter(){ document.getElementById('boterGrid').innerHTML=bord.map(function(v,i){ return '<button onclick="zetBoter('+i+')">'+v+'</button>'; }).join(''); }
+function zetBoter(i){ if(bord[i]) return; bord[i]='❌'; renderBoter(); if(win('❌')){ document.getElementById('boterTekst').textContent='🎉 Jij hebt gewonnen!'; return; } if(!bord.includes('')){ document.getElementById('boterTekst').textContent='Gelijkspel!'; return; } setTimeout(function(){ let leeg=[]; bord.forEach(function(v,idx){ if(!v) leeg.push(idx); }); bord[leeg[Math.floor(Math.random()*leeg.length)]]='⭕'; renderBoter(); if(win('⭕')) document.getElementById('boterTekst').textContent='JimOS wint! Probeer nog een keer.'; },400); }
+function win(p){ let w=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]; return w.some(function(c){ return bord[c[0]]===p&&bord[c[1]]===p&&bord[c[2]]===p; }); }
+
+// KLIK
+let klikTimer=null, klikScore=0, klikRondes=0;
+function startKlik(){ stopKlik(); klikScore=0; klikRondes=0; document.getElementById('spelScore').textContent='Score: 0'; volgendeSter(); }
+function volgendeSter(){ if(klikRondes>=10){ document.getElementById('spelScore').textContent='Klaar! Score: '+klikScore+' van 10 ⭐'; setScore('klik',klikScore); document.getElementById('klikSter').style.display='none'; return; } klikRondes++; let s=document.getElementById('klikSter'); let v=document.getElementById('klikVeld'); s.style.left=Math.random()*(v.clientWidth-60)+'px'; s.style.top=Math.random()*(v.clientHeight-60)+'px'; s.style.display='block'; klikTimer=setTimeout(volgendeSter,1200); }
+function klikSter(){ klikScore++; document.getElementById('spelScore').textContent='Score: '+klikScore+' • Ronde '+klikRondes+' van 10'; clearTimeout(klikTimer); document.getElementById('klikSter').style.display='none'; setTimeout(volgendeSter,300); }
+function stopKlik(){ if(klikTimer) clearTimeout(klikTimer); }
+</script>
+</body>
+</html>
