@@ -2,36 +2,105 @@
 <html lang="nl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Camera - JimOS</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,Arial,sans-serif;background:#000;color:#fff;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-.top{display:flex;justify-content:space-between;padding:12px 14px}
-.top a{background:#333;color:#fff;text-decoration:none;padding:8px 14px;border-radius:20px}
-.viewer{flex:1;background:#000;display:flex;align-items:center;justify-content:center;position:relative}
-.viewer video{width:100%;height:100%;object-fit:cover}
-.melding{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.8);padding:14px;border-radius:12px;text-align:center}
-.knoppen{display:flex;justify-content:center;padding:16px}
-.shutter{width:76px;height:76px;border-radius:50%;background:#fff;border:6px solid #999;cursor:pointer}
-#status{text-align:center;color:#aaa;padding:6px;font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#000}
+.top a{background:#333;color:#fff;text-decoration:none;padding:8px 14px;border-radius:20px;font-size:14px}
+.top b{font-size:17px}
+.top .fotos-knop{background:#333;color:#fff;text-decoration:none;padding:8px 14px;border-radius:20px;font-size:14px}
+.viewer{flex:1;position:relative;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+video{width:100%;height:100%;object-fit:cover}
+canvas{display:none}
+.melding{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.7);padding:8px 16px;border-radius:20px;font-size:14px;display:none;white-space:nowrap}
+.onder{background:#000;padding:14px 16px 22px}
+.modi{display:flex;justify-content:center;gap:22px;color:#999;font-size:14px;margin-bottom:14px}
+.modi span.actief{color:#fff;font-weight:700}
+.knoppen{display:flex;align-items:center;justify-content:space-between}
+.klein-knop{width:44px;height:44px;border-radius:50%;background:#222;border:1px solid #555;color:#fff;font-size:20px;cursor:pointer}
+.sluiter{width:72px;height:72px;border-radius:50%;background:#fff;border:5px solid #ccc;cursor:pointer;flex-shrink:0}
+.sluiter:active{transform:scale(.92);background:#ddd}
+.teller{font-size:14px;color:#fff;text-align:center;margin-top:8px}
 </style>
 </head>
 <body>
-<div class="top"><a href="index.html">⌂ Home</a><b id="titel">Camera</b><a href="fotos.html?v=2">Foto's ▸</a></div>
-<div class="viewer"><video id="video" autoplay playsinline muted></video><div class="melding" id="melding">Camera wordt gestart...</div></div>
-<div id="status">Tik op de witte knop.</div>
-<div class="knoppen"><div class="shutter" onclick="maakFoto()"></div></div>
+<div class="top"><a href="index.html">⌂ Home</a><b>Camera</b><a class="fotos-knop" href="fotos.html">Foto's ▸</a></div>
+
+<div class="viewer">
+  <video id="video" autoplay playsinline muted></video>
+  <div class="melding" id="melding">Opgeslagen! 📸</div>
+</div>
+
+<div class="onder">
+  <div class="modi"><span>VIDEO</span><span class="actief">FOTO</span><span>PANO</span></div>
+  <div class="knoppen">
+    <button class="klein-knop" onclick="wisselCamera()" title="Draai camera">🔄</button>
+    <!-- DIT IS DE KNOP OM EEN FOTO TE MAKEN -->
+    <button class="sluiter" onclick="maakFoto()" title="Maak foto"></button>
+    <button class="klein-knop" onclick="location.href='fotos.html'" title="Ga naar Foto's">🖼️</button>
+  </div>
+  <div class="teller" id="teller">Er staan al 0 foto's in Foto's.</div>
+</div>
+
 <script>
-// Naam uit dat 1e bestandje halen
-fetch('jimos-info.json').then(function(r){return r.json()}).then(function(d){document.getElementById('titel').textContent='Camera - Hoi '+d.naam}).catch(function(){});
-// Grote kast - DEZELFDE naam als Fotos gebruikt!
-function openDB(){return new Promise(function(res,rej){let req=indexedDB.open('JimOS',1);req.onupgradeneeded=function(){let db=req.result;if(!db.objectStoreNames.contains('fotos'))db.createObjectStore('fotos',{keyPath:'id',autoIncrement:true})};req.onsuccess=function(){res(req.result)};req.onerror=function(){rej(req.error)}})}
-let stream=null,videoEl=document.getElementById('video');
-async function startCamera(){try{if(stream)stream.getTracks().forEach(function(t){t.stop()});document.getElementById('melding').style.display='block';stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}}});videoEl.srcObject=stream;document.getElementById('melding').style.display='none';let db=await openDB();let n=await new Promise(function(r){let q=db.transaction('fotos').objectStore('fotos').count();q.onsuccess=function(){r(q.result)}});document.getElementById('status').textContent='Er staan al '+n+' foto\'s in Foto\'s.';}catch(e){document.getElementById('melding').innerHTML='Camera werkt niet.<br>Instellingen > Safari > Camera > Toestaan';}}
-async function maakFoto(){if(!stream)return;let c=document.createElement('canvas');let w=videoEl.videoWidth||1280,h=videoEl.videoHeight||720;let s=Math.min(1,1000/w);c.width=w*s;c.height=h*s;c.getContext('2d').drawImage(videoEl,0,0,c.width,c.height);c.toBlob(async function(blob){try{let db=await openDB();await new Promise(function(res,rej){let tx=db.transaction('fotos','readwrite');tx.objectStore('fotos').add({blob:blob,datum:Date.now()});tx.oncomplete=function(){res()};tx.onerror=function(){rej(tx.error)}});let n=await new Promise(function(r){let q=db.transaction('fotos').objectStore('fotos').count();q.onsuccess=function(){r(q.result)}});document.getElementById('status').textContent='Opgeslagen! ✓ Nu staan er '+n+' foto\'s in Foto\'s.';}catch(e){document.getElementById('status').textContent='Opslaan ging niet: '+e.message;}},'image/jpeg',0.75);}
+let video=document.getElementById('video');
+let stream=null;
+let gebruikAchterkant=true;
+
+function openDB(){return new Promise(function(res,rej){
+  let req=indexedDB.open('JimOS',1);
+  req.onupgradeneeded=function(){let db=req.result;if(!db.objectStoreNames.contains('fotos'))db.createObjectStore('fotos',{keyPath:'id',autoIncrement:true})};
+  req.onsuccess=function(){res(req.result)};req.onerror=function(){rej(req.error)}
+})}
+
+async function telFotos(){
+  try{
+    let db=await openDB();
+    let tx=db.transaction('fotos','readonly');
+    let req=tx.objectStore('fotos').count();
+    req.onsuccess=function(){ document.getElementById('teller').textContent='Er staan al '+req.result+' foto\'s in Foto\'s.'; };
+  }catch(e){}
+}
+
+async function startCamera(){
+  try{
+    if(stream){ stream.getTracks().forEach(function(t){t.stop()}); }
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode: gebruikAchterkant ? 'environment' : 'user'}, audio:false});
+    video.srcObject=stream;
+  }catch(e){
+    alert('Camera wil niet starten. Tik in Safari op de AA-knop linksboven > Website-instellingen > Camera > Sta toe, en herlaad dan de pagina.');
+  }
+}
+
+function wisselCamera(){ gebruikAchterkant=!gebruikAchterkant; startCamera(); }
+
+async function maakFoto(){
+  if(!video.videoWidth){ alert('Camera is nog aan het laden, wacht even...'); return; }
+  let canvas=document.createElement('canvas');
+  canvas.width=video.videoWidth; canvas.height=video.videoHeight;
+  let ctx=canvas.getContext('2d');
+  // Als het de selfie-camera is, spiegel hem zodat het er goed uitziet
+  if(!gebruikAchterkant){ ctx.translate(canvas.width,0); ctx.scale(-1,1); }
+  ctx.drawImage(video,0,0);
+  canvas.toBlob(async function(blob){
+    let db=await openDB();
+    await new Promise(function(res){
+      let tx=db.transaction('fotos','readwrite');
+      tx.objectStore('fotos').add({blob:blob,datum:Date.now(),type:'foto'});
+      tx.oncomplete=function(){res()};
+    });
+    let m=document.getElementById('melding');
+    m.style.display='block'; m.textContent='Opgeslagen! 📸';
+    setTimeout(function(){ m.style.display='none'; },1500);
+    telFotos();
+  },'image/jpeg',0.9);
+}
+
 startCamera();
+telFotos();
 </script>
 </body>
 </html>
