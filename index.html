@@ -3,28 +3,40 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Home</title>
+<title>JimOS</title>
 <script>
-// THEMA - moet helemaal bovenaan staan, voor alles
 (function(){ var t=localStorage.getItem('os_thema')||'licht'; document.documentElement.setAttribute('data-thema',t); })();
 </script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-:root[data-thema="licht"]{--dock:rgba(255,255,255,.45);--label:#fff;--label-shadow:0 1px 4px rgba(0,0,0,.4)}
-:root[data-thema="donker"]{--dock:rgba(255,255,255,.18);--label:#fff;--label-shadow:0 1px 4px rgba(0,0,0,.6)}
-body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;height:100vh;height:100dvh;overflow:hidden;background:linear-gradient(180deg,#2dd4bf,#0ea5e9);background-size:cover;background-position:center}
+:root[data-thema="licht"]{ --dock:rgba(255,255,255,.45); --label:#fff; --shadow:0 1px 4px rgba(0,0,0,.45); }
+:root[data-thema="donker"]{ --dock:rgba(255,255,255,.15); --label:#fff; --shadow:0 1px 4px rgba(0,0,0,.6); }
+
+body{
+  font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+  height:100vh;height:100dvh;overflow:hidden;
+  background-size:cover;background-position:center;
+  transition:background .4s;
+}
+/* LICHT: lichte lucht */
+:root[data-thema="licht"] body{
+  background:linear-gradient(180deg,#7dd3fc 0%, #38bdf8 30%, #a5f3fc 65%, #fef9c3 100%);
+}
+/* DONKER: donkere nacht */
+:root[data-thema="donker"] body{
+  background:linear-gradient(180deg,#0f172a 0%, #1e1b4b 35%, #312e81 65%, #0c0a2e 100%);
+}
+/* Als je zelf een foto als achtergrond hebt gekozen, die wint altijd */
+body.eigen-bg{ background-size:cover !important; }
+
 .apps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 10px;padding:28px 18px 0;max-width:900px;margin:0 auto}
 .app{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;cursor:pointer}
 .app img{width:clamp(56px,10vw,76px);height:clamp(56px,10vw,76px);border-radius:18px;box-shadow:0 4px 14px rgba(0,0,0,.25);object-fit:cover}
-.app span{color:var(--label);text-shadow:var(--label-shadow);font-size:14px}
-/* AGENDA ICOON MET ECHTE DATUM EROP - lijkt 100% op Apple */
-.agendaWrap{position:relative;width:clamp(56px,10vw,76px);height:clamp(56px,10vw,76px)}
-.agendaWrap img{width:100%;height:100%}
-.agendaWrap .datum{position:absolute;left:0;right:0;top:52%;transform:translateY(-50%);text-align:center;font-size:clamp(22px,4vw,30px);font-weight:600;color:#1c1c1e;font-family:-apple-system,Arial,sans-serif;line-height:1}
-/* DOCK */
+.app span{color:var(--label);text-shadow:var(--shadow);font-size:14px}
 .dock{position:fixed;left:14px;right:14px;bottom:14px;background:var(--dock);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:28px;padding:12px;display:flex;justify-content:center;gap:18px}
 .dock a img{width:clamp(52px,9vw,68px);height:clamp(52px,9vw,68px);border-radius:16px}
-/* BEDIENINGSPANEEL - swipe van rechtsboven */
+
+/* BEDIENINGSPANEEL */
 #ccVeil{display:none;position:fixed;inset:0;background:rgba(0,0,0,.2);z-index:90}
 #ccVeil.show{display:block}
 #cc{position:fixed;top:8px;right:8px;width:min(380px,92vw);background:rgba(30,30,32,.92);backdrop-filter:blur(30px);border-radius:28px;padding:14px;z-index:91;color:#fff;transform:translateY(-120%);transition:transform .35s cubic-bezier(.2,.9,.3,1);max-height:92dvh;overflow:auto}
@@ -42,15 +54,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;height:100vh;
 #cc .vierkant{width:56px;height:56px;border-radius:50%;background:#3a3a3c;display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer}
 #cc .groot{grid-column:1/3;background:#3a3a3c;border-radius:24px;padding:12px 14px;display:flex;align-items:center;gap:10px}
 #cc .groot input{flex:1;accent-color:#fff}
-#cc .focus{grid-column:1/3;background:#3a3a3c;border-radius:24px;padding:10px 12px;display:flex;align-items:center;gap:10px}
-#cc .focus .ico{width:36px;height:36px;border-radius:50%;background:#555;display:flex;align-items:center;justify-content:center}
-#cc .focus.aan .ico{background:#a78bfa}
 #cc .klein{font-size:12px;color:#8e8e93;text-align:center;margin-top:12px}
 #swipeZone{position:fixed;top:0;right:0;width:110px;height:28px;z-index:80}
 </style>
 </head>
 <body>
 <div id="swipeZone"></div>
+
 <div class="apps">
   <a class="app" href="notities.html"><img src="notities.png"><span>Notities</span></a>
   <a class="app" href="freeform.html"><img src="freeform.png"><span>Freeform</span></a>
@@ -64,12 +74,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;height:100vh;
   <a class="app" href="smaakvol.html"><img src="smaakvol.png"><span>Smaakvol</span></a>
   <a class="app" href="zaklamp.html"><img src="zaklamp.png"><span>Zaklamp</span></a>
   <a class="app" href="nexi.html"><img src="nexi.png"><span>Nexi</span></a>
+  <!-- AGENDA ZONDER NUMMER - gewoon het normale logo -->
+  <a class="app" href="agenda.html"><img src="agenda.png"><span>Agenda</span></a>
   <a class="app" href="herinneringen.html"><img src="herinneringen.png"><span>Herinneringen</span></a>
-  <a class="app" href="agenda.html">
-    <span class="agendaWrap"><img src="agenda.png"><span class="datum" id="agendaDatum">13</span></span>
-    <span>Agenda</span>
-  </a>
 </div>
+
 <div class="dock">
   <a href="boeken.html"><img src="boeken.png"></a>
   <a href="camera.html"><img src="camera.png"></a>
@@ -78,39 +87,37 @@ body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;height:100vh;
   <a href="fotos.html"><img src="fotos.png"></a>
 </div>
 
-<!-- BEDIENINGSPANEEL zoals op je screenshot -->
 <div id="ccVeil" onclick="sluitCC()"></div>
 <div id="cc">
   <div class="rij">
     <div class="pil" id="ccWifi" onclick="toggleCC('ccWifi')"><div class="ico">📶</div><div><b>Wifi</b><span id="ccWifiTxt">Zig-go5812228</span></div></div>
     <div class="muziek"><b>Speelt niets af</b><div class="knoppen"><span>⏮</span><span class="play">▶</span><span>⏭</span></div></div>
     <div class="pil" id="ccBt" onclick="toggleCC('ccBt')"><div class="ico">🔵</div><div><b>Bluetooth</b><span id="ccBtTxt">Aan</span></div></div>
-    <div style="display:flex;gap:10px"><div class="vierkant" onclick="alert('Scherm spiegelen - alleen echt op iPad')">▦</div><div class="vierkant" onclick="alert('Scherm draaien aan/uit')">🔄</div></div>
+    <div style="display:flex;gap:10px"><div class="vierkant" onclick="alert('Scherm spiegelen')">▦</div><div class="vierkant" onclick="alert('Scherm draaien aan/uit')">🔄</div></div>
     <div class="pil" id="ccAirdrop" onclick="toggleCC('ccAirdrop')"><div class="ico">📡</div><div><b>AirDrop</b><span id="ccAirdropTxt">Uit</span></div></div>
     <div class="pil" id="ccFocus" onclick="toggleCC('ccFocus')"><div class="ico">🌙</div><div><b>Focus</b></div></div>
     <div class="groot"><span>☀</span><input type="range" min="10" max="100" value="80" oninput="document.body.style.filter='brightness('+(this.value/100+0.3)+')'"><span>☀</span></div>
     <div style="display:flex;gap:10px"><div class="vierkant" style="width:64px;height:64px;font-size:28px" onclick="toggleZaklamp(this)">🔦</div><div class="vierkant" style="width:64px;height:64px;font-size:28px" onclick="window.location='rekenmachine.html'">🧮</div></div>
-    <div class="focus"><span class="ico">🌙</span><b>Focus</b></div>
     <div class="groot"><b style="font-size:15px">Beeldscherm</b></div>
     <div class="groot"><span>🔊</span><input type="range" min="0" max="100" value="50"><span>🔊</span></div>
     <div class="groot"><b style="font-size:15px">Geluid</b></div>
   </div>
   <div class="klein">Veeg omhoog of tik ernaast om te sluiten</div>
 </div>
+
 <script>
-// Datum op Agenda-icoon
-document.getElementById('agendaDatum').textContent=new Date().getDate();
-// Achtergrond uit Instellingen
-var bg=localStorage.getItem('os_achtergrond'); if(bg) document.body.style.backgroundImage='url('+bg+')';
-// BEDIENINGSPANEEL - swipe van rechtsboven naar beneden
+// Eigen achtergrond uit Instellingen / Foto's - wint van het thema
+var bg=localStorage.getItem('os_achtergrond');
+if(bg){ document.body.style.backgroundImage='url('+bg+')'; document.body.classList.add('eigen-bg'); }
+// BEDIENINGSPANEEL - swipe van rechtsboven
 let startY=null, startX=null;
-document.addEventListener('touchstart',e=>{ startY=e.touches[0].clientY; startX=e.touches[0].clientX; },{passive:true});
-document.addEventListener('touchmove',e=>{
+document.addEventListener('touchstart',function(e){ startY=e.touches[0].clientY; startX=e.touches[0].clientX; },{passive:true});
+document.addEventListener('touchmove',function(e){
   if(startY!==null && startX>window.innerWidth-120 && startY<40 && e.touches[0].clientY-startY>40){
     document.getElementById('cc').classList.add('show'); document.getElementById('ccVeil').classList.add('show'); startY=null;
   }
 },{passive:true});
-document.addEventListener('touchend',()=>{startY=null;startX=null});
+document.addEventListener('touchend',function(){startY=null;startX=null});
 function sluitCC(){ document.getElementById('cc').classList.remove('show'); document.getElementById('ccVeil').classList.remove('show'); }
 function toggleCC(id){
   let el=document.getElementById(id); el.classList.toggle('uit');
@@ -118,13 +125,12 @@ function toggleCC(id){
   if(id==='ccWifi') document.getElementById('ccWifiTxt').textContent=uit?'Uit':'Zig-go5812228';
   if(id==='ccBt') document.getElementById('ccBtTxt').textContent=uit?'Uit':'Aan';
   if(id==='ccAirdrop') document.getElementById('ccAirdropTxt').textContent=uit?'Uit':'Iedereen';
-  if(id==='ccFocus') el.classList.toggle('aan');
 }
 function toggleZaklamp(el){ el.style.background=el.style.background==='rgb(255, 204, 0)'?'#3a3a3c':'#ffcc00'; }
-// Ook met muis: sleep van rechtsboven naar beneden (voor testen op computer)
+// Met muis testen: sleep van rechtsboven naar beneden
 let mDown=false,mY=0,mX=0;
-document.addEventListener('mousedown',e=>{mDown=true;mY=e.clientY;mX=e.clientX});
-document.addEventListener('mouseup',e=>{ if(mDown && mX>window.innerWidth-120 && mY<40 && e.clientY-mY>40){ document.getElementById('cc').classList.add('show'); document.getElementById('ccVeil').classList.add('show'); } mDown=false; });
+document.addEventListener('mousedown',function(e){mDown=true;mY=e.clientY;mX=e.clientX});
+document.addEventListener('mouseup',function(e){ if(mDown && mX>window.innerWidth-120 && mY<40 && e.clientY-mY>40){ document.getElementById('cc').classList.add('show'); document.getElementById('ccVeil').classList.add('show'); } mDown=false; });
 </script>
 </body>
 </html>
