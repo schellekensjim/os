@@ -1,26 +1,214 @@
 <!DOCTYPE html>
 <html lang="nl">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><title>Muziek</title>
-<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#fff;color:#000;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}.nav{background:#fc3c44;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}.nav a{color:#fff;text-decoration:none;font-size:17px;display:flex;align-items:center;gap:6px}.nav a img{width:24px;height:24px;border-radius:6px}.nav h1{font-size:22px;font-weight:700}.content{flex:1;padding:16px;background:#f2f2f7;overflow:auto}.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px}.row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}button{border:0;border-radius:12px;background:#fc3c44;color:#fff;padding:12px 14px;font-size:16px;cursor:pointer}button.light{background:#e9e9ea;color:#000}textarea{width:100%;height:100px;padding:14px;border-radius:12px;border:1px solid #ddd;font-size:16px}.song{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:0.5px solid #eee}.song:last-child{border:0}.song .cover{width:48px;height:48px;background:#fc3c44;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;flex-shrink:0}audio{width:100%;margin-top:8px}.uploadBtn{display:block;background:#fc3c44;color:#fff;padding:14px;border-radius:12px;text-align:center;cursor:pointer;margin-top:10px}</style>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>JimOS Music</title>
+<script>(function(){var t=localStorage.getItem('os_thema')||'donker';document.documentElement.setAttribute('data-thema',t)})();</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root[data-thema="licht"]{--bg:#fff;--side:#f2f2f7;--txt:#000;--sub:#8e8e93;--line:#d1d1d6;--card:#f2f2f7;--actief:#e5e5ea;--speler:#f2f2f7}
+:root[data-thema="donker"]{--bg:#1c1c1e;--side:#1c1c1e;--txt:#fff;--sub:#8e8e93;--line:#3a3a3c;--card:#2c2c2e;--actief:#3a3a3c;--speler:#2c2c2e}
+body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:var(--bg);color:var(--txt);height:100vh;height:100dvh;display:flex;overflow:hidden}
+.sidebar{width:280px;background:var(--side);border-right:0.5px solid var(--line);display:flex;flex-direction:column;padding:14px 10px;flex-shrink:0}
+.sidebar a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:var(--txt);text-decoration:none;font-size:15px;cursor:pointer}
+.sidebar a.actief{background:var(--actief);font-weight:600}
+.sidebar a .ico{width:22px;text-align:center;font-size:17px}
+.sidebar h3{font-size:13px;color:var(--sub);font-weight:600;margin:18px 10px 6px}
+.account{margin-top:auto;border-top:0.5px solid var(--line);padding:12px 10px;display:flex;gap:10px;align-items:center;cursor:pointer}
+.account .foto{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#FC3C44,#ff9f0a);display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;flex-shrink:0}
+.account b{display:block;font-size:15px}
+.account span{font-size:13px;color:var(--sub)}
+.account .pijl{margin-left:auto;color:var(--sub)}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.mainTop{display:flex;justify-content:space-between;align-items:center;padding:20px 28px 10px}
+.mainTop h1{font-size:32px;font-weight:800}
+.mainTop a{color:var(--txt);text-decoration:none;background:var(--card);padding:8px 14px;border-radius:20px;font-size:14px}
+.mainContent{flex:1;overflow:auto;padding:0 28px 20px}
+.hero{background:linear-gradient(135deg,#FC3C44,#ff2d55 45%,#1c1c1e 100%);border-radius:16px;padding:36px 24px;text-align:center;color:#fff;min-height:340px;display:flex;flex-direction:column;justify-content:space-between}
+.hero p{font-size:20px;font-weight:700}
+.hero .logo{font-size:clamp(48px,8vw,96px);font-weight:900;letter-spacing:-2px;line-height:1}
+.hero .logo span{color:#fff}
+.hero .logo .jimos{font-size:clamp(28px,4vw,48px);font-weight:800;letter-spacing:-1px}
+.hero .knop{background:#fff;color:#000;border:0;padding:12px 22px;border-radius:20px;font-size:15px;font-weight:700;cursor:pointer}
+.hero small{color:rgba(255,255,255,.85);font-size:13px}
+.sectie{margin-top:28px}
+.sectie h2{font-size:20px;margin-bottom:12px}
+.rij{display:flex;gap:14px;overflow:auto;padding-bottom:6px}
+.kaart{min-width:150px;cursor:pointer}
+.kaart img{width:150px;height:150px;border-radius:12px;object-fit:cover}
+.kaart .kleur{width:150px;height:150px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:40px;color:#fff}
+.kaart b{display:block;font-size:14px;margin-top:8px}
+.kaart span{font-size:13px;color:var(--sub)}
+.lijst{margin-top:8px}
+.lijst .lied{display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;cursor:pointer}
+.lijst .lied:hover{background:var(--card)}
+.lijst .lied img{width:48px;height:48px;border-radius:8px;object-fit:cover}
+.lijst .lied .nr{width:22px;text-align:center;color:var(--sub)}
+.lijst .lied b{flex:1;font-size:15px}
+.lijst .lied b small{display:block;color:var(--sub);font-weight:400;font-size:13px}
+.lijst .lied .tijd{color:var(--sub);font-size:14px}
+.leeg{text-align:center;color:var(--sub);padding:30px}
+.zoekBalk{display:none;gap:10px;background:var(--card);border-radius:12px;padding:10px 14px;margin-bottom:16px}
+.zoekBalk input{flex:1;border:0;outline:none;background:transparent;color:var(--txt);font-size:16px}
+.speler{margin:0 28px 14px;background:var(--speler);border-radius:20px;padding:10px 16px;display:flex;align-items:center;gap:14px}
+.speler .hoes{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,#FC3C44,#ff9f0a);display:flex;align-items:center;justify-content:center;font-size:24px}
+.speler .info{flex:1;min-width:0}
+.speler .info b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.speler .info span{color:var(--sub);font-size:13px}
+.speler .knoppen{display:flex;gap:16px;align-items:center;font-size:20px;cursor:pointer}
+.speler .knoppen .play{font-size:32px}
+.speler input{width:120px;accent-color:#FC3C44}
+@media(max-width:700px){.sidebar{width:170px}.mainTop h1{font-size:24px}.hero .logo{font-size:52px}.speler input{display:none}}
+</style>
 </head>
 <body>
-<div class="nav"><a href="index.html"><img src="home.png"> Home</a><h1>Muziek</h1><span style="width:60px"></span></div>
-<div class="content">
-<div class="card"><h3>Mijn liedjes</h3><p>Upload een MP3 / M4A bestand van je iPad. Die blijft dan in Muziek staan en je kan hem afspelen.</p>
-<label class="uploadBtn">＋ Liedje uploaden<input type="file" accept="audio/*,.mp3,.m4a,.wav" style="display:none" onchange="uploadSong(this)"></label>
-<div id="songList"></div>
+<div class="sidebar">
+  <a onclick="toon('zoek',this)"><span class="ico">🔍</span>Zoek</a>
+  <a class="actief" onclick="toon('home',this)"><span class="ico">🏠</span>Home</a>
+  <a onclick="toon('radio',this)"><span class="ico">📻</span>Radio</a>
+  <h3>Bibliotheek</h3>
+  <a onclick="toon('recent',this)"><span class="ico">🕐</span>Recent toegevoegd</a>
+  <a onclick="toon('artiesten',this)"><span class="ico">🎤</span>Artiesten</a>
+  <a onclick="toon('albums',this)"><span class="ico">💿</span>Albums</a>
+  <a onclick="toon('nummers',this)"><span class="ico">🎵</span>Nummers</a>
+  <h3>Afspeellijsten</h3>
+  <a onclick="toon('afspeellijsten',this)"><span class="ico">▦</span>Alle afspeellijsten</a>
+  <div class="account" onclick="openAccount()">
+    <div class="foto">🎵</div>
+    <div><b>JimOS Account</b><span id="accountNaam">Ingelogd als Jim</span></div>
+    <span class="pijl">›</span>
+  </div>
 </div>
-<div class="card"><h3>Maak je eigen liedje</h3><div class="row"><button onclick="tone(262)">Do</button><button onclick="tone(294)">Re</button><button onclick="tone(330)">Mi</button><button onclick="tone(349)">Fa</button><button onclick="tone(392)">Sol</button><button onclick="tone(440)">La</button><button onclick="tone(494)">Si</button><button onclick="tone(523)">Do!</button></div><p id="tOut"></p><button class="light" onclick="stopTone()">Stop geluid</button></div>
-<div class="card"><h3>Voorlezen</h3><textarea id="speakText">Hoi! Dit is jouw eigen OS. Wat goed dat je dit hebt gemaakt!</textarea><button style="width:100%;background:#34c759;margin-top:10px" onclick="speak()">Voorlezen</button></div>
+
+<div class="main">
+  <div class="mainTop">
+    <h1 id="titel">Home</h1>
+    <a href="index.html">⌂ Home</a>
+  </div>
+  <div class="mainContent">
+    <div class="zoekBalk" id="zoekBalk">🔍 <input id="zoekInput" placeholder="Zoek in JimOS Music..." oninput="zoek()"></div>
+
+    <!-- HOME -->
+    <div id="pagina-home">
+      <div class="hero">
+        <p>Ontdek jouw muziek, helemaal zonder reclame.</p>
+        <div class="logo"><div class="jimos">JimOS</div>music</div>
+        <div><button class="knop" onclick="speelAlles()">▶ Speel alles af</button><br><br><small>JimOS Music is gratis in JimOS. Geen abonnement. Geen reclame.</small></div>
+      </div>
+      <div class="sectie"><h2>Jouw afspeellijsten</h2><div class="rij" id="playlistsRij"></div></div>
+      <div class="sectie"><h2>Recent toegevoegd</h2><div class="lijst" id="recentLijst"></div></div>
+    </div>
+
+    <!-- RADIO -->
+    <div id="pagina-radio" style="display:none">
+      <div class="sectie"><h2>JimOS Radio</h2><div class="rij">
+        <div class="kaart" onclick="alert('JimOS Hits aan!')"><div class="kleur" style="background:linear-gradient(135deg,#FC3C44,#ff9f0a)">🔥</div><b>JimOS Hits</b><span>De leukste hits</span></div>
+        <div class="kaart" onclick="alert('Rustig aan!')"><div class="kleur" style="background:linear-gradient(135deg,#5ac8fa,#007aff)">🌙</div><b>Rustig</b><span>Om te chillen</span></div>
+        <div class="kaart" onclick="alert('Sport aan!')"><div class="kleur" style="background:linear-gradient(135deg,#34c759,#00c7be)">⚡</div><b>Sport</b><span>Veel energie</span></div>
+      </div></div>
+    </div>
+
+    <!-- OVERIGE PAGINA'S -->
+    <div id="pagina-artiesten" style="display:none"><div class="sectie"><h2>Artiesten</h2><div class="lijst" id="artiestenLijst"></div></div></div>
+    <div id="pagina-albums" style="display:none"><div class="sectie"><h2>Albums</h2><div class="lijst" id="albumsLijst"></div></div></div>
+    <div id="pagina-nummers" style="display:none"><div class="sectie"><h2>Nummers</h2><div class="lijst" id="nummersLijst"></div><button onclick="nieuwNummer()" style="margin-top:14px;border:0;background:#FC3C44;color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;cursor:pointer">＋ Nummer toevoegen</button></div></div>
+    <div id="pagina-recent" style="display:none"><div class="sectie"><h2>Recent toegevoegd</h2><div class="lijst" id="recentLijst2"></div></div></div>
+    <div id="pagina-afspeellijsten" style="display:none"><div class="sectie"><h2>Alle afspeellijsten</h2><div class="rij" id="playlistsRij2"></div><button onclick="nieuwePlaylist()" style="margin-top:14px;border:0;background:#FC3C44;color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;cursor:pointer">＋ Nieuwe afspeellijst</button></div></div>
+    <div id="pagina-zoek" style="display:none"><div class="sectie"><h2>Zoekresultaten</h2><div class="lijst" id="zoekResultaten"><p class="leeg">Typ hierboven iets om te zoeken.</p></div></div></div>
+  </div>
+
+  <div class="speler">
+    <div class="hoes" id="spelerHoes">🎵</div>
+    <div class="info"><b id="spelerTitel">Kies een nummer om af te spelen</b><span id="spelerArtiest">JimOS Music</span></div>
+    <div class="knoppen"><span onclick="vorige()">⏮</span><span class="play" id="playBtn" onclick="togglePlay()">▶</span><span onclick="volgende()">⏭</span></div>
+    <input type="range" min="0" max="100" value="70" title="Volume">
+    <audio id="audio"></audio>
+  </div>
 </div>
+
 <script>
-let ctx=null,osc=null;
-function tone(f){try{stopTone();ctx=new (window.AudioContext||window.webkitAudioContext)();osc=ctx.createOscillator();osc.frequency.value=f;osc.connect(ctx.destination);osc.start();document.getElementById('tOut').textContent='Speelt toon...'}catch(e){document.getElementById('tOut').textContent='Geluid werkt niet op deze oude iPad.'}}
-function stopTone(){try{if(osc)osc.stop()}catch(e){}document.getElementById('tOut').textContent='Gestopt.'}
-function speak(){let t=document.getElementById('speakText').value;if('speechSynthesis' in window){let u=new SpeechSynthesisUtterance(t);u.lang='nl-NL';speechSynthesis.speak(u)}else{alert('Voorlezen werkt niet op deze iPad.')}}
-function getSongs(){try{return JSON.parse(localStorage.getItem('os_songs')||'[]')}catch(e){return[]}}
-function renderSongs(){let s=getSongs();document.getElementById('songList').innerHTML=s.length?s.map((x,i)=>`<div class="song"><div class="cover">♪</div><div style="flex:1"><b>${x.name}</b><br><small style="color:#8a8a8e">${x.date}</small><audio controls src="${x.data}"></audio></div><button class="light" onclick="delSong(${i})">Wis</button></div>`).join(''):'<p style="color:#8a8a8e;margin-top:10px">Nog geen liedjes. Upload er eentje hierboven!</p>'}
-function uploadSong(inp){let f=inp.files[0];if(!f)return;let r=new FileReader();r.onload=e=>{let s=getSongs();s.unshift({name:f.name,date:new Date().toLocaleString('nl-NL'),data:e.target.result});localStorage.setItem('os_songs',JSON.stringify(s));renderSongs();alert('Liedje toegevoegd: '+f.name)};r.readAsDataURL(f)}
-function delSong(i){if(!confirm('Dit liedje verwijderen?'))return;let s=getSongs();s.splice(i,1);localStorage.setItem('os_songs',JSON.stringify(s));renderSongs()}
-renderSongs();
-</script></body></html>
+let nummers=[];
+let playlists=[{naam:'Favorieten',emoji:'❤️',kleur:'#FC3C44'},{naam:'Voor school',emoji:'📚',kleur:'#007aff'}];
+try{
+  let s=JSON.parse(localStorage.getItem('os_muziek')||'null');
+  if(s){ nummers=s.nummers||[]; playlists=s.playlists||playlists; }
+}catch(e){}
+if(!nummers.length){
+  nummers=[
+    {titel:'Leef',artiest:'JimOS Band',album:'JimOS Hits',emoji:'🎸',duur:'3:12',url:''},
+    {titel:'Zomerdag',artiest:'Jim & Vrienden',album:'Zomer',emoji:'☀️',duur:'2:48',url:''},
+    {titel:'Rustig Aan',artiest:'JimOS Band',album:'Chill',emoji:'🌙',duur:'3:45',url:''},
+  ];
+}
+let huidig=-1, speelt=false;
+function bewaar(){ localStorage.setItem('os_muziek',JSON.stringify({nummers:nummers,playlists:playlists})); }
+function liedHtml(n,i){
+  return '<div class="lied" onclick="speel('+i+')"><span class="nr">'+(i+1)+'</span><img src="data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2248%22 height=%2248%22><rect width=%2248%22 height=%2248%22 rx=%228%22 fill=%22%23FC3C44%22/><text x=%2224%22 y=%2232%22 font-size=%2224%22 text-anchor=%22middle%22>'+(n.emoji||'🎵')+'</text></svg>"><b>'+n.titel+'<small>'+n.artiest+' • '+n.album+'</small></b><span class="tijd">'+n.duur+'</span><span onclick="event.stopPropagation();verwijderNummer('+i+')" style="color:#ff3b30;cursor:pointer">✕</span></div>';
+}
+function render(){
+  document.getElementById('nummersLijst').innerHTML=nummers.length?nummers.map(liedHtml).join(''):'<p class="leeg">Nog geen nummers.<br>Druk op ＋ Nummer toevoegen.</p>';
+  document.getElementById('recentLijst').innerHTML=nummers.slice(0,5).map(liedHtml).join('');
+  document.getElementById('recentLijst2').innerHTML=nummers.map(liedHtml).join('');
+  let artiesten=[...new Set(nummers.map(function(n){return n.artiest}))];
+  document.getElementById('artiestenLijst').innerHTML=artiesten.length?artiesten.map(function(a){return '<div class="lied"><span style="font-size:28px">🎤</span><b>'+a+'</b></div>'}).join(''):'<p class="leeg">Nog geen artiesten.</p>';
+  let albums=[...new Set(nummers.map(function(n){return n.album}))];
+  document.getElementById('albumsLijst').innerHTML=albums.length?albums.map(function(a){return '<div class="lied"><span style="font-size:28px">💿</span><b>'+a+'</b></div>'}).join(''):'<p class="leeg">Nog geen albums.</p>';
+  let plHtml=playlists.map(function(p){return '<div class="kaart" onclick="alert(\''+p.naam+'\')"><div class="kleur" style="background:'+p.kleur+'">'+p.emoji+'</div><b>'+p.naam+'</b><span>JimOS Music</span></div>'}).join('');
+  document.getElementById('playlistsRij').innerHTML=plHtml;
+  document.getElementById('playlistsRij2').innerHTML=plHtml;
+  let naam=localStorage.getItem('os_account_naam')||'Jim';
+  document.getElementById('accountNaam').textContent='Ingelogd als '+naam;
+}
+function toon(pagina,el){
+  document.querySelectorAll('.sidebar a').forEach(function(a){a.classList.remove('actief')});
+  if(el) el.classList.add('actief');
+  ['home','radio','artiesten','albums','nummers','recent','afspeellijsten','zoek'].forEach(function(p){
+    let e=document.getElementById('pagina-'+p); if(e) e.style.display=(p===pagina?'block':'none');
+  });
+  document.getElementById('zoekBalk').style.display=(pagina==='zoek'?'flex':'none');
+  document.getElementById('titel').textContent={home:'Home',radio:'Radio',artiesten:'Artiesten',albums:'Albums',nummers:'Nummers',recent:'Recent toegevoegd',afspeellijsten:'Alle afspeellijsten',zoek:'Zoek'}[pagina]||'Home';
+}
+function zoek(){
+  let q=document.getElementById('zoekInput').value.toLowerCase();
+  let r=nummers.filter(function(n){return (n.titel+' '+n.artiest+' '+n.album).toLowerCase().indexOf(q)!==-1});
+  document.getElementById('zoekResultaten').innerHTML=r.length?r.map(function(n){return liedHtml(n,nummers.indexOf(n))}).join(''):'<p class="leeg">Niks gevonden voor "'+q+'"</p>';
+}
+function speel(i){
+  huidig=i; let n=nummers[i]; if(!n) return;
+  document.getElementById('spelerTitel').textContent=n.titel;
+  document.getElementById('spelerArtiest').textContent=n.artiest+' • '+n.album;
+  document.getElementById('spelerHoes').textContent=n.emoji||'🎵';
+  speelt=true; document.getElementById('playBtn').textContent='⏸';
+  let a=document.getElementById('audio');
+  if(n.url){ a.src=n.url; a.play(); } else { a.pause(); }
+}
+function togglePlay(){
+  if(huidig<0){ speelAlles(); return; }
+  speelt=!speelt; document.getElementById('playBtn').textContent=speelt?'⏸':'▶';
+  let a=document.getElementById('audio'); if(speelt) a.play(); else a.pause();
+}
+function speelAlles(){ if(nummers.length) speel(0); }
+function vorige(){ if(huidig>0) speel(huidig-1); }
+function volgende(){ if(huidig<nummers.length-1) speel(huidig+1); }
+function nieuwNummer(){
+  let titel=prompt('Naam van het nummer:'); if(!titel) return;
+  let artiest=prompt('Artiest:','Jim')||'Jim';
+  let album=prompt('Album:','JimOS Hits')||'JimOS Hits';
+  let url=prompt('Plak hier een MP3-link als je hem echt wil horen (mag leeg blijven):','')||'';
+  nummers.unshift({titel:titel,artiest:artiest,album:album,emoji:'🎵',duur:'3:00',url:url});
+  bewaar(); render();
+}
+function verwijderNummer(i){ if(!confirm('Dit nummer verwijderen?')) return; nummers.splice(i,1); bewaar(); render(); }
+function nieuwePlaylist(){
+  let naam=prompt('Naam van de afspeellijst:'); if(!naam) return;
+  playlists.push({naam:naam,emoji:'🎵',kleur:'#FC3C44'}); bewaar(); render();
+}
+function openAccount(){
+  let naam=prompt('Hoe heet jouw JimOS Account?','Jim');
+  if(naam){ localStorage.setItem('os_account_naam',naam.trim()); render(); alert('Opgeslagen! Jouw account heet nu: JimOS Account ('+naam.trim()+')'); }
+}
+render();
+</script>
+</body>
+</html>
