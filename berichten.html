@@ -8,170 +8,158 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#fff;color:#000;height:100vh;height:100dvh;display:flex;overflow:hidden}
-.sidebar{width:300px;background:#f2f2f7;border-right:0.5px solid #d1d1d6;display:flex;flex-direction:column;flex-shrink:0}
-.sidebar-top{padding:14px 14px 8px}
-.sidebar-top a{color:#000;text-decoration:none;font-size:14px;background:#fff;padding:8px 14px;border-radius:20px;display:inline-block}
-.sidebar-top h1{font-size:28px;font-weight:800;margin:12px 0 8px}
-.sidebar-top input{width:100%;padding:10px 12px;border-radius:10px;border:0;background:#e5e5ea;font-size:14px}
-.gesprekken{flex:1;overflow:auto}
-.gesprek{display:flex;gap:10px;padding:12px 14px;cursor:pointer;border-bottom:0.5px solid #e5e5ea}
-.gesprek.actief{background:#d1d1d6}
-.gesprek .avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(180deg,#8e8e93,#48484a);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex-shrink:0}
-.gesprek .info{flex:1;min-width:0}
-.gesprek .info b{display:block;font-size:15px}
-.gesprek .info span{font-size:13px;color:#8e8e93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-.gesprek .tijd{font-size:12px;color:#8e8e93;white-space:nowrap}
-.main{flex:1;display:flex;flex-direction:column;min-width:0}
-.main-top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:0.5px solid #e5e5ea}
-.main-top b{font-size:17px}
-.main-top button{border:0;background:#f2f2f7;padding:8px 14px;border-radius:20px;font-size:14px;cursor:pointer}
-.chat{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
-.bubble{max-width:70%;padding:10px 14px;border-radius:20px;font-size:15px;line-height:1.4}
-.bubble.mijn{background:#007aff;color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
-.bubble.ander{background:#e5e5ea;align-self:flex-start;border-bottom-left-radius:6px}
-.bubble small{display:block;font-size:11px;opacity:.7;margin-top:4px}
+.sidebar{width:340px;background:#f5f5f7;border-right:1px solid #e5e5ea;display:flex;flex-direction:column;flex-shrink:0}
+.side-top{display:flex;justify-content:flex-end;gap:8px;padding:10px 12px}
+.side-top button{width:36px;height:36px;border-radius:50%;border:0;background:#fff;font-size:16px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.zoek{padding:0 12px 10px}
+.zoek input{width:100%;padding:9px 12px;border-radius:10px;border:0;background:#fff;font-size:14px}
+.lijst{flex:1;overflow:auto;padding:0 8px 10px}
+.gesprek{display:flex;gap:10px;padding:10px;border-radius:12px;cursor:pointer}
+.gesprek.actief{background:#8ab4f8}
+.gesprek.actief .laatste{color:#fff}
+.avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(180deg,#a8b8d0,#6b7a99);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex-shrink:0;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.info{flex:1;min-width:0}
+.info .boven{display:flex;justify-content:space-between;gap:8px}
+.info b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info .tijd{font-size:12px;color:#8e8e93;white-space:nowrap;flex-shrink:0}
+.gesprek.actief .tijd{color:#fff}
+.info .laatste{font-size:13px;color:#8e8e93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;margin-top:2px}
+.dot{width:8px;height:8px;border-radius:50%;background:#007aff;flex-shrink:0;margin-top:16px}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;background:#fff}
+.main-top{display:flex;align-items:center;justify-content:space-between;padding:8px 12px}
+.main-top .midden{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.main-top .midden .av{width:42px;height:42px;border-radius:50%;background:linear-gradient(180deg,#a8b8d0,#6b7a99);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.main-top .midden b{background:#f2f2f7;padding:4px 10px;border-radius:16px;font-size:14px}
+.main-top button{width:36px;height:36px;border-radius:50%;border:0;background:#f2f2f7;font-size:16px;cursor:pointer}
+.versleuteld{text-align:center;color:#8e8e93;font-size:12px;line-height:1.5;padding:4px 0}
+.chat{flex:1;overflow:auto;padding:10px 20px;display:flex;flex-direction:column;gap:6px}
+.datum{text-align:center;color:#8e8e93;font-size:12px;margin:10px 0}
+.bubble{max-width:72%;padding:10px 14px;border-radius:20px;font-size:15px;line-height:1.4;position:relative}
+.bubble.mijn{background:#4da3ff;color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+.bubble.mijn::after{content:"";position:absolute;right:-2px;bottom:0;width:12px;height:12px;background:#4da3ff;clip-path:polygon(0 0,100% 100%,0 100%)}
+.bubble.ander{background:#e9e9eb;align-self:flex-start;border-bottom-left-radius:6px}
+.bubble small{display:block;font-size:11px;opacity:.7;margin-top:4px;text-align:right}
+.afgeleverd{text-align:right;font-size:11px;color:#8e8e93;padding-right:4px;margin-top:-2px}
 .leeg{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#8e8e93;gap:10px;padding:20px;text-align:center}
-.leeg b{color:#000;font-size:20px}
-.onder{display:flex;gap:8px;padding:10px;border-top:0.5px solid #e5e5ea}
-.onder input{flex:1;padding:12px 14px;border-radius:20px;border:1px solid #d1d1d6;font-size:15px}
-.onder button{border:0;background:#007aff;color:#fff;padding:12px 18px;border-radius:50%;font-size:16px;cursor:pointer}
+.onder{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #f2f2f7;align-items:center}
+.onder .plus{width:36px;height:36px;border-radius:50%;border:1px solid #d1d1d6;background:#fff;font-size:20px;cursor:pointer;flex-shrink:0}
+.onder input{flex:1;padding:11px 14px;border-radius:20px;border:1px solid #d1d1d6;font-size:15px}
+.onder .ico{width:36px;height:36px;border-radius:50%;border:0;background:transparent;font-size:20px;cursor:pointer;flex-shrink:0}
 .nieuw{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:99;display:none;align-items:center;justify-content:center;padding:20px}
 .nieuw.show{display:flex}
 .nieuw .box{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:360px}
 .nieuw .box input{width:100%;padding:12px;border-radius:12px;border:1px solid #d1d1d6;margin:8px 0;font-size:15px}
 .nieuw .box button{border:0;background:#007aff;color:#fff;padding:12px;border-radius:12px;width:100%;font-size:15px;cursor:pointer;margin-top:6px}
 .nieuw .box button.grijs{background:#e5e5ea;color:#000}
-@media(max-width:700px){.sidebar{width:170px}.gesprek .info span{display:none}.gesprek .tijd{display:none}}
+@media(max-width:700px){.sidebar{width:150px}.info .laatste,.info .tijd{display:none}}
 </style>
 </head>
 <body>
-<!-- LINKS: gesprekken -->
 <div class="sidebar">
-  <div class="sidebar-top">
-    <a href="index.html">⌂ Home</a>
-    <h1>Berichten</h1>
-    <input placeholder="🔍 Zoek" oninput="zoekGesprek(this.value)">
-  </div>
-  <div class="gesprekken" id="gesprekkenLijst"></div>
-  <div style="padding:12px"><button onclick="openNieuw()" style="width:100%;border:0;background:#007aff;color:#fff;padding:12px;border-radius:12px;font-size:15px;cursor:pointer">✏️ Nieuw bericht</button></div>
+  <div class="side-top"><button onclick="sorteer()" title="Sorteer">☰</button><button onclick="openNieuw()" title="Nieuw bericht">✏️</button></div>
+  <div class="zoek"><input id="zoekInput" placeholder="🔍 Zoek" oninput="zoekGesprek(this.value)"></div>
+  <div class="lijst" id="lijst"></div>
 </div>
 
-<!-- RECHTS: chat -->
-<div class="main" id="mainChat">
-  <div class="leeg" id="leegScherm"><b id="welkomNaam">Berichten</b><span>Kies links een gesprek,<br>of start een nieuw gesprek.</span><button onclick="openNieuw()" style="border:0;background:#007aff;color:#fff;padding:12px 20px;border-radius:14px;font-size:15px;cursor:pointer">✏️ Nieuw gesprek</button></div>
+<div class="main">
+  <div id="leegScherm" class="leeg"><b style="color:#000;font-size:22px">Berichten</b><span>Kies links een gesprek,<br>of start een nieuw gesprek.</span><button onclick="openNieuw()" style="border:0;background:#007aff;color:#fff;padding:12px 20px;border-radius:14px;font-size:15px;cursor:pointer">✏️ Nieuw bericht</button></div>
   <div id="chatScherm" style="display:none;flex:1;flex-direction:column;min-height:0">
-    <div class="main-top"><button onclick="terugNaarLijst()">‹ Berichten</button><b id="chatNaam">Naam</b><button onclick="verwijderGesprek()">🗑️</button></div>
+    <div class="main-top">
+      <button onclick="terug()" style="width:auto;padding:0 12px;border-radius:20px;font-size:14px">‹</button>
+      <div class="midden"><div class="av" id="chatAvatar">?</div><b id="chatNaam">Naam ›</b></div>
+      <button onclick="alert('Videobellen zit niet in JimOS, alleen berichtjes 🙂')">📹</button>
+    </div>
+    <div class="versleuteld">iMessage<br>🔒 Versleuteld</div>
     <div class="chat" id="chatLijst"></div>
-    <div class="onder"><input id="tekst" placeholder="iMessage"><button onclick="stuur()">➤</button></div>
+    <div class="onder"><button class="plus" onclick="voegFoto()">+</button><input id="tekst" placeholder="iMessage"><button class="ico" onclick="stuurMicro()">🎤</button><button class="ico" onclick="voegEmoji()">😊</button></div>
   </div>
 </div>
 
-<!-- NIEUW GESPREK -->
-<div class="nieuw" id="nieuwPopup">
-  <div class="box">
-    <h3 style="margin-bottom:4px">Nieuw bericht</h3>
-    <p style="color:#8e8e93;font-size:14px">Aan wie wil je een bericht sturen?</p>
-    <input id="nieuweNaam" placeholder="Naam, bijv. Mama, Papa, Boef...">
-    <input id="eersteBericht" placeholder="Eerste berichtje...">
-    <button onclick="maakGesprek()">Start gesprek</button>
-    <button class="grijs" onclick="sluitNieuw()">Annuleer</button>
-  </div>
-</div>
+<div class="nieuw" id="nieuwPopup"><div class="box">
+  <h3>Nieuw bericht</h3><p style="color:#8e8e93;font-size:14px">Aan wie wil je een bericht sturen?</p>
+  <input id="nieuweNaam" placeholder="Naam, bijv. Mama, Papa...">
+  <input id="eersteBericht" placeholder="Eerste berichtje...">
+  <button onclick="maakGesprek()">Start gesprek</button>
+  <button class="grijs" onclick="sluitNieuw()">Annuleer</button>
+</div></div>
 
 <script>
-let gesprekken = [];
-let huidig = -1;
-let mijnNaam = 'Jim';
-let zoekTekst = '';
-
-// Laden uit JimOS opslag
-try{ gesprekken = JSON.parse(localStorage.getItem('jimos_berichten_gesprekken')||'[]'); }catch(e){ gesprekken=[]; }
+let gesprekken=[];
+let huidig=-1, zoekTekst='';
+try{ gesprekken=JSON.parse(localStorage.getItem('jimos_berichten_v2')||'[]'); }catch(e){ gesprekken=[]; }
 if(!gesprekken.length){
-  // 1 voorbeeldgesprek, zodat je ziet hoe het werkt - kan je verwijderen
-  gesprekken = [
-    { naam:'JimOS', berichten:[ {tekst:'Hoi! 👋 Dit is je Berichten-app in JimOS.', van:'ander', datum:Date.now()}, {tekst:'Tik links op + Nieuw bericht om een gesprek te starten met iemand.', van:'ander', datum:Date.now()} ] }
+  gesprekken=[
+    {naam:'Voorbeeld - Mama', berichten:[{tekst:'Hoi! Dit is je nieuwe Berichten-app, precies zoals op je Mac.',van:'ander',datum:Date.now()-3600000},{tekst:'Tik links op ✏️ om een echt gesprek te starten.',van:'ander',datum:Date.now()-1800000}]},
+    {naam:'Voorbeeld - Papa', berichten:[{tekst:'Succes met JimOS! 🙂',van:'ander',datum:Date.now()-7200000}]}
   ];
   bewaar();
 }
-function bewaar(){ localStorage.setItem('jimos_berichten_gesprekken', JSON.stringify(gesprekken)); }
-
-// Naam uit dat 1e bestandje
-fetch('jimos-info.json').then(function(r){return r.json()}).then(function(d){
-  mijnNaam = d.naam || 'Jim';
-  document.getElementById('welkomNaam').textContent = 'Berichten van ' + mijnNaam;
-}).catch(function(){});
+function bewaar(){ localStorage.setItem('jimos_berichten_v2', JSON.stringify(gesprekken)); }
+function initialen(naam){ return naam.split(' ').map(function(w){return w.charAt(0)}).join('').slice(0,2).toUpperCase(); }
+function tijdLabel(datum){
+  let d=new Date(datum), nu=new Date();
+  let gisteren=new Date(nu); gisteren.setDate(nu.getDate()-1);
+  if(d.toDateString()===nu.toDateString()) return d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+  if(d.toDateString()===gisteren.toDateString()) return 'Gisteren';
+  let dagen=['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'];
+  let verschil=Math.floor((nu-d)/86400000);
+  if(verschil<7) return dagen[d.getDay()];
+  return d.toLocaleDateString('nl-NL',{day:'2-digit',month:'2-digit',year:'numeric'});
+}
+function datumLabel(datum){ let d=new Date(datum), nu=new Date(); let gisteren=new Date(nu); gisteren.setDate(nu.getDate()-1); let eergisteren=new Date(nu); eergisteren.setDate(nu.getDate()-2); if(d.toDateString()===nu.toDateString()) return 'Vandaag '+d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'}); if(d.toDateString()===gisteren.toDateString()) return 'Gisteren '+d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'}); if(d.toDateString()===eergisteren.toDateString()) return 'Eergisteren '+d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'}); return d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'})+' '+d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'}); }
 
 function renderLijst(){
-  let el = document.getElementById('gesprekkenLijst');
-  let gefilterd = gesprekken.map(function(g,i){ return {g:g, i:i}; }).filter(function(x){
-    return !zoekTekst || x.g.naam.toLowerCase().includes(zoekTekst.toLowerCase());
-  });
-  if(!gefilterd.length){ el.innerHTML='<p style="padding:20px;color:#8e8e93;text-align:center">Geen gesprekken.<br>Tik op Nieuw bericht.</p>'; return; }
-  el.innerHTML = gefilterd.map(function(x){
-    let laatste = x.g.berichten[x.g.berichten.length-1];
-    let tijd = laatste ? new Date(laatste.datum).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'}) : '';
-    let eersteLetter = x.g.naam.charAt(0).toUpperCase();
-    return '<div class="gesprek '+(x.i===huidig?'actief':'')+'" onclick="openGesprek('+x.i+')"><div class="avatar">'+eersteLetter+'</div><div class="info"><b>'+x.g.naam+'</b><span>'+(laatste?laatste.tekst:'')+'</span></div><span class="tijd">'+tijd+'</span></div>';
+  let el=document.getElementById('lijst');
+  let gefilterd=gesprekken.map(function(g,i){return {g:g,i:i}}).filter(function(x){ return !zoekTekst || x.g.naam.toLowerCase().includes(zoekTekst.toLowerCase()); });
+  if(!gefilterd.length){ el.innerHTML='<p style="padding:20px;color:#8e8e93;text-align:center">Geen gesprekken.<br>Tik op ✏️ voor een nieuw gesprek.</p>'; return; }
+  el.innerHTML=gefilterd.map(function(x){
+    let laatste=x.g.berichten[x.g.berichten.length-1];
+    return '<div class="gesprek '+(x.i===huidig?'actief':'')+'" onclick="openGesprek('+x.i+')"><div class="avatar">'+initialen(x.g.naam)+'</div><div class="info"><div class="boven"><b>'+x.g.naam+'</b><span class="tijd">'+(laatste?tijdLabel(laatste.datum):'')+'</span></div><span class="laatste">'+(laatste?laatste.tekst:'')+'</span></div>'+(x.i===huidig?'':'<span class="dot" style="display:none"></span>')+'</div>';
   }).join('');
 }
 function renderChat(){
   if(huidig<0) return;
-  let g = gesprekken[huidig];
-  document.getElementById('chatNaam').textContent = g.naam;
-  let el = document.getElementById('chatLijst');
-  el.innerHTML = g.berichten.map(function(b){
-    let cls = b.van==='mijn' ? 'mijn' : 'ander';
-    let tijd = new Date(b.datum).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
-    return '<div class="bubble '+cls+'">'+b.tekst+'<small>'+tijd+'</small></div>';
-  }).join('');
-  el.scrollTop = el.scrollHeight;
+  let g=gesprekken[huidig];
+  document.getElementById('chatNaam').textContent=g.naam+' ›';
+  document.getElementById('chatAvatar').textContent=initialen(g.naam);
+  let el=document.getElementById('chatLijst');
+  let html='';
+  let vorigeDag='';
+  g.berichten.forEach(function(b,i){
+    let dag=new Date(b.datum).toDateString();
+    if(dag!==vorigeDag){ html+='<div class="datum">'+datumLabel(b.datum)+'</div>'; vorigeDag=dag; }
+    let cls=b.van==='mijn'?'mijn':'ander';
+    html+='<div class="bubble '+cls+'">'+b.tekst+'</div>';
+    if(b.van==='mijn' && i===g.berichten.length-1) html+='<div class="afgeleverd">Afgeleverd</div>';
+  });
+  el.innerHTML=html; el.scrollTop=el.scrollHeight;
 }
-function openGesprek(i){
-  huidig = i;
-  document.getElementById('leegScherm').style.display='none';
-  document.getElementById('chatScherm').style.display='flex';
-  renderLijst(); renderChat();
-}
-function terugNaarLijst(){
-  huidig = -1;
-  document.getElementById('leegScherm').style.display='flex';
-  document.getElementById('chatScherm').style.display='none';
-  renderLijst();
-}
+function openGesprek(i){ huidig=i; document.getElementById('leegScherm').style.display='none'; document.getElementById('chatScherm').style.display='flex'; renderLijst(); renderChat(); }
+function terug(){ huidig=-1; document.getElementById('leegScherm').style.display='flex'; document.getElementById('chatScherm').style.display='none'; renderLijst(); }
 function zoekGesprek(t){ zoekTekst=t; renderLijst(); }
+function sorteer(){ gesprekken.reverse(); bewaar(); renderLijst(); }
 function openNieuw(){ document.getElementById('nieuwPopup').classList.add('show'); }
 function sluitNieuw(){ document.getElementById('nieuwPopup').classList.remove('show'); }
 function maakGesprek(){
-  let naam = document.getElementById('nieuweNaam').value.trim();
-  let eerste = document.getElementById('eersteBericht').value.trim();
+  let naam=document.getElementById('nieuweNaam').value.trim();
+  let eerste=document.getElementById('eersteBericht').value.trim();
   if(!naam){ alert('Vul eerst een naam in!'); return; }
-  let g = { naam:naam, berichten:[] };
-  if(eerste) g.berichten.push({tekst:eerste, van:'mijn', datum:Date.now()});
-  gesprekken.unshift(g);
-  bewaar();
+  let g={naam:naam, berichten:[]};
+  if(eerste) g.berichten.push({tekst:eerste,van:'mijn',datum:Date.now()});
+  gesprekken.unshift(g); bewaar();
   document.getElementById('nieuweNaam').value=''; document.getElementById('eersteBericht').value='';
   sluitNieuw(); openGesprek(0);
 }
 function stuur(){
   if(huidig<0) return;
-  let inp = document.getElementById('tekst');
-  let t = inp.value.trim(); if(!t) return;
-  gesprekken[huidig].berichten.push({tekst:t, van:'mijn', datum:Date.now()});
-  bewaar(); inp.value=''; renderLijst(); renderChat();
-  // Leuk: de ander antwoordt soms automatisch, net als echt!
-  let antwoorden = ['Haha 😄','Oke!','Echt waar? 😮','Leuk!','Ja!','Wat dan?','Cool!'];
-  setTimeout(function(){
-    // Alleen antwoorden als je nog in hetzelfde gesprek zit
-    gesprekken[huidig].berichten.push({tekst: antwoorden[Math.floor(Math.random()*antwoorden.length)], van:'ander', datum:Date.now()});
-    bewaar(); renderLijst(); renderChat();
-  }, 1200);
+  let inp=document.getElementById('tekst'); let t=inp.value.trim(); if(!t) return;
+  gesprekken[huidig].berichten.push({tekst:t,van:'mijn',datum:Date.now()}); bewaar(); inp.value=''; renderLijst(); renderChat();
 }
-function verwijderGesprek(){
-  if(huidig<0) return;
-  if(!confirm('Dit gesprek met '+gesprekken[huidig].naam+' verwijderen?')) return;
-  gesprekken.splice(huidig,1); bewaar(); terugNaarLijst();
-}
-document.getElementById('tekst').addEventListener('keydown', function(e){ if(e.key==='Enter') stuur(); });
+function voegFoto(){ alert('Foto sturen: ga naar Foto\'s in JimOS, kies een foto en tik op Deel > Berichten. In deze versie typ je gewoon je berichtje 🙂'); }
+function stuurMicro(){ alert('Spreekbericht zit nog niet in JimOS. Typ je berichtje maar 🙂'); }
+function voegEmoji(){ let inp=document.getElementById('tekst'); inp.value+='😊'; inp.focus(); }
+document.getElementById('tekst').addEventListener('keydown',function(e){ if(e.key==='Enter') stuur(); });
 renderLijst();
 </script>
 </body>
