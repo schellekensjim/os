@@ -1,39 +1,154 @@
 <!DOCTYPE html>
 <html lang="nl">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><title>Camera</title>
-<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#000;color:#fff;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}.head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px}.head a{background:rgba(255,255,255,.2);color:#fff;padding:10px 16px;border-radius:20px;text-decoration:none;display:flex;align-items:center;gap:6px}.head a img{width:22px;height:22px}.mode{display:flex;justify-content:center;gap:10px;padding:6px}.mode button{border:0;border-radius:20px;padding:8px 16px;font-size:15px;cursor:pointer;background:rgba(255,255,255,.2);color:#fff}.mode button.active{background:#fff;color:#000}.view{flex:1;position:relative;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:0 12px;border-radius:20px}video{width:100%;height:100%;object-fit:cover}#camMsg{position:absolute;text-align:center;padding:20px}#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.recDot{display:none;position:absolute;top:12px;left:12px;background:#ff3b30;color:#fff;padding:6px 10px;border-radius:12px;font-size:13px}.recDot.on{display:block}.controls{padding:18px 16px 26px;display:flex;align-items:center;justify-content:space-between}.side{width:70px;text-align:center}.side a{color:#fff;text-decoration:none;font-size:13px}.side img{width:44px;height:44px;border-radius:10px;object-fit:cover;display:block;margin:0 auto 4px;background:#333}#shutter{width:76px;height:76px;border-radius:50%;background:#fff;border:6px solid rgba(255,255,255,.5);cursor:pointer}#shutter.rec{background:#ff3b30;border-color:#fff}#switchBtn{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;border:0;font-size:22px}canvas{display:none}</style>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Camera - JimOS</title>
+<script>(function(){var t=localStorage.getItem('os_thema')||'donker';document.documentElement.setAttribute('data-thema',t)})();</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#000;color:#fff;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 14px}
+.top a{background:rgba(255,255,255,.2);color:#fff;text-decoration:none;padding:8px 14px;border-radius:20px;font-size:14px}
+.top b{font-size:16px}
+.viewer{flex:1;position:relative;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.viewer video,.viewer canvas{width:100%;height:100%;object-fit:cover}
+.viewer .melding{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.7);padding:16px 20px;border-radius:14px;text-align:center;line-height:1.5}
+.modi{display:flex;justify-content:center;gap:22px;padding:10px;color:#8e8e93;font-size:15px}
+.modi span{cursor:pointer}
+.modi span.actief{color:#ffcc00;font-weight:700}
+.knoppen{display:flex;justify-content:center;align-items:center;gap:30px;padding:14px 0 22px}
+.knoppen .thumb{width:48px;height:48px;border-radius:10px;overflow:hidden;background:#333;cursor:pointer;border:2px solid #fff}
+.knoppen .thumb img{width:100%;height:100%;object-fit:cover}
+.knoppen .shutter{width:76px;height:76px;border-radius:50%;background:#fff;border:6px solid #999;cursor:pointer}
+.knoppen .shutter.video{background:#ff3b30;border-color:#ffb3b0}
+.knoppen .switch{width:48px;height:48px;border-radius:50%;background:#333;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer}
+#status{text-align:center;font-size:13px;color:#8e8e93;padding-bottom:6px;min-height:18px}
+</style>
 </head>
 <body>
-<div class="head"><a href="index.html"><img src="home.png"> Home</a><h2>Camera</h2><button id="switchBtn" onclick="switchCam()">⇄</button></div>
-<div class="mode"><button id="btnPhoto" class="active" onclick="setMode('photo')">Foto</button><button id="btnVideo" onclick="setMode('video')">Video</button></div>
-<div class="view"><video id="video" autoplay playsinline muted></video><canvas id="pc"></canvas><div id="camMsg">Camera starten...</div><div id="flash"></div><div class="recDot" id="recDot">● REC <span id="recTime">00:00</span></div></div>
-<div class="controls"><div class="side"><a href="fotos.html"><img id="lastThumb" src=""><span id="lastText">Foto's</span></a></div><button id="shutter" onclick="shutterPress()"></button><div class="side"><span style="font-size:13px;opacity:.7" id="modeLabel">Foto</span></div></div>
+<div class="top"><a href="index.html">⌂ Home</a><b>Camera</b><a href="fotos.html">Foto's ▸</a></div>
+<div class="viewer">
+  <video id="video" autoplay playsinline muted></video>
+  <canvas id="canvas" style="display:none"></canvas>
+  <div class="melding" id="melding">Camera wordt gestart...<br><span style="font-size:13px;color:#aaa">Geef JimOS toestemming voor de camera.</span></div>
+</div>
+<div class="modi">
+  <span id="modusFoto" class="actief" onclick="zetModus('foto')">FOTO</span>
+  <span id="modusVideo" onclick="zetModus('video')">VIDEO</span>
+</div>
+<div id="status"></div>
+<div class="knoppen">
+  <div class="thumb" onclick="location.href='fotos.html'"><img id="laatsteThumb" src=""></div>
+  <div class="shutter" id="shutter" onclick="maakFotoOfVideo()"></div>
+  <div class="switch" onclick="wisselCamera()">⇄</div>
+</div>
+
 <script>
-let stream=null,facing='environment',mode='photo',recorder=null,chunks=[],recStart=0,recTimer=null;
-function startCam(){
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){document.getElementById('camMsg').textContent='Safari kan camera niet direct openen.';return}
-  navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:true}).then(s=>{stream=s;document.getElementById('video').srcObject=s;document.getElementById('camMsg').style.display='none'}).catch(e=>{document.getElementById('camMsg').textContent='Tik op Sta toe en herlaad. ('+e.name+')'})
+let stream=null, modus='foto', voorkant=false, recorder=null, chunks=[], opneemt=false, opnameStart=0;
+let videoEl=document.getElementById('video');
+
+async function startCamera(){
+  try{
+    if(stream) stream.getTracks().forEach(function(t){t.stop()});
+    document.getElementById('melding').style.display='block';
+    document.getElementById('melding').innerHTML='Camera wordt gestart...';
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:voorkant?'user':'environment',width:{ideal:1280},height:{ideal:720}},audio:modus==='video'});
+    videoEl.srcObject=stream;
+    document.getElementById('melding').style.display='none';
+    updateThumb();
+  }catch(e){
+    document.getElementById('melding').innerHTML='Camera werkt niet.<br><span style="font-size:13px">Staat de camera aan voor Safari?<br>Instellingen > Safari > Camera > Toestaan</span>';
+    document.getElementById('status').textContent='Fout: '+e.message;
+  }
 }
-function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
-function switchCam(){facing=facing==='environment'?'user':'environment';stopCam();document.getElementById('camMsg').style.display='block';startCam()}
-function setMode(m){mode=m;document.getElementById('btnPhoto').classList.toggle('active',m==='photo');document.getElementById('btnVideo').classList.toggle('active',m==='video');document.getElementById('modeLabel').textContent=m==='photo'?'Foto':'Video';let s=document.getElementById('shutter');s.classList.remove('rec');if(recorder&&recorder.state==='recording')stopVideo()}
-function shutterPress(){if(mode==='photo')takePhoto();else{if(recorder&&recorder.state==='recording')stopVideo();else startVideo()}}
-function savePhoto(d,isVideo){
-  let p=JSON.parse(localStorage.getItem('os_photos')||'[]');p.unshift({img:d,date:new Date().toLocaleString('nl-NL'),isVideo:!!isVideo});localStorage.setItem('os_photos',JSON.stringify(p));updateThumb();
+function zetModus(m){
+  modus=m;
+  document.getElementById('modusFoto').classList.toggle('actief',m==='foto');
+  document.getElementById('modusVideo').classList.toggle('actief',m==='video');
+  document.getElementById('shutter').classList.toggle('video',m==='video');
+  startCamera();
 }
-function updateThumb(){let p=JSON.parse(localStorage.getItem('os_photos')||'[]');if(p.length){let t=document.getElementById('lastThumb');if(p[0].isVideo){t.src='';t.style.display='none'}else{t.src=p[0].img;t.style.display='block'}document.getElementById('lastText').textContent=p.length+' items'}}
-function takePhoto(){let v=document.getElementById('video');if(!v.srcObject){alert('Camera start nog...');return}let f=document.getElementById('flash');f.style.opacity='1';setTimeout(()=>f.style.opacity='0',150);let c=document.getElementById('pc');c.width=v.videoWidth||640;c.height=v.videoHeight||480;let ctx=c.getContext('2d');ctx.drawImage(v,0,0,c.width,c.height);savePhoto(c.toDataURL('image/jpeg',0.8),false)}
-function startVideo(){
-  if(!stream){alert('Camera start nog...');return}
-  if(!window.MediaRecorder){alert('Video opnemen werkt niet op deze oude iPad.');return}
-  chunks=[];try{recorder=new MediaRecorder(stream,{mimeType:'video/mp4'})}catch(e){recorder=new MediaRecorder(stream)}
-  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  recorder.onstop=()=>{
-    let blob=new Blob(chunks,{type:'video/mp4'});let r=new FileReader();r.onload=()=>{savePhoto(r.result,true);alert('Video opgeslagen in Foto\'s!')};r.readAsDataURL(blob);
+function wisselCamera(){ voorkant=!voorkant; startCamera(); }
+
+function bewaarFoto(dataUrl){
+  // ALTIJD dezelfde plek: os_fotos - daar kijkt Fotos.html naar
+  let arr=[];
+  try{ arr=JSON.parse(localStorage.getItem('os_fotos')||'[]'); if(!Array.isArray(arr)) arr=[]; }catch(e){ arr=[]; }
+  arr.unshift({src:dataUrl,type:'foto',datum:Date.now(),naam:'Foto',fav:false,filter:'',helderheid:100,contrast:100});
+  try{
+    localStorage.setItem('os_fotos',JSON.stringify(arr));
+    document.getElementById('status').textContent='Opgeslagen in Foto\'s! ✓  ('+arr.length+' foto\'s)';
+  }catch(e){
+    // Opslag vol? Oude foto's iets kleiner maken is te ingewikkeld, dus meld het
+    document.getElementById('status').textContent='Opslag vol! Verwijder eerst een oude foto in Foto\'s.';
+    alert('Je iPad-opslag voor JimOS zit vol! Verwijder eerst een oude foto in Foto\'s, dan kan je weer nieuwe maken.');
+  }
+  updateThumb();
+}
+function bewaarVideo(blob){
+  let reader=new FileReader();
+  reader.onload=function(){
+    let arr=[];
+    try{ arr=JSON.parse(localStorage.getItem('os_fotos')||'[]'); if(!Array.isArray(arr)) arr=[]; }catch(e){ arr=[]; }
+    arr.unshift({src:reader.result,type:'video',datum:Date.now(),naam:'Video',fav:false});
+    try{
+      localStorage.setItem('os_fotos',JSON.stringify(arr));
+      document.getElementById('status').textContent='Video opgeslagen in Foto\'s! ✓';
+    }catch(e){
+      document.getElementById('status').textContent='Video te groot om op te slaan! Maak hem korter.';
+      alert('Die video is te groot voor JimOS. Maak een kortere video (paar seconden).');
+    }
+    updateThumb();
   };
-  recorder.start();document.getElementById('shutter').classList.add('rec');document.getElementById('recDot').classList.add('on');recStart=Date.now();recTimer=setInterval(()=>{let s=Math.floor((Date.now()-recStart)/1000);document.getElementById('recTime').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},500);
+  reader.readAsDataURL(blob);
 }
-function stopVideo(){if(!recorder)return;recorder.stop();document.getElementById('shutter').classList.remove('rec');document.getElementById('recDot').classList.remove('on');clearInterval(recTimer)}
-window.addEventListener('load',()=>{updateThumb();startCam()});
-window.addEventListener('pagehide',stopCam);
-</script></body></html>
+function maakFotoOfVideo(){
+  if(modus==='foto') maakFoto();
+  else toggleVideo();
+}
+function maakFoto(){
+  if(!stream){ alert('Camera is nog niet gestart.'); return; }
+  let canvas=document.getElementById('canvas');
+  let w=videoEl.videoWidth||1280, h=videoEl.videoHeight||720;
+  // Kleiner maken zodat hij wel past in de opslag: max 1000px breed
+  let max=1000, schaal=Math.min(1,max/w);
+  canvas.width=w*schaal; canvas.height=h*schaal;
+  let ctx=canvas.getContext('2d');
+  if(voorkant){ ctx.translate(canvas.width,0); ctx.scale(-1,1); }
+  ctx.drawImage(videoEl,0,0,canvas.width,canvas.height);
+  // JPEG 0.75 = klein bestand, nog steeds scherp
+  let dataUrl=canvas.toDataURL('image/jpeg',0.75);
+  bewaarFoto(dataUrl);
+  // Flits-effect
+  document.body.style.background='#fff';
+  setTimeout(function(){document.body.style.background='#000'},120);
+}
+function toggleVideo(){
+  if(!opneemt){
+    if(!stream) return;
+    chunks=[];
+    try{ recorder=new MediaRecorder(stream,{mimeType:'video/webm'}); }
+    catch(e){ recorder=new MediaRecorder(stream); }
+    recorder.ondataavailable=function(e){ if(e.data.size) chunks.push(e.data); };
+    recorder.onstop=function(){ bewaarVideo(new Blob(chunks,{type:'video/webm'})); };
+    recorder.start();
+    opneemt=true; opnameStart=Date.now();
+    document.getElementById('shutter').style.background='#fff';
+    document.getElementById('status').textContent='● Opnemen... tik nog een keer om te stoppen.';
+  } else {
+    recorder.stop(); opneemt=false;
+    document.getElementById('shutter').style.background='#ff3b30';
+    document.getElementById('status').textContent='Video wordt opgeslagen...';
+  }
+}
+function updateThumb(){
+  let arr=[];
+  try{ arr=JSON.parse(localStorage.getItem('os_fotos')||'[]'); }catch(e){}
+  let eerste=arr.find(function(f){return f.type!=='video'});
+  if(eerste) document.getElementById('laatsteThumb').src=eerste.src;
+}
+startCamera();
+</script>
+</body>
+</html>
